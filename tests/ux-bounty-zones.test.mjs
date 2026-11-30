@@ -119,6 +119,11 @@ check('the third level of the Menagerie goes to the Menagerie',
     'Cobb\'s Knob Menagerie (0 of 13 collected so far)'),
   ['third level of Cobb\'s Knob Menagerie', 'cobbsknob.php?action=tomenagerie']);
 
+check('a zone after a comma, not "in", is linked too',
+  link(head + '4 callused fingerbones from mariachi calaveras, South of the Border ' +
+    '(0 of 4 collected so far)'),
+  ['South of the Border', 'place.php?whichplace=desertbeach']);
+
 check('a zone with no map is left alone',
   link(head + '8 piles of country guano from Swarms of Country Bats in An ' +
     'Incredibly Strange Place (Bad Trip) (0 of 8 collected so far)'),
