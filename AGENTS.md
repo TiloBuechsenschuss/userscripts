@@ -199,6 +199,12 @@ Each script carries a `@downloadURL` pointing at its own raw GitHub path on `mai
   filter categories by **matching text in the `<option>` label**, never by item ID; the Mr. Store
   (IotM) bucket therefore matches each gem by its item name *or* its enchantment, since it isn't
   verified in-game which of the two KoL renders there.
+- **Driving a page's own widget: click it, do not write its inputs.** The Hell's Bell Choir
+  workshed (`iotm.js`, choice 1643) keeps its arrangement in a closure variable and only copies it
+  into the hidden `#hbvalue` input when its own `render()` runs, so setting `#hbvalue` would
+  desync the bells, the lock-in label and what is submitted. The planner instead calls `.click()`
+  on the `.hbbell` buttons that differ (`hbClicks`), which runs the page's own toggle. It never
+  submits; the player presses "Lock in". Page facts: `okf/kingdom-of-loathing/hells-bells.md`.
 - **The shared menu button row** (`#tm-kol-menu-btns`) is a piece of markup two scripts
   co-own: `daily-checklist.js`, `iotm.js` and (for the settings gear, `order:3`) `quest-helper.js`
   each carry an identical copy of `getButtonRow()`,
@@ -4780,6 +4786,12 @@ Current tests:
   `So-So Spooky Resistance`) stay out of the Mr. Store bucket, and the pre-existing buckets
   still resolve. Also covers `planMrStore`, the "Insert all" planner (removal phase, consecutive
   slot packing, unowned gems). Add a case when a new IotM gem or category shows up.
+- `tests/iotm-hellsbells.test.mjs` — asserts `iotm.js`'s Hell's Bells helpers: the
+  arrangement encoding (bell 1 = 64, effect = bells 1-4, demon = bells 5-7) and the clicks between
+  two arrangements, the effect and demon tables, chord names from the page's `HB.names` with a
+  fallback, zone keys and target lookup (wrapping modulo the order length), the cooldown, and the
+  demon counter (rollover reset, a refreshed end page counted once). Add a zone order here when
+  you add one to `HB_ZONE_ORDERS`.
 - `tests/choice-crowds-of-spite.test.mjs` — asserts `choice-helper.js`'s Crowds of Spite
   ratings against the wiki guide's table, plus the traps that would silently break the badge:
   name matching squashes punctuation (`A... pickpocket?`, `A Constable!`, `The Rat-Catcher`)

@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/iotm.js
-// @version      1.42
+// @version      1.43
 // @description  Adds an "IotM" button to the icon menu with Item-of-the-Month actions.
 // @match        https://www.kingdomofloathing.com/awesomemenu.php*
 // @match        https://kingdomofloathing.com/awesomemenu.php*
@@ -54,6 +54,16 @@
  *   switch to a new map when the garden changes.
  *   The same map is also offered as the separate script KingdomOfLoathing/standalone/black-rose-garden.js, for
  *   players who want it without the rest of this one.
+ * Also adds a planner to the Hell's Bell Choir workshed (campground.php?action=workshed, which
+ *   is choice.php whichchoice=1643): the locked-in chord with its after-combat effect, its demon
+ *   and, for zones whose monster order is known, the monster the demon replaces; a picker of
+ *   effect and demon whose "Set bells" button clicks the matching bells (it never locks them in:
+ *   you press the game's "Lock in"); the run's 30-turn cooldown; and today's demons, with how
+ *   many of the 7 free vibrating demons are used. Confirmed against a capture of the page in
+ *   aftercore (2026-12-01): the page, its forms and the bell numbering (leftmost bell = 64).
+ *   Not yet confirmed: the demon names on fight pages (the counts), api.php's turnsplayed and
+ *   the cooldown counting in turns played, what the attentive demon does. Can be hidden from
+ *   the "Userscript settings" box.
  * Each popup action, and the IotM button itself, can be hidden: account.php gets a shared
  *   "Userscript settings" box of Show checkboxes (also opened by a small gear in the menu row),
  *   kept in the browser (localStorage), not per character. Meant for IotMs you do not own.
@@ -1781,6 +1791,392 @@
     form.parentNode.insertBefore(table, form.nextSibling);
   }
 
+  // === Hell's Bells workshed (choice.php, whichchoice=1643) ===========
+  // The December 2026 IotM. campground.php?action=workshed lands on choice 1643: seven bells
+  // (#hb .hbbell, left to right) give a 7-bit arrangement, bell 1 (leftmost) worth 64 and
+  // bell 7 worth 1 (verified in game 2026-12-01, see okf/kingdom-of-loathing/hells-bells.md).
+  // Bells 1-4 pick an after-combat effect and the target monster; bells 5-7 pick the demon
+  // that replaces it. The planner below only clicks the page's own bell buttons; the player
+  // presses the game's "Lock in" button.
+  const HB_CHOICE = '1643';
+
+  // Effect of bells 1-4, by their value (bell 1 = 8, bell 2 = 4, bell 3 = 2, bell 4 = 1).
+  // Source: The Ascension Speed Society Discord #iotm and the wiki draft built from it,
+  // 2026-11-30 to 2026-12-01. Preliminary; the chord names match the page's HB.names.
+  const HB_EFFECTS = [
+    { chord: 'silence', effect: 'none' },
+    { chord: 'veiny C', effect: 'Muscle substats' },
+    { chord: 'B♭ progressive', effect: 'Mysticality substats' },
+    { chord: 'graceful B♭', effect: 'Moxie substats' },
+    { chord: 'A♭ undiminished', effect: 'all substats (small)' },
+    { chord: 'A♭ blooded', effect: 'restore HP' },
+    { chord: 'A♭ unnatural', effect: 'restore MP' },
+    { chord: 'polychromatic A♭', effect: 'restore HP and MP' },
+    { chord: 'G miser', effect: 'Meat' },
+    { chord: 'sympathetic G', effect: '+1 familiar experience' },
+    { chord: 'funereal G', effect: 'physical damage' },
+    { chord: 'G roasted', effect: 'hot damage' },
+    { chord: 'chilling G', effect: 'cold damage' },
+    { chord: 'haunting G', effect: 'spooky damage' },
+    { chord: 'G revolting', effect: 'stench damage' },
+    { chord: 'irredeemable G', effect: 'sleaze damage' }
+  ];
+
+  // Demon of bells 5-7, by their value (bell 5 = 4, bell 6 = 2, bell 7 = 1). Same source.
+  const HB_DEMONS = [
+    { modifier: 'plain', demon: 'none', note: 'no replacement' },
+    { modifier: 'extra-sharp', demon: 'knife-faced demon', note: 'scales to 10,000' },
+    { modifier: 'tremolo', demon: 'vibrating demon', note: 'first 7 per day free, drops hot powder' },
+    { modifier: 'gaudy', demon: 'collector demon', note: "drops every other monster's drops in the zone" },
+    { modifier: 'unsteady', demon: 'boozehound demon', note: 'new booze, first one per day' },
+    { modifier: 'bloated', demon: 'abdominous demon', note: 'new food, first one per day' },
+    { modifier: 'muffled', demon: 'overdressed demon', note: 'Hellish Leathers outfit pieces' },
+    { modifier: 'anticipatory', demon: 'attentive demon', note: 'effect unknown' }
+  ];
+
+  function hbDecode(state) {
+    return { effect: (state >> 3) & 15, demon: state & 7 };
+  }
+
+  function hbEncode(effect, demon) {
+    return ((effect & 15) << 3) | (demon & 7);
+  }
+
+  // Bell indexes (0-6, left to right) to click to go from one arrangement to another.
+  function hbClicks(current, target) {
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      if (((current ^ target) & (64 >> i)) !== 0) out.push(i);
+    }
+    return out;
+  }
+
+  // The page's own chord name when it has all 128 (HB.names), else one built from the tables.
+  function hbChordName(state, names) {
+    if (names && names.length === 128 && typeof names[state] === 'string') {
+      return names[state].replace(/&#9837;/g, '♭');
+    }
+    const d = hbDecode(state);
+    const base = HB_EFFECTS[d.effect].chord;
+    return d.demon ? base + ' + ' + HB_DEMONS[d.demon].modifier : base;
+  }
+
+  // Each zone's natural monsters in the fixed, shuffled order bells 1-4 index into (modulo
+  // the list's length). Seeded from The Ascension Speed Society Discord #iotm, 2026-12-01;
+  // players keep more zones in a shared spreadsheet. Learning orders from your own fights
+  // waits for a demon-fight capture (does the fight name the monster it replaced?).
+  // Keys are hbZoneKey() of the zone name.
+  const HB_ZONE_ORDERS = {
+    'penultimate fantasy airship': [
+      'Burly Sidekick', 'Quiet Healer', 'Irritating Series of Random Encounters',
+      'MagiMechTech MechaMech', 'Spunky Princess', 'Protagonist'
+    ],
+    'unusually quiet barroom brawl': [
+      'goblin flapper', 'traveling hobo', 'undercover agent', 'gator-human hybrid',
+      "gangster's moll"
+    ]
+  };
+
+  function hbZoneKey(name) {
+    return String(name || '').replace(/[™®]/g, '').toLowerCase()
+      .replace(/\s+/g, ' ').trim().replace(/^(the|an|a) /, '');
+  }
+
+  // The monster bells 1-4 (`effect`) target in a zone, or null when its order is not known.
+  function hbTarget(zoneName, effect) {
+    if (!zoneName) return null;
+    const order = HB_ZONE_ORDERS[hbZoneKey(zoneName)];
+    return order && order.length ? order[effect % order.length] : null;
+  }
+
+  // The charpane's "Last Adventure" zone: the first adventure.php?snarfblat= link in it.
+  function hbLastZone(doc) {
+    try {
+      const a = doc && doc.querySelector('a[href*="adventure.php?snarfblat="]');
+      const t = a && (a.textContent || '').trim();
+      return t || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Stored per browser: the turn of the last lock-in (for the run's 30-turn cooldown) and
+  // today's demon counts. Turns come from api.php's `turnsplayed`; that the cooldown counts
+  // turns played is not yet confirmed. The counts come from fight.php's #monname at the end
+  // of a fight; the demons' names there are not yet confirmed either.
+  const HB_KEY = 'tm-iotm-hellsbells';
+  const HB_COOLDOWN = 30;
+  const HB_FREE_VIBRATING = 7;
+
+  function hbEmptyState() {
+    return { lockTurn: null, day: '', vibrating: 0, demons: 0, lastFight: '' };
+  }
+
+  function hbLoad() {
+    const s = hbEmptyState();
+    try {
+      const o = JSON.parse(localStorage.getItem(HB_KEY));
+      if (!o || typeof o !== 'object') return s;
+      if (typeof o.lockTurn === 'number') s.lockTurn = o.lockTurn;
+      if (typeof o.day === 'string') s.day = o.day;
+      if (typeof o.vibrating === 'number') s.vibrating = o.vibrating;
+      if (typeof o.demons === 'number') s.demons = o.demons;
+      if (typeof o.lastFight === 'string') s.lastFight = o.lastFight;
+    } catch (e) { /* broken or blocked storage reads as empty */ }
+    return s;
+  }
+
+  function hbSave(state) {
+    try { localStorage.setItem(HB_KEY, JSON.stringify(state)); }
+    catch (e) { /* storage unavailable */ }
+  }
+
+  function hbCooldownLeft(lockTurn, nowTurn) {
+    if (typeof lockTurn !== 'number' || typeof nowTurn !== 'number') return null;
+    return Math.max(0, HB_COOLDOWN - (nowTurn - lockTurn));
+  }
+
+  // The choice.php reply after "Lock in" (verified 2026-12-01).
+  function hbIsLockInReply(text) {
+    return /You step away from the bells/i.test(text || '');
+  }
+
+  // 1-7 for a demon's monster name, 0 for anything else.
+  function hbDemonIndex(monsterName) {
+    const n = String(monsterName || '').trim().toLowerCase();
+    for (let i = 1; i < HB_DEMONS.length; i++) {
+      if (HB_DEMONS[i].demon === n) return i;
+    }
+    return 0;
+  }
+
+  // Fold one finished fight into the counts. A new KoL day starts them over; the same end
+  // page seen twice (a refresh) counts once.
+  function hbCountFight(state, monsterName, fightKey, day) {
+    const next = Object.assign({}, state);
+    const idx = hbDemonIndex(monsterName);
+    if (!idx) return next;
+    if (next.day !== day) {
+      next.day = day;
+      next.vibrating = 0;
+      next.demons = 0;
+      next.lastFight = '';
+    }
+    if (fightKey === next.lastFight) return next;
+    next.demons += 1;
+    if (idx === 2) next.vibrating += 1;
+    next.lastFight = fightKey;
+    return next;
+  }
+
+  // One finished fight: the monster, its MONSTERID comment and a hash of the page's text as
+  // the server sent it (the caller strips userscript panels first, so a refresh keys the same
+  // while the meat and drops of another fight do not).
+  function hbFightKey(html, text, monsterName) {
+    const m = String(html).match(/<!--\s*MONSTERID:\s*(\d+)\s*-->/i);
+    const t = String(text || '');
+    let h = 5381;
+    for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return monsterName + '|' + (m ? m[1] : '') + '|' + h.toString(36);
+  }
+
+  // The body's text without elements userscripts added (ids or classes starting "tm-").
+  function hbServerText() {
+    const body = document.body.cloneNode(true);
+    body.querySelectorAll('[id^="tm-"], [class^="tm-"], [class*=" tm-"], script, style')
+      .forEach(function (n) { n.parentNode.removeChild(n); });
+    return (body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Same end-of-fight test as auto-combat.js (KoLmafia keys on the same two markers).
+  function hbFightOver(html) {
+    return /window\.fightover\s*=\s*true/i.test(html) ||
+      /id\s*=\s*['"]?againlink/i.test(html);
+  }
+
+  // api.php's turns played, or null on any failure.
+  function hbTurnsPlayed() {
+    return fetch('/api.php?what=status&for=tm-iotm', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (j) {
+        const n = j ? parseInt(j.turnsplayed, 10) : NaN;
+        return Number.isFinite(n) ? n : null;
+      })
+      .catch(function () { return null; });
+  }
+
+  // fight.php / adventure.php: count a demon once its fight is over. Counts even while the
+  // planner is hidden, so the numbers are right if it is shown again.
+  function initHellsBellsFight() {
+    if (!document.body) return;
+    const el = document.getElementById('monname');
+    const name = el ? (el.textContent || '').trim() : '';
+    if (!hbDemonIndex(name)) return;
+    const html = document.documentElement.innerHTML;
+    if (!hbFightOver(html)) return;
+    hbSave(hbCountFight(hbLoad(), name, hbFightKey(html, hbServerText(), name), kolDayStamp()));
+  }
+
+  function hbEl(tag, text, css) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (css) e.style.cssText = css;
+    return e;
+  }
+
+  // choice.php: the lock-in reply stores the turn for the cooldown; the workshed itself
+  // gets the planner panel.
+  function initHellsBells() {
+    if (!document.body) return;
+    if (hbIsLockInReply(document.body.textContent)) {
+      hbTurnsPlayed().then(function (turn) {
+        if (turn == null) return;
+        const s = hbLoad();
+        s.lockTurn = turn;
+        hbSave(s);
+      });
+      return;
+    }
+    if (kolUiHidden('iotm', 'hellsbells')) return;
+    if (document.getElementById('tm-hellsbells')) return;
+    if (!document.querySelector('input[name="whichchoice"][value="' + HB_CHOICE + '"]')) return;
+    const root = document.getElementById('hb');
+    if (!root) return;
+    const bells = root.querySelectorAll('.hbbell');
+    if (bells.length !== 7) return;
+
+    const current = (parseInt(root.getAttribute('data-value'), 10) || 0) & 127;
+    const stuck = root.getAttribute('data-stuck') === '1';
+    const names = window.HB && Array.isArray(window.HB.names) ? window.HB.names : null;
+    let zone = null;
+    try { zone = hbLastZone(top.frames.charpane.document); } catch (e) { zone = null; }
+    const valueInput = document.getElementById('hbvalue');
+    function pending() {
+      const v = valueInput ? parseInt(valueInput.value, 10) : NaN;
+      return Number.isFinite(v) ? v & 127 : current;
+    }
+
+    const panel = hbEl('div', null, [
+      'margin:8px auto', 'padding:6px 10px', 'max-width:480px', 'border:1px solid #888',
+      'background:#f5f5ff', 'color:#000', 'font-family:arial,sans-serif', 'font-size:12px',
+      'text-align:left'
+    ].join(';'));
+    panel.id = 'tm-hellsbells';
+    panel.appendChild(hbEl('div', "Hell's Bells planner", 'font-weight:bold;margin-bottom:4px'));
+
+    function describe(state) {
+      const d = hbDecode(state);
+      const demon = HB_DEMONS[d.demon];
+      const target = d.demon ? hbTarget(zone, d.effect) : null;
+      return {
+        chord: hbChordName(state, names),
+        effect: HB_EFFECTS[d.effect].effect,
+        demon: d.demon ? demon.demon + ' (' + demon.note + ')' : 'none',
+        target: target
+      };
+    }
+
+    // Now: what is locked in.
+    const now = describe(current);
+    const nowBox = hbEl('div', null, 'margin-bottom:4px');
+    nowBox.appendChild(hbEl('div', 'Now: ' + now.chord));
+    nowBox.appendChild(hbEl('div', 'Effect after combat: ' + now.effect));
+    nowBox.appendChild(hbEl('div', 'Demon: ' + now.demon));
+    if (now.target) nowBox.appendChild(hbEl('div', 'Replaces: ' + now.target + ' in ' + zone));
+    panel.appendChild(nowBox);
+
+    // Cooldown.
+    const cool = hbEl('div', stuck ? '⏳ Bells are stuck (turns left unknown)' :
+      '✓ Bells can be changed', 'margin-bottom:4px;font-weight:bold');
+    panel.appendChild(cool);
+    if (stuck) {
+      const lockTurn = hbLoad().lockTurn;
+      if (lockTurn != null) {
+        hbTurnsPlayed().then(function (turn) {
+          const left = hbCooldownLeft(lockTurn, turn);
+          if (left != null && left > 0) {
+            cool.textContent = '⏳ Bells are stuck: about ' + left + ' turn' +
+              (left === 1 ? '' : 's') + ' left';
+          }
+        });
+      }
+    }
+
+    // Today's demons.
+    const st = hbLoad();
+    const today = st.day === kolDayStamp();
+    const vib = today ? st.vibrating : 0;
+    panel.appendChild(hbEl('div', 'Today: vibrating demons ' + Math.min(vib, HB_FREE_VIBRATING) +
+      ' of ' + HB_FREE_VIBRATING + ' free used' + (vib > HB_FREE_VIBRATING ? ' (+' +
+      (vib - HB_FREE_VIBRATING) + ' more)' : '') + ' · demons ' + (today ? st.demons : 0)));
+    panel.appendChild(hbEl('div', '(counted from fights this script saw; not yet confirmed)',
+      'font-size:11px;color:#555;margin-bottom:6px'));
+
+    // Picker.
+    const pick = hbEl('div', null, 'border-top:1px solid #ccc;padding-top:4px');
+    pick.appendChild(hbEl('div', zone && hbTarget(zone, 0) ? 'Targets for ' + zone + ':' :
+      'Targets: unknown for ' + (zone || 'this zone'), 'margin-bottom:2px'));
+    const effectSel = hbEl('select', null, 'display:block;max-width:100%;margin-bottom:2px');
+    HB_EFFECTS.forEach(function (e, i) {
+      const t = hbTarget(zone, i);
+      const o = hbEl('option', e.chord + ' — ' + e.effect + (t ? ' — replaces ' + t : ''));
+      o.value = String(i);
+      effectSel.appendChild(o);
+    });
+    const demonSel = hbEl('select', null, 'display:block;max-width:100%;margin-bottom:4px');
+    HB_DEMONS.forEach(function (d, i) {
+      const o = hbEl('option', i ? d.modifier + ' — ' + d.demon + ' (' + d.note + ')' :
+        'plain — no demon');
+      o.value = String(i);
+      demonSel.appendChild(o);
+    });
+    const setBtn = hbEl('button', 'Set bells');
+    setBtn.type = 'button';
+    setBtn.className = 'button';
+    const pendLine = hbEl('div', '', 'margin-top:4px');
+    pick.appendChild(effectSel);
+    pick.appendChild(demonSel);
+    pick.appendChild(setBtn);
+    pick.appendChild(pendLine);
+    panel.appendChild(pick);
+
+    function syncFromPage() {
+      const p = pending();
+      const d = hbDecode(p);
+      effectSel.value = String(d.effect);
+      demonSel.value = String(d.demon);
+      if (p === current) {
+        pendLine.textContent = '';
+      } else {
+        const x = describe(p);
+        pendLine.textContent = '▶ Pending: ' + x.chord + ', ' + x.effect + ', demon ' +
+          x.demon + (x.target ? ', replaces ' + x.target : '') +
+          ' — press "Lock in" to keep it';
+      }
+    }
+
+    if (stuck) {
+      effectSel.disabled = true;
+      demonSel.disabled = true;
+      setBtn.disabled = true;
+      pendLine.textContent = "Bells are stuck: they can't be changed now.";
+    } else {
+      setBtn.addEventListener('click', function () {
+        const target = hbEncode(parseInt(effectSel.value, 10), parseInt(demonSel.value, 10));
+        hbClicks(pending(), target).forEach(function (i) { bells[i].click(); });
+        syncFromPage();
+      });
+      root.addEventListener('click', function () { setTimeout(syncFromPage, 0); });
+      syncFromPage();
+    }
+
+    // After the silence form (the last of the two), else after the bells.
+    const silence = document.getElementById('hbsilence');
+    const save = document.getElementById('hbsave');
+    const after = (silence && silence.form) || (save && save.form) || root;
+    after.parentNode.insertBefore(panel, after.nextSibling);
+  }
+
   // === Black Rose Garden map (choice.php, whichchoice=1637) ============
   // The garden is a first-person maze whose layout changes every KoL day. The page
   // hands the whole state to its renderer as `var RG = {w, grid, pos, pois, plaques}`
@@ -2207,7 +2603,8 @@
     { id: 'codpiece', label: 'Codpiece in the IotM popup' },
     { id: 'baseball', label: 'Play Ball in the IotM popup' },
     { id: 'cup13', label: 'Cup of 13s in the IotM popup' },
-    { id: 'radiobackpack', label: 'Radio Backpack in the IotM popup' }
+    { id: 'radiobackpack', label: 'Radio Backpack in the IotM popup' },
+    { id: 'hellsbells', label: "Hell's Bells planner on the workshed" }
   ];
   if (/\/(awesomemenu|topmenu)\.php/i.test(PATH)) {
     addButton();
@@ -2230,7 +2627,9 @@
     initBallPitchHighlight();
     initSupplyDrop();
     initRoseGarden();
+    initHellsBells();
   } else if (/\/(fight|adventure)\.php/i.test(PATH)) {
     initBallDoneSniff();
+    initHellsBellsFight();
   }
 })();

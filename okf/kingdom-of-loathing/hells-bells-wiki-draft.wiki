@@ -1,0 +1,167 @@
+{{item}}
+
+==Obtained From==
+;Item
+:[[Boxed Hell's Bell Choir]]
+
+==When Used==
+{{useitem
+|text=You hang the bells in midair in your workshed, and the altar coalesces beneath them from wisps of brimstone vapor.
+}}
+
+==Mechanics==
+''This section is based on early spading by players in The Ascension Speed Society Discord, November 30 to December 1, 2026. Much of it is preliminary.''<ref name="ass">The Ascension Speed Society Discord, #iotm channel, spading discussion from November 30 to December 1, 2026.</ref>
+
+The choir has seven bells, numbered 1 to 7 from left to right on this page. Each bell is either raised or lowered:
+* '''Bells 1–4''' give a small passive effect after each combat. They also choose which monster in your current zone is replaced by a demon.
+* '''Bells 5–7''' choose which kind of demon (if any) replaces that monster.
+
+===Setting the bells===
+* Click bells in the workshed to raise or lower them, then lock in the arrangement. The bell state is a 7-bit number from 0 (silence) to 127 (all bells). Bell 1 is worth 64 and bell 7 is worth 1.
+* The chat command <code>/hellsbells ''N''</code> sets the bells directly to state ''N''.
+* '''In aftercore''' the bells can be changed freely.
+* '''During an ascension''', changing the bells starts a 30-turn cooldown before they can be changed again. Silencing the bells during the cooldown leaves them silent until it ends.<ref name="ass"/>
+* The knobs, pentagrams and eyes around the altar only change how the bells sound in the browser (pitch, reverb, volume, waveform and so on). Reportedly they do not affect gameplay. The large central eye plays a fixed loop of 42 chords that never uses bell 1.
+
+===Bells 1–4: after-combat effect===
+The raised bells among 1–4 form a chord. It sounds after every combat, and the combination you choose decides which effect you get. Early observations show small fixed amounts (around 5–10 points). It is not yet known whether these scale.
+
+{| class="wikitable"
+! Bells raised !! Chord name !! Effect
+|-
+| none || — || none
+|-
+| 4 || veiny C || Muscle substats
+|-
+| 3 || B♭ progressive || Mysticality substats
+|-
+| 3, 4 || graceful B♭ || Moxie substats
+|-
+| 2 || A♭ undiminished || substats in all three stats
+|-
+| 2, 4 || A♭ blooded || restores HP
+|-
+| 2, 3 || A♭ unnatural || restores MP
+|-
+| 2, 3, 4 || polychromatic A♭ || restores HP and MP
+|-
+| 1 || G miser || Meat
+|-
+| 1, 4 || sympathetic G || +1 familiar experience
+|-
+| 1, 2 || chilling G || [[Cold]] damage to your opponent
+|-
+| 1, 3 || funereal G || Physical damage to your opponent
+|-
+| 1, 3, 4 || G roasted || [[Hot]] damage to your opponent
+|-
+| 1, 2, 4 || haunting G || [[Spooky]] damage to your opponent
+|-
+| 1, 2, 3 || G revolting || [[Stench]] damage to your opponent
+|-
+| 1, 2, 3, 4 || irredeemable G || [[Sleaze]] damage to your opponent
+|}
+
+Sample messages:
+* <blockquote>Hell's bells ring in the distance, inspiring you to commit the sin of avarice.<br/>You gain 10 Meat.</blockquote>
+* <blockquote>Hell's bells ring out from your workshed. At this distance they actually sound pretty relaxing.<br/>You gain 5 hit points.<br/>You gain 5 Mana Points.</blockquote>
+* <blockquote>Hell's bells ring out their sinful song in the distance, dealing 6 damage to your scandalized foe.</blockquote>
+
+The full chord name also includes a modifier from bells 5–7 (for example "funereal G tremolo" or "extra-sharp A♭ undiminished"). With bells 1–4 all lowered, the chord is named after bells 5–7 alone (for example "E♭ tremolo" or "unsteady D♭").
+
+===Bells 1–4: target monster===
+Bells 1–4 also form a 4-bit number from 0 to 15: bell 4 = 1, bell 3 = 2, bell 2 = 4, bell 1 = 8. Each zone has a fixed, shuffled list of its natural monsters. The number picks a position in that list, wrapping around (modulo the list length) when it is larger than the list. While a demon is selected with bells 5–7, that monster is replaced by the demon every time you encounter it.<ref name="ass"/>
+
+* The list order is '''not''' monster ID order, and it differs from the order shown by the [[Peridot of Peril]]. So far it has been the same for every player tested, and it does not change with class, path, moonsign or day.
+* Only natural encounters are replaced, and they are replaced every time. Olfaction and other copies count as natural encounters, but forced encounters do not: Peridot choices, wishes, waffles, swaps and similar effects never produce a demon.
+* If the target is banished, no demon appears.
+* If the selected slot lands on a boss (for example the [[Boss Bat]]), nothing is replaced.
+* Monsters added to a zone's queue by [[Greg]]-style effects are not targeted, although a collector demon still takes their drops.
+* The replaced monster's own drops are lost.
+
+Example – [[The Penultimate Fantasy Airship]]:
+{| class="wikitable"
+! Bells raised (1–4) !! Index !! Monster replaced
+|-
+| none || 0 || Burly Sidekick
+|-
+| 4 || 1 || Quiet Healer
+|-
+| 3 || 2 || Irritating Series of Random Encounters
+|-
+| 3, 4 || 3 || MagiMechTech MechaMech
+|-
+| 2 || 4 || Spunky Princess
+|-
+| 2, 4 || 5 || Protagonist
+|}
+
+Example – [[An Unusually Quiet Barroom Brawl]]:
+{| class="wikitable"
+! Bells raised (1–4) !! Index !! Monster replaced
+|-
+| none || 0 || goblin flapper
+|-
+| 4 || 1 || traveling hobo
+|-
+| 3 || 2 || undercover agent
+|-
+| 3, 4 || 3 || gator-human hybrid
+|-
+| 2 || 4 || gangster's moll
+|}
+
+===Bells 5–7: demons===
+{| class="wikitable"
+! Bells raised (5–7) !! Modifier !! Demon !! Notes
+|-
+| none || (plain) || none || No demons appear.
+|-
+| 6 || tremolo || [[vibrating demon]] || The first 7 each day are '''free fights'''. Always drops [[hot powder]].
+|-
+| 7 || extra-sharp || [[knife-faced demon]] || Scales far harder than the other demons, up to 10,000 attack/defense.
+|-
+| 6, 7 || gaudy || [[collector demon]] || Drops the item drops of every ''other'' monster in the zone, like a refract.
+|-
+| 5 || unsteady || [[boozehound demon]] || Drops new booze: [[Hades Bee's Knees]], [[Manhabbadon]] and [[Vesperebus]]. Booze drops only from the first one each day.
+|-
+| 5, 7 || bloated || [[abdominous demon]] || Drops new food: [[Steak Tartarus]], [[Sheolive bread]] and [[Discuit]]. Slightly more Meat. Food drops only from the first one each day.
+|-
+| 5, 6 || muffled || [[overdressed demon]] || Drops pieces of the [[Hellish Leathers]] outfit, several per fight.
+|-
+| 5, 6, 7 || anticipatory || [[attentive demon]] || No special effect found yet.
+|}
+
+* All demons except the knife-faced demon scale with your stats, capped at 250 attack/defense.
+* Every demon except the first 7 vibrating demons each day costs a turn.
+* About 66 demons per day have been reported before they stop appearing.<ref name="ass"/>
+
+===Demon consumables===
+Adventure yields reported by players (effects and sizes still being documented):
+* [[Discuit]] – 1 adventure, plus 40 adventures of [[Runneth a Tight Ship]]
+* [[Steak Tartarus]] – 3 adventures
+* [[Sheolive bread]] – 3 adventures
+* [[Hades Bee's Knees]] – 2 adventures, +50 Moxie
+* [[Manhabbadon]] – 3 adventures
+* [[Vesperebus]] – 3 adventures
+
+All three boozes give the same effect at the same strength, which includes a large bonus to [[Pickpocket|pickpocket]] chance.
+
+===Hellish Leathers===
+A 4-piece outfit dropped by the overdressed demon. The hat ([[Hellish gimp mask]]), shirt ([[Hellish harness]]) and pants ([[Hellish chaps]]) are power-66 equipment with real enchantments, including +6% Meat drop on the hat. The fourth piece is any one of seven accessories: [[Hellish bib]], [[Hellish belt]], [[Hellish pocketwatch]], [[Hellish swizzle stick]], [[Hellish lip coil]], [[Hellish face knife]] and [[Hellish poppet]]. The accessories have no stats; whichever one you wear decides how the outfit changes your avatar. You can wear only one at a time. <!-- confirm exact item names in-game -->
+* Outfit bonus (all 4 pieces): +6 familiar experience per combat.
+* Reported drop rates: 10% each for the hat, shirt and pants, 5% for each accessory. The overdressed demon can drop several pieces per fight.
+* The outfit counts for [[Halloween]] trick-or-treating and has its own candy.
+
+==Notes==
+* The Mr. Store description and the release announcement both mention "secret chords". Players suspect a hidden puzzle, possibly in the eye's 42-chord sequence, but none has been found.
+* Demons do not appear in [[PirateRealm]]. They do appear in [[Dreadsylvania]] zones.
+* Using the S Word on a collector demon makes every fight drop nothing.
+* The Schenectady Scorcher [[baseball]] skill on a boozehound demon gives one booze instead of three.
+* Still unknown: what the attentive demon does, how each zone's shuffled monster order is generated, whether the after-combat effects scale, and the exact daily limits on demons and drops.<ref name="ass"/>
+
+==References==
+<references/>
+{{Card Suits 2026}}
+
+{{Collection|12397}}
