@@ -209,12 +209,12 @@ const CHOICE_NAMES = ['PANELS', 'registerPanels', 'shareFrame', 'PC_CACHE_KEY', 
 
 // --- the panel registry ----------------------------------------------------
 
-const CHOICE_PANELS = ['zailing', 'port-carnelian', 'scientific-voyages', 'fruits-of-the-zee', 'university-laboratory', 'economy', 'spending-secrets', 'philosofruits', 'whisker-ways', 'hallowmas', 'airs-of-london'];
+const CHOICE_PANELS = ['zailing', 'port-carnelian', 'scientific-voyages', 'fruits-of-the-zee', 'university-laboratory', 'economy', 'spending-secrets', 'philosofruits', 'whisker-ways', 'hallowmas', 'christmas', 'airs-of-london'];
 // The menu sorts them into its groups. With no festival running that is General, Activities, Seasonal.
 const OFF_SEASON = [];
 const MENU_ORDER = ['factions', 'zailing', 'economy', 'airs-of-london',
   'port-carnelian', 'scientific-voyages', 'university-laboratory', 'spending-secrets', 'philosofruits', 'whisker-ways',
-  'fruits-of-the-zee', 'hallowmas', 'settings'];
+  'fruits-of-the-zee', 'hallowmas', 'christmas', 'settings'];
 
 for (const first of [UX, CHOICE]) {
   const page = makePage(true);
@@ -241,7 +241,7 @@ for (const first of [UX, CHOICE]) {
     groups(OFF_SEASON),
     [['General', ['factions', 'zailing', 'economy', 'airs-of-london']],
      ['Activities', ['port-carnelian', 'scientific-voyages', 'university-laboratory', 'spending-secrets', 'philosofruits', 'whisker-ways']],
-     ['Seasonal', ['fruits-of-the-zee', 'hallowmas']]]);
+     ['Seasonal', ['fruits-of-the-zee', 'hallowmas', 'christmas']]]);
 
   check('every registered panel names a group the menu knows',
     page.win.__flUxPanels.filter((p) => !ux.MENU_GROUPS.includes(p.group)).map((p) => p.id), []);
@@ -250,7 +250,7 @@ for (const first of [UX, CHOICE]) {
     groups(['hallowmas']).map((g) => g[0] + ':' + g[1].join(',')),
     ['In season:hallowmas', 'General:factions,zailing,economy,airs-of-london',
      'Activities:port-carnelian,scientific-voyages,university-laboratory,spending-secrets,philosofruits,whisker-ways',
-     'Seasonal:fruits-of-the-zee']);
+     'Seasonal:fruits-of-the-zee,christmas']);
 
   check('with Fruits of the Zee marked running, the menu order follows',
     ux.menuPanels(['fruits-of-the-zee']).map((p) => p.id).slice(0, 2), ['fruits-of-the-zee', 'factions']);

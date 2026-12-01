@@ -4,8 +4,8 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-11-24
-see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md]
+updated: 2026-12-01
+see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
 # Open questions
@@ -129,3 +129,37 @@ limits and the outfit control's markup were settled by a capture the same day; s
 - **Meanwhile:** nothing uses saved outfits.
 - **Capture:** the switch question is settled by a prototype while planning the
   saved-outfit shortcuts.
+
+## Christmas
+
+Raised 2026-12-01 when the `christmas` and `mr-sacks` features were built
+from the wiki alone (see [christmas.md](christmas.md)). Nothing has been seen
+in game. Each answer goes into christmas.md's status log and its tables.
+
+- **Unknown:** the heading of the storylet a pail opens. **Matters:** every pail
+  badge is matched under *A Pail of So-Called Snow* (the item action's wiki
+  title); a different heading badges none of the fifteen. Same for
+  *Use your Tears of the Bazaar*. **Meanwhile:** assumed. **Capture:** use a
+  pail and read the heading.
+- **Unknown:** the Mr Sacks day headings from 25 December. **Matters:** the
+  badges match the wiki title with or without "Day N: "; anything else draws
+  nothing. **Capture:** the heading of each day as it appears.
+- **Unknown:** whether Fate options show "(12 FATE)" etc. in their title, and
+  whether the Day 3 5-Fate diamond and the 25-Fate Oracle Reprise share a title
+  with their free twins. **Meanwhile:** both spellings are matched for Mr Treats
+  and the hub; the two twins carry the free option's badge if they share a title.
+- **Unknown:** the Myself names of *Putting the Pieces Together: the Taste of
+  Lacre*, *Connected: The Masters of the Bazaar* and *Experiencing Strange
+  Times: Twelve Days of Mr Sacks*. **Matters:** a different name reads as
+  unread: badges show the maximum gain, the panel a dash.
+- **Unknown:** whether a ToL gain's cap behaves as the wiki's `cap = N` says
+  (the gain stops at N, partial gains allowed). **Capture:** a pail option
+  taken one below its cap with a two-level gain (Eat it at 4).
+- **Unknown:** the 2026 content with no wiki page: the Department of Parks and
+  Game's tree (1–8 December; is it still *Up Close with a Festive Fir*?),
+  Silas the Showman's bag of tricks (15–22 December), Mr Treats' 2026
+  commission, the two new Frosted Debenture items, *The Undercrofts Ancillary*.
+  **Capture:** storylet and option titles, and what each gives.
+- **Unknown:** Snowballs on the Green's 2026 figures (the rows are 2025's).
+- **Unknown:** the Noman's ToL price by date in 2027. **Meanwhile:** the wiki's
+  formula (0.8 × day − 0.25, at most 15, changing 09:00 UTC).
