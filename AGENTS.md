@@ -3044,6 +3044,39 @@ navigation. Two consequences:
   Menace-raising gear (scales the CP), the Fate Masque cards and the Visitors (the latter is `hallowmas-visitor`). Research:
   `docs/superpowers/research/2026-10-13-hallowmas.md`.
 
+  **Christmas** (`christmas`, `XMAS_OPTIONS`; `mr-sacks`, `SACKS_OPTIONS`; panel `christmas`, `renderChristmasPanel`; added
+  2026-12-01, the day the 2026 festival opened; both filed under Seasonal, the panel follows `christmas`). Everything at Christmas
+  turns on one quality, Putting the Pieces Together: the Taste of Lacre ("ToL"), which the Sundered Sea below Penstock's Wicket
+  spends. **`christmas`** badges, under their OPEN storylet only (`carouselRatings`, one index over nine storylets): *A Pail of
+  So-Called Snow* (the item's use, 14 rows; every one uses the pail), *Use your Tears of the Bazaar* (Warm, 1), *SNOWBOUND!* (3 + the
+  30-Fate volunteer, one row for its two Airs halves), *Penstock's Wicket* (4), *A Sundered Sea* (14), *Snowballs on the Green* (4,
+  2025's figures off a page marked retired), *'MR TREATS' RATWORK EMPORIUM!'* (4) and *Explore the Festive Season* (5); the Advent
+  storylet gets a heading label only. **The badge** is the ToL change. A gain is computed AT YOUR LEVEL (`xmTolEffect`): `cap` stops
+  it at the cap (`cap = N` on the page), `atMost` gives all or nothing (the Monocle's "if 5 or below", the Tears' 10), `range` is the
+  Boar's 5–15 unlock, a Luck row is the expected value over both branches (`failTol` / `failCap` / `failAtLeast` -- Eat it's failure
+  needs ToL 1 already), so the advertised +3 never shows to someone it would pay nothing: they read `ToL +0 ✗ (you have 6)`, in
+  words, in grey. Unread ToL shows the most it can give, with the cap in words (`ToL +3? (at ≤5)`). A spend says what it buys
+  (`ToL −3 → Old Newgate Cellars`); the Noman's price is the wiki's formula by January date (`xmNomanCost`, 0.8 × day − 0.25, at most
+  15, changes 09:00 UTC) and is in the badge's `salt`, with your ToL. **Trap:** *Clear the paths of others, then your own* pays
+  Favours: Tomb-Colonies OR The Church, 50/50 -- an `either` field, never two `+1`s. ToL comes off the Myself tab like Spirit of
+  Hallowmas (`XM_CACHE_KEY`, `bankXmQualities`, `readXmQualities`; also Connected: The Masters and the Mr Sacks day count); pails and
+  the Vial off the shared Possessions counts (`hmHoldings`). Option page versus guide: the guide says Mix it with an old wine is "a
+  40% chance of 1 level, up to 6"; the page also pays 1 on failure, capped at 3 -- the page wins, the guide's line is in `guide`.
+  **`mr-sacks`**: the twelve pinned storylets *Day 1: A Peevish Visit from Mr Sacks?* … *Day 12: Mr Sacks, at its limits*, from the
+  12 Days of Mr Sacks guide's per-day tables (the days' option pages were not fetched one by one). The heading matches with or without
+  the wiki's "Day N: " (`SACKS_ALIASES`), since nobody has recorded the game's. **The badge** is ToL (with its cap), Connected: The
+  Masters CP and pails, then the faction tail; an investigation (Day 4) names its final reward and Fate price; the investigating options
+  on later days read `Fate:`. "Take my best regards!" is four different rows on four days. Cross-checks against the guide's own totals
+  are in the suite: uncapped non-Fate ToL on Days 2, 5, 8, 11, 12 (+5), Masters at most 10 CP without Fate, the Sea-finished
+  investigations 7 − 5 = 2 net. **Panel**: `XM_SEASONS` is one entry per Christmas like `HM_SEASONS` (`xmSeason`; January belongs to
+  the December before); 2026's dates are the announcement's. It shows ToL / pails / Masters / Mr Sacks day / Vial (Refresh and auto),
+  the guide's next use for a pail at your ToL (`xmPailAdvice`, the guide's ladder, assuming a Monocle), every pail option at your
+  level, what the Sea sells (✓ where you can afford it), the twelve days with their dates, the investigations, the Fate equipment and a
+  "Not on the wiki yet" list. **Not covered, and why:** the 2026 Advent doors, the Department of Parks and Game's tree and Silas the
+  Showman's bag of tricks (new in 2026; no wiki pages on 2026-12-01 -- if the tree reuses *Up Close with a Festive Fir*, `festive-fir`
+  already badges it), Mr Treats' 2026 commission and the two new Debenture items, the Noman's Progress card. **Next Christmas: add an
+  entry to `XM_SEASONS`**, and re-read the pail and Sea option pages.
+
   **Economy** (panel `economy`, `ECON_*`, `renderEconomyPanel`; the sixth behind the ⚙ UX launcher): Roof Economy (Guide) and Stuiver
   Grinding (Guide) are prices, shops and Stuiver-only items with **no storylet options**, so this is a panel and no badge. Ten
   filterable tables: the Roof shops' buy / sell matrix (16 items × five markets), the Zenith and Risen Burgundy trading posts, what only
@@ -4452,6 +4485,15 @@ Confirmed live by the author:
   option (+6, unconfirmed). **(4) The Flit variant**, if you own the Glasshouse War or the Chandler's Mask: the storylet's heading and
   each option's title (the tooltips quote it, to be copied into `CANDLEFINDER_FLIT_OPTIONS`), its closer, and whether two pictures is
   too loose a gate there.
+- **Christmas** (`christmas`, `mr-sacks`, added 2026-12-01). Nothing seen in game. Report first: **(1) The pail's heading** -- whether
+  using a pail opens a storylet headed *A Pail of So-Called Snow* (the item action's wiki title); if not, no pail option is badged.
+  Same for *Use your Tears of the Bazaar*. **(2) The Days of Mr Sacks headings** -- with or without "Day N: " both match; anything
+  else draws nothing. **(3) The Fate options' titles** -- whether Mr Treats' and the hub's show "(12 FATE)" / "(30 FATE)" (both
+  are matched), and whether the 5-Fate diamond on Day 3 and the 25-Fate Oracle Reprise share a title with their free twins (then
+  both carry the free one's badge). **(4) The Myself name** of *Putting the Pieces Together: the Taste of Lacre* (otherwise every
+  badge shows the unread maximum and the panel a dash). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
+  **(6) The new 2026 storylets** -- the Parks and Game tree (is it still *Up Close with a Festive Fir*?) and Silas the Showman's
+  bag of tricks: their titles and options, to add.
 - **Hallowmas Masques** (`hallowmas-masques`, added 2026-10-13, prepared from 2025's pages before the festival opened). Nothing has been seen
   in game. Report first: **(1) The storylet headings** -- whether each Masque's open heading is exactly *The Roof Below*, *The Wreck of the
   St Elmo*, *The Pavilion of Butterflies* and *Saint Dunstan's Sacristy* (a different title draws nothing). **(2) The option titles** -- whether
@@ -5383,6 +5425,14 @@ Current tests:
   game, matched by title alone; the badge texts and that the word alone carries the quality; tooltip certain levels, odds, caps,
   net; the gate in all greeting states, by the captured storylet heading with no greeting, one match not enough, an unlisted option
   no veto, leaving clears; and the Wisp-Ways / Whisker-Ways separation from Philosofruits on the shared crowd2.
+- `tests/choice-christmas.test.mjs` — `christmas` and `mr-sacks`: rows per storylet and per day; every pail option uses the pail;
+  no two rows in one storylet share a title once punctuation is gone (aliases included); the ToL arithmetic (caps, the Monocle's
+  "only at 5 or below", Eat it's expected value at three levels, Mix it's failure branch, the Boar's window, the Tears' one in five,
+  the Noman's price by date and 09:00 UTC); the badge words, that the text alone tells a gain, an outgrown option and a spend apart,
+  and the colours that follow; the 50/50 faction tail; the Mr Sacks badges and the guide's totals (uncapped ToL days, 10 Masters
+  CP, 11 investigations, 7 − 5 net); a row looked up under its open storylet only; banked ToL reaching the badge; a filtered Myself
+  tab banking nothing; a Day heading with and without "Day N: "; the registration under Seasonal; the season by date, the guide's
+  pail ladder; and the whole panel built for 2026 and a 2027 with no entry.
 - `tests/choice-hallowmas-masques.test.mjs` — 35 options across four Masques, one Leave each, every row's mask and Menace agreeing with its Masque;
   the badge (Menace CP, `▼` exactly when an item is spent, the mask as a trailing word, the exchange and Leave texts); the Spirit rewards' stated
   Echoes against their stated Echoes per Spirit; the guide's upgrade list against its tick-grid; the exchanges filed where the option pages put them;
