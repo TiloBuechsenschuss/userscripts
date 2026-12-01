@@ -47,6 +47,7 @@ bearer token, every endpoint seen and its reply shapes), `challenges.md` (broad 
 chances, the 10% floor and 100% cap, how to infer what the game does not send),
 `equipment.md` (slots, item bonuses, effective versus base level, equipping),
 `agents-tab.md` (the `/agents` tab's markup and how Choice Helper reads it),
+`christmas.md` (the Christmas features' coverage, sources with wiki revision IDs, and a dated status log),
 `fl-small-mercies.md` (API facts read out of a third-party extension's source; all *assumed*,
 see below) and `open-questions.md` (what has not been captured).
 
@@ -3075,7 +3076,8 @@ navigation. Two consequences:
   "Not on the wiki yet" list. **Not covered, and why:** the 2026 Advent doors, the Department of Parks and Game's tree and Silas the
   Showman's bag of tricks (new in 2026; no wiki pages on 2026-12-01 -- if the tree reuses *Up Close with a Festive Fir*, `festive-fir`
   already badges it), Mr Treats' 2026 commission and the two new Debenture items, the Noman's Progress card. **Next Christmas: add an
-  entry to `XM_SEASONS`**, and re-read the pail and Sea option pages.
+  entry to `XM_SEASONS`**, and re-read the pail and Sea option pages. **Status, sources and what is missing:**
+  `okf/fallen-london/christmas.md` -- add a dated entry to its status log with every change.
 
   **Economy** (panel `economy`, `ECON_*`, `renderEconomyPanel`; the sixth behind the ⚙ UX launcher): Roof Economy (Guide) and Stuiver
   Grinding (Guide) are prices, shops and Stuiver-only items with **no storylet options**, so this is a panel and no badge. Ten
