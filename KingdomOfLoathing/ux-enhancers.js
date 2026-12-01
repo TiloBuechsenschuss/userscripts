@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/ux-enhancers.js
-// @version      1.37
+// @version      1.38
 // @description  Grab-bag of quality-of-life tweaks for Kingdom of Loathing pages.
 // @match        https://www.kingdomofloathing.com/hermit.php*
 // @match        https://kingdomofloathing.com/hermit.php*
@@ -3697,9 +3697,11 @@
     const alts = names.map(function (n) {
       return escapeRegExp(n).replace(/"/g, '["“”]');
     });
+    // The zone follows "in", "on" or "at", or, in some bounties, just a comma:
+    //   ...from mariachi calaveras, South of the Border (0 of 4 collected so far)
     // Group 1: an optional leading "the "; group 2: the zone name; group 3:
     // an "of <place>" tail running up to the "(x of y collected" count.
-    bountyZoneRe = new RegExp('\\b(?:in|on|at)\\s+(the\\s+)?(' + alts.join('|') + ')' +
+    bountyZoneRe = new RegExp('(?:\\b(?:in|on|at)\\s+|,\\s*)(the\\s+)?(' + alts.join('|') + ')' +
       '((?:\\s+of\\s+[^(]*?)?)(?=\\s*(?:\\(|[.,]|ride\\b|$))', 'i');
     return bountyZoneRe;
   }

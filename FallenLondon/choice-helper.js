@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.91
+// @version      1.93
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -486,7 +486,10 @@
  *     many rewards exist only there, because one event a week is all you may take.
  *     The Parabolan War shows a campaign's length, both its endings and whether it moves Parabolan
  *     Dominance, which way each piece of your Company leans, and what clearing the Ravages
- *     afterwards costs in actions and in Echoes a Ravage.
+ *     afterwards costs in actions and in Echoes a Ravage. On the campaign trail, in all five stages
+ *     and both London theatres, every option shows the Advance! a success makes and what a failure
+ *     costs in Ravages or Morale, and between the stages which choices set the Chessboard's hidden
+ *     Leanings, which end a campaign and what each ending pays.
  *     And at the Dome of Scales the Cub's Education shows which band of introduced cats each reward
  *     is offered in, and which cats count at all.
  *     The seventh is the rest of the Parabola guide's walkthrough, the storylets no table above
@@ -700,6 +703,15 @@
  *     names the Whisker-Ways or the open storylet is one of the activity's, with two options on screen from the tables.
  *     A panel behind ⚙ UX shows your Mythic Potential, Balance and A Hole In Your Story, what finishing now would pay and
  *     what is still short, every Generate and Refine option, the payout items by Virtue and Balance, and the guide's strategies.
+ *     (27) Christmas. Every option that moves Putting the Pieces Together: the Taste of Lacre is badged with what it does
+ *     to it: the fifteen uses of a Pail of So-Called Snow and warming the Tears of the Bazaar (the gain AT YOUR LEVEL,
+ *     read off the Myself tab, so an option you have outgrown reads "ToL +0 ✗"; "≈" for a Luck challenge's expected
+ *     value, "?" for a stat challenge), the weekly snowdrift (SNOWBOUND!), Penstock's Wicket and the Sundered Sea ("ToL −3
+ *     → Old Newgate Cellars", the Noman at today's price), Snowballs on the Green, Mr Treats' commissions and the
+ *     season's hub. The Twelve Days of Mr Sacks badge each day's gifts with the Taste of Lacre, Connected: The Masters CP
+ *     and pails they give, the Day 4 investigations with their Fate and final reward. A Christmas panel behind ⚙ UX has
+ *     this year's dates, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
+ *     your level, what the Sea sells, the twelve days and the investigations, and what is not on the wiki yet.
  * Everything the panels and badges know about you off the Myself, Possessions and Agents tabs goes through one reader:
  *   each feature registers what it wants off which tab, one Refresh (or one automatic refresh) loads each tab once and
  *   hands it to every feature, so every panel is as fresh as the one whose Refresh was pressed, and walking onto Myself
@@ -11442,10 +11454,12 @@
   // "(Alignment)" and "(loved one)" in option titles, the three ideologies in card titles, and three
   // leader-card phrases, and the Station Statues add "(subject)" and "(Subject)". Upon a Red Stage
   // adds "(Role)", the Starring Role the storylet fills in, and "(Character)", the supporting
-  // character a hamartia option names. Only these fifty-two: a bracket like "(3 FATE)" is part of
-  // a real title.
+  // character a hamartia option names. The Parabolan War adds "(enemies)", the power you are fighting,
+  // in three stage options -- the wiki gives most of the fill-ins for two and none for the third, so
+  // it is wildcarded rather than listed. Only these fifty-three: a bracket like "(3 FATE)" is part
+  // of a real title.
   const CAROUSEL_PLACEHOLDER =
-    /\((?:growth|growth type|work leader|first option|second option|a level|a hole|a mirror|direction|somewhere|the workshop|the warzone|the mansion|the jungle|department|campaign focus|skeleton type|garment|Zee-Beast Location|Zee-Beast|Parabolan Quarry|Quarry Home|its lair|your saint|Bounty|a railway passenger|a defendant|defendant|crime|type|your dish|dish|Number|City Name|gendertitle|Roof Prey|the City|Pub|Inhabitant|Chosen Site|Alignment|loved one|Emancipationist|Liberationist|Prehistoricist|a no-Prehistoricists city|a no-Liberationists city|no-Emancipationist|subject|Subject|Role|Character)\)/;
+    /\((?:growth|growth type|work leader|first option|second option|a level|a hole|a mirror|direction|somewhere|the workshop|the warzone|the mansion|the jungle|department|campaign focus|skeleton type|garment|Zee-Beast Location|Zee-Beast|Parabolan Quarry|Quarry Home|its lair|your saint|Bounty|a railway passenger|a defendant|defendant|crime|type|your dish|dish|Number|City Name|gendertitle|Roof Prey|the City|Pub|Inhabitant|Chosen Site|Alignment|loved one|Emancipationist|Liberationist|Prehistoricist|a no-Prehistoricists city|a no-Liberationists city|no-Emancipationist|subject|Subject|Role|Character|enemies)\)/;
 
   function carouselMatcher(title) {
     const pieces = String(title).split(CAROUSEL_PLACEHOLDER);
@@ -29861,27 +29875,56 @@
   // · 1.25 each ▼"), which is the one place in the war where the rates really
   // differ.
   //
-  // **The stages themselves are not badged.** The guide describes the trail by
-  // ACTION TYPE -- safe progress, fast progress, Airs options, skills options,
-  // morale -- and never names the options, which change with the stage and the
-  // units you hired. Those types and their rates are in the rules line instead,
-  // so the numbers are there without a badge claiming to know which option is
-  // in front of you.
+  // **The stages** (added 2026-11-27). Each of the seven stage storylets -- five
+  // in Parabola, two London theatres -- offers about six ways to make Advance!,
+  // and the badge on each is what a SUCCESS pays, then what a FAILURE costs:
+  // "Airs · Advance +4? · fail Ravages +1", "Morale −5 → Advance +6? · fail
+  // Morale −3, no Ravages". Advance! is the number every stage is decided by
+  // (24 moves you on), and Ravages are what the campaign costs you afterwards,
+  // so those two lead; `?` marks a challenge's success value (the difficulty is
+  // the player's business, so no expected value is quoted) and `▼` that the
+  // option uses items, which are named in the tooltip. Where both outcomes pay
+  // the same Advance! the badge says "either way" instead of `?`. These used to
+  // be left to the rules line, because the GUIDE only describes them by action
+  // type; the option pages name every one, and those are the source here.
+  //
+  // **The story between the stages** is badged too: which choices set the
+  // Chessboard's hidden Leanings (White, Red, Black -- the three decide that
+  // campaign's ending), which options END a campaign and what each pays, which
+  // move you on to the next stage, and which are lore that costs no action.
   //
   // Transcribed from the guide's campaign, stage, general and Ravages tables,
   // with every Pavilion storylet page fetched through the API (2026-09-17) as
-  // the cross-check on the option lists. Each Ravages row carries the item's own
-  // Echo price as well as the guide's rate, and the suite recomputes one from
-  // the other. Ten options are titled *Move out!* and told apart only by the
-  // wiki's numbering, so they are one row. Left out: the campaign narratives
-  // between stages (the guide's own Campaign Details), which are story rather
-  // than choice, and the Shadowy Gains and Glass Studies ladders at the Dome of
-  // Scales, which belong to the Dome. Corrections go in PW_OPTIONS and nowhere
-  // else.
+  // the cross-check on the option lists. The stages and the story between them
+  // were fetched on 2026-11-27: all seven stage storylet pages, every option page
+  // they list, and every storylet those options redirect to, followed until
+  // nothing new turned up (23 story storylets, about 100 options). Where the
+  // option pages and the guide's Actions-by-Stage table disagree, the PAGE won:
+  // the five Morale-spending pushes are Broad 100 on their pages (90 in the
+  // table), *Launch a naval assault* costs 1 Ravage on a failure (2 in the
+  // table), and the guide's prose says an Airs failure costs 3 Ravages where its
+  // own table and the pages say 1. Each Ravages row carries the item's own Echo
+  // price as well as the guide's rate, and the suite recomputes one from the
+  // other. Ten options are titled *Move out!* and told apart only by the wiki's
+  // numbering, so they are one row; so are the four *Bear witness* endings, the
+  // two *Leave the Palatinate*, the two *Defend the castle* and the two *Give the
+  // Calendar your word*, each of which is one title on screen (a lookup that
+  // matched two rows would badge neither). Left out: the Shadowy Gains and Glass
+  // Studies ladders at the Dome of Scales, which belong to the Dome.
+  // Corrections go in PW_OPTIONS and nowhere else.
   //
   //   stages / dominance / endings   a cause's length, what it sets, its two payouts.
   //   lean       'Oneironaut' or 'Cultivator', for a piece of the company.
   //   cleared / actions / count / item / unit / rate   a Ravages option.
+  //   kind / ch / general / airs / win / lose / uses / loseUses   a stage option:
+  //              kind is safe | fast | airs | skill | gain | spend; win and lose are
+  //              { adv, rav, morale, other } (Advance!, Ravages, Campaign Morale,
+  //              anything else gained); uses and loseUses the items each outcome
+  //              takes.
+  //   ending     true on an option that ends a campaign; `tag` is what it pays.
+  //   leaning    the Chessboard Leaning a choice sets, as its badge says it.
+  //   onward     true on an option that moves the campaign to its next part.
+  //   actions    0 on an option whose page says it costs no action.
   //   uses / needs / label / gives / note.
 
   const PW_CAUSE = 'The Cause of War';
@@ -29894,6 +29937,15 @@
   const PW_ADVISORS = 'Managing your Advisors';
   const PW_GENERAL = 'Choose a General';
   const PW_FRONT = 'Back to the Front';
+  const PW_WASTES = 'Traversing the Wastes of Want';
+  const PW_MOUNTAINS = 'Through the Hanging Mountains';
+  const PW_HOME = 'The War from Home';
+  const PW_RIVER = 'Along the Writhing River';
+  const PW_SHORE = 'Along the Smoking Shore';
+  const PW_MIRRORPANE = 'Shadows on the Mirrorpane';
+  const PW_CASTLE = 'Within the Castle of Forests';
+  const PW_WAKE = 'In the Wake of War';
+  const PW_STAGES = [PW_WASTES, PW_MOUNTAINS, PW_HOME, PW_RIVER, PW_SHORE, PW_MIRRORPANE, PW_CASTLE];
 
   // "A Visitor" is two ordinary words and could head a storylet anywhere, so it
   // is badged only on a greeting that says the Dolorous Pavilion. Confirm-only:
@@ -29915,6 +29967,60 @@
   PW_WINDOWS['The Seeds of War'] = 'unlocks Generals';
   PW_WINDOWS['A Visitor'] = 'the third Advisor';
   PW_WINDOWS['Leave the Dolorous Pavilion'] = 'leave';
+  PW_WINDOWS[PW_WASTES] = 'stage 1 · Advance! 24';
+  PW_WINDOWS[PW_MOUNTAINS] = 'stage 2 · Advance! 24';
+  PW_WINDOWS[PW_HOME] = 'stage 2, from London · Advance! 24';
+  PW_WINDOWS[PW_RIVER] = 'stage 3 · Advance! 24';
+  PW_WINDOWS[PW_SHORE] = 'stage 4 · Advance! 24';
+  PW_WINDOWS[PW_MIRRORPANE] = 'stage 4, from London · Advance! 24';
+  PW_WINDOWS[PW_CASTLE] = 'stage 5 · Advance! 24';
+  PW_WINDOWS['The Hidden Refuge'] = 'Viscountess · after stage 1';
+  PW_WINDOWS['The Shrine of Wastes'] = 'Ophidian Gentleman · after stage 1';
+  PW_WINDOWS['The Iris of the Sun'] = 'Second City · after stage 1';
+  PW_WINDOWS['A Conclave of Cats'] = 'Cats · after stage 2';
+  PW_WINDOWS['A Quiet Moment with the Appalling Socialite'] = 'Chessboard · after stage 2 · a Leaning';
+  PW_WINDOWS['The Echo of Chambers'] = 'Second City · after stage 2';
+  PW_WINDOWS['The Frost-Rimed Shrine'] = 'Ophidian Gentleman · after stage 2';
+  PW_WINDOWS['Beltane\'s Holdfast'] = 'Vulgate · after stage 2';
+  PW_WINDOWS['The Rosy Crown'] = 'Chessboard · after stage 3 · a Leaning';
+  PW_WINDOWS['The Fall of the Fourth'] = 'Fingerkings · after stage 3';
+  PW_WINDOWS['Petitioning the King of Cats'] = 'Cats · after stage 4 · picks the ending';
+  PW_WINDOWS['The Violet Horticulturist'] = 'Fingerkings · after stage 4';
+  PW_WINDOWS['Queen of Roses'] = 'Chessboard · after stage 4 · a Leaning';
+  PW_WINDOWS['Vulgar Phantasms'] = 'Vulgate · after stage 4';
+  PW_WINDOWS['The Entanglement of Glass'] = 'Viscountess · the ending';
+  PW_WINDOWS['The Enshrinement of Waters'] = 'Ophidian Gentleman · the ending';
+  PW_WINDOWS['The Palace of the Rising, Conquered'] = 'Second City · the ending';
+  PW_WINDOWS['The Palatinate, Regained'] = 'Cats · the ending';
+  PW_WINDOWS['The Khatun\'s Dream'] = 'Fingerkings · the ending';
+  PW_WINDOWS['The Bloody-Handed End'] = 'Chessboard · the ending';
+  PW_WINDOWS['As You Were'] = 'Yourself · the ending';
+  PW_WINDOWS['The Highest of Sancta'] = 'Vulgate · the ending';
+  PW_WINDOWS[PW_WAKE] = 'after the war';
+
+  // A stage option. `kind` is the guide's action type; the rest is off the
+  // option's own page.
+  function pwStep(storylet, name, kind, ch, win, lose, extra) {
+    return Object.assign({ storylet: storylet, name: name, kind: kind, ch: ch, win: win, lose: lose }, extra || {});
+  }
+  function pwCh(stat, diff, general) {
+    return { stat: stat, diff: diff, general: general || null };
+  }
+  function pwNarrow(stat) {
+    return { stat: stat, diff: 5, narrow: true, general: null };
+  }
+  // An objective: the option a stage offers at Advance! 24, one per campaign.
+  function pwOnward(storylet, name, campaign, label, extra) {
+    return Object.assign({ storylet: storylet, name: name, onward: true, label: label,
+      needs: 'Advance! 24, on ' + campaign }, extra || {});
+  }
+  function pwLore(storylet, name, extra) {
+    return Object.assign({ storylet: storylet, name: name, label: 'lore · free', actions: 0 }, extra || {});
+  }
+  function pwEnding(storylet, name, tag, gives, extra) {
+    return Object.assign({ storylet: storylet, name: name, ending: true, tag: tag, gives: gives }, extra || {});
+  }
+  const PW_LEAVE_NOTE = 'You will be able to resume the campaign where you left off.';
 
   const PW_OPTIONS = [
     { storylet: PW_CAUSE, name: 'The Viscountess', stages: 3, dominance: null,
@@ -30088,6 +30194,363 @@
     { storylet: PW_AFTERMATH, name: 'Conclude the work', aliases: ['Conclude the work (Parabolan War)'],
       label: 'done · march again',
       note: 'Time, the Healer clears up to 10 Ravages a week, so a small scar can simply be waited out.' },
+
+    // === Stage 1: Traversing the Wastes of Want ===========================
+    pwStep(PW_WASTES, 'Rally your army onward', 'safe', pwCh('Persuasive', 150, 'Snake'), { adv: 1 }, { adv: 1, rav: 1 }),
+    pwStep(PW_WASTES, 'Scout the way ahead', 'safe', pwCh('Shadowy', 150, 'Cat'), { adv: 1 }, { adv: 1, rav: 1 }),
+    pwStep(PW_WASTES, 'Deploy Counter-Factual Phantasies', 'airs', pwCh('Watchful', 250, 'Chess'), { adv: 4 }, { rav: 1 },
+      { airs: 'below 36' }),
+    pwStep(PW_WASTES, 'Lead your army through forgotten trenches', 'airs', pwCh('Dangerous', 250), { adv: 4 }, { rav: 1 },
+      { airs: '70 or more' }),
+    pwStep(PW_WASTES, 'Host a hunt', 'gain', pwCh('Dangerous', 175), { adv: 1, morale: 1 }, { rav: 2 }),
+    pwStep(PW_WASTES, 'Employ the arts of Glasswhispery', 'skill', pwNarrow('Glasswork'), { adv: 2 },
+      { other: 'Nightmares +3 CP' }, { uses: 'Move in the Great Game ×3', loseUses: 'Move in the Great Game ×1',
+        needs: 'a Set of Cosmogone Spectacles' }),
+    pwOnward(PW_WASTES, 'Reach the Hollowed Refuge', 'the Cats', 'on to stage 2'),
+    pwOnward(PW_WASTES, 'Secure the Jaded Pagoda', 'the Fingerkings', 'on to stage 2'),
+    pwOnward(PW_WASTES, 'Recover the Appalling Socialite\'s first jewel', 'the Chessboard', 'on to stage 2'),
+    pwOnward(PW_WASTES, 'Follow your own trail', 'Yourself', 'on to stage 2'),
+    pwOnward(PW_WASTES, 'Reach the Viscountess\' Refuge', 'the Viscountess', 'on · the Hidden Refuge · free',
+      { actions: 0 }),
+    pwOnward(PW_WASTES, 'Reach the Shrine of Waste', 'the Ophidian Gentleman', 'on · the Shrine of Wastes · free',
+      { actions: 0 }),
+    pwOnward(PW_WASTES, 'Reach the Hanging Mountains', 'A Second City Vengeance', 'on · the Iris of the Sun · free',
+      { actions: 0 }),
+    pwOnward(PW_WASTES, 'Reach the Chalet of the Bethlehem', 'the Vulgate', 'on to stage 2'),
+    pwLore(PW_WASTES, 'Consider the Wastes of Want'),
+    { storylet: PW_WASTES, name: 'Return to your Base-Camp (from a Campaign)', aliases: ['Return to your Base-Camp'],
+      label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+
+    // === Stage 2: Through the Hanging Mountains ===========================
+    pwStep(PW_MOUNTAINS, 'Lead a raid from the sky', 'safe', pwCh('Shadowy', 150, 'Cat'), { adv: 1 }, { adv: 1, rav: 1 }),
+    pwStep(PW_MOUNTAINS, 'Gather the Flowers of Nevermore', 'fast', pwCh('Persuasive', 150, 'Snake'), { adv: 3, rav: 2 },
+      { rav: 2 }, { note: 'Pays for its speed in Ravages rather than items: 2 on a success as well as on a failure.' }),
+    pwStep(PW_MOUNTAINS, 'Lure the (enemies) with false fruit', 'fast', pwCh('Watchful', 250, 'Chess'), { adv: 3 },
+      { rav: 1 }, { uses: 'Solacefruit ×6', loseUses: 'Solacefruit ×3',
+        // "(enemies)" is wildcarded, but on Yourself the "the" goes too.
+        aliases: ['Lure your legions with false fruit'] }),
+    pwStep(PW_MOUNTAINS, 'Deploy a whirlwind of allegiances', 'skill', pwNarrow('A Player of Chess'), { adv: 2 }, {},
+      { uses: 'Well-Placed Pawn ×3 and Move in the Great Game ×1', loseUses: 'Well-Placed Pawn ×1' }),
+    pwStep(PW_MOUNTAINS, 'Toxify the waters of the (enemies)', 'skill', pwNarrow('Kataleptic Toxicology'), { adv: 2 }, {},
+      { uses: 'Deep-zee Catch ×3', loseUses: 'Deep-zee Catch ×1', aliases: ['Toxify the waters of your legions'] }),
+    pwStep(PW_MOUNTAINS, 'Hold a feast', 'gain', pwCh('Dangerous', 175), { adv: 1, morale: 1 }, { rav: 2 }),
+    // Two pages, one title: the Cats' (to A Conclave of Cats) and the
+    // Chessboard's (to the Appalling Socialite). Only your campaign's shows.
+    pwOnward(PW_MOUNTAINS, 'Defend the castle', 'the Cats or the Chessboard', 'on to stage 3',
+      { aliases: ['Defend the castle 2'], note: 'The Cats go by A Conclave of Cats, the Chessboard by A Quiet Moment '
+        + 'with the Appalling Socialite, where a Leaning is chosen.' }),
+    pwOnward(PW_MOUNTAINS, 'Greet Catastrophe\'s Emissary', 'the Fingerkings', 'on to stage 3'),
+    pwOnward(PW_MOUNTAINS, 'Continue the hunt for yourself', 'Yourself', 'on to stage 3'),
+    pwOnward(PW_MOUNTAINS, 'Harvest the Gooseberry Key', 'the Viscountess', 'on to stage 3 · free', { actions: 0 }),
+    pwOnward(PW_MOUNTAINS, 'Reach the Frost-Rimed Shrine', 'the Ophidian Gentleman', 'on · the Frost-Rimed Shrine · free',
+      { actions: 0 }),
+    pwOnward(PW_MOUNTAINS, 'Locate the Echo of Chambers', 'A Second City Vengeance', 'on · the Echo of Chambers · free',
+      { actions: 0 }),
+    pwOnward(PW_MOUNTAINS, 'Reach Beltane\'s Holdfast', 'the Vulgate', 'on · Beltane’s Holdfast'),
+    { storylet: PW_MOUNTAINS, name: 'Progress the War from London instead', label: 'fight this stage from London',
+      needs: 'a five-stage campaign', note: 'You keep your Advance!, but cannot come back to Parabola until the stage '
+        + 'is done; moving there and back is an action each way, so the guide only advises it when London’s options '
+        + 'suit you better.' },
+    pwLore(PW_MOUNTAINS, 'Consider the Hanging Mountains'),
+    { storylet: PW_MOUNTAINS, name: 'Return to your Base-Camp (from the Hanging Mountains)',
+      aliases: ['Return to your Base-Camp'], label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+
+    // === Stage 2 from London: The War from Home ===========================
+    pwStep(PW_HOME, 'Deploy reinforcements', 'safe', pwCh('Dangerous', 150), { adv: 1 }, { adv: 1, rav: 1 }),
+    pwStep(PW_HOME, 'Provide a distraction', 'safe', pwCh('Shadowy', 150, 'Cat'), { adv: 1 }, { adv: 1, rav: 1 }),
+    pwStep(PW_HOME, 'Boost the spirits of your Company', 'airs', pwCh('Persuasive', 250, 'Snake'), { adv: 4 }, { rav: 1 },
+      { airs: '70 or more' }),
+    pwStep(PW_HOME, 'Conduct an experiment from within your tub', 'skill', pwNarrow('Kataleptic Toxicology'), { adv: 2 },
+      {}, { uses: 'Secluded Address ×3', loseUses: 'Secluded Address ×1' }),
+    pwStep(PW_HOME, 'Spy on the movement of cats', 'gain', pwCh('Shadowy', 200, 'Cat'), { adv: 1, morale: 1 }, { rav: 2 },
+      { note: 'A harder check than the other Morale gains (200 rather than 175).' }),
+    pwStep(PW_HOME, 'Inspire artistic support', 'spend', pwCh('Persuasive', 100, 'Snake'), { adv: 5, morale: -5 },
+      { morale: -3 }, { needs: 'Campaign Morale 5' }),
+    { storylet: PW_HOME, name: 'Return to London 2', aliases: ['Return to London'], label: 'leave · free', actions: 0,
+      note: PW_LEAVE_NOTE },
+    { storylet: PW_HOME, name: 'Return to Parabola', label: 'back to Parabola · stage done', onward: true,
+      needs: 'Advance! 24' },
+
+    // === Stage 3: Along the Writhing River ================================
+    pwStep(PW_RIVER, 'Delegate to yourself', 'safe', pwCh('Persuasive', 150, 'Snake'), { adv: 2, other: 'Mirror-Fed +1' },
+      { adv: 2, rav: 1 }, { uses: 'Memory of a Much Lesser Self ×1', loseUses: 'Memory of a Much Lesser Self ×1' }),
+    pwStep(PW_RIVER, 'Consult a Poisoned Oracle', 'safe', pwCh('Shadowy', 150, 'Cat'), { adv: 2 }, { adv: 2, rav: 1 },
+      { uses: 'Glass Gazette ×1', loseUses: 'Glass Gazette ×1' }),
+    pwStep(PW_RIVER, 'Grow mounts to speed your passage', 'fast', pwCh('Watchful', 250, 'Chess'), { adv: 3 }, { rav: 1 },
+      { uses: 'Royal-Blue Feather ×6', loseUses: 'Royal-Blue Feather ×2' }),
+    pwStep(PW_RIVER, 'Illuminate ancient passages', 'fast', pwCh('Dangerous', 250), { adv: 3 }, { rav: 1 },
+      { uses: 'Memory of Light ×3', loseUses: 'Memory of Light ×1' }),
+    pwStep(PW_RIVER, 'Launch a naval assault', 'gain', pwCh('Dangerous', 175), { adv: 1, morale: 1 }, { rav: 1 },
+      { note: 'Its page says a failure costs 1 Ravage; the guide’s table says 2. The badge follows the page.' }),
+    pwStep(PW_RIVER, 'Sail the Wanting-Way', 'spend', pwCh('Dangerous', 100), { adv: 6, morale: -5 }, { morale: -3 },
+      { needs: 'Campaign Morale 5', note: 'The one Morale push that pays 6 rather than 5.' }),
+    pwOnward(PW_RIVER, 'Recover the Countess Palatine', 'the Cats', 'on to stage 4'),
+    pwOnward(PW_RIVER, 'Reach the Place that was White and Gold', 'the Fingerkings', 'on · the Fall of the Fourth'),
+    pwOnward(PW_RIVER, 'Find the Temple of the Outflung Rose', 'the Chessboard', 'on · the Rosy Crown'),
+    pwOnward(PW_RIVER, 'Consult the Oracle of Glaziers', 'Yourself', 'on to stage 4'),
+    pwOnward(PW_RIVER, 'Enter the Entanglement of Glass', 'the Viscountess', 'on · the ending · free', { actions: 0 }),
+    pwOnward(PW_RIVER, 'Enter the Enshrinement of Waters', 'the Ophidian Gentleman', 'on · the ending · free',
+      { actions: 0 }),
+    pwOnward(PW_RIVER, 'Enter the Palace of the Rising', 'A Second City Vengeance', 'on · the ending · free',
+      { actions: 0 }),
+    pwOnward(PW_RIVER, 'Discover where the Writhing River meets a confluence of hazy waters', 'the Vulgate',
+      'on to stage 4'),
+    pwLore(PW_RIVER, 'Consider the Writhing River'),
+    { storylet: PW_RIVER, name: 'Return to your Base-Camp (from the Hanging Mountains)',
+      aliases: ['Return to your Base-Camp'], label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+
+    // === Stage 4: Along the Smoking Shore =================================
+    pwStep(PW_SHORE, 'Petition Long-Dead Cats', 'safe', pwCh('Watchful', 250, 'Snake'), { adv: 2 }, { adv: 2, rav: 1 },
+      { uses: 'Silvered Cat\'s Claw ×25', loseUses: 'Silvered Cat\'s Claw ×25',
+        note: 'A harder check than any other safe option (250).' }),
+    pwStep(PW_SHORE, 'Consult a Column of Searing Ash', 'airs', pwCh('Persuasive', 250, 'Snake'), { adv: 3, rav: 1 },
+      { rav: 2 }, { airs: '70 or more', needs: 'Connected: Fingerkings 5',
+        note: 'Costs a Ravage even on a success, and pays 3 rather than the usual Airs 4.' }),
+    pwStep(PW_SHORE, 'Siege an Insidious Spinney', 'airs', pwCh('Dangerous', 250), { adv: 4 },
+      { rav: 1, other: 'Solacefruit +2' }, { airs: 'below 36' }),
+    pwStep(PW_SHORE, 'Dream your way past the (enemies)', 'airs', pwCh('Watchful', 250, 'Chess'), { adv: 4 },
+      { rav: 1, other: 'Trace of Viric +2' }, { airs: '36 to 69' }),
+    pwStep(PW_SHORE, 'Disseminate Falsehood', 'skill', pwNarrow('Mithridacy'), { adv: 2 }, {},
+      { uses: 'Palimpsest Scrap ×3', loseUses: 'Palimpsest Scrap ×1' }),
+    pwStep(PW_SHORE, 'Enjoy a respite', 'gain', pwCh('Dangerous', 175), { adv: 1, morale: 1 }, { rav: 2 }),
+    pwStep(PW_SHORE, 'Mount a cavalry charge', 'spend', pwCh('Watchful', 100), { adv: 5, morale: -5 }, { morale: -3 },
+      { needs: 'Campaign Morale 5' }),
+    pwOnward(PW_SHORE, 'Petition the King of Cats', 'the Cats', 'on · the King of Cats'),
+    pwOnward(PW_SHORE, 'Reach the Violet Horticulturist', 'the Fingerkings', 'on · the Violet Horticulturist'),
+    pwOnward(PW_SHORE, 'Enter Arbor 2', 'the Chessboard', 'on · the Queen of Roses', { aliases: ['Enter Arbor'] }),
+    pwOnward(PW_SHORE, 'Follow yourself', 'Yourself', 'on to stage 5'),
+    pwOnward(PW_SHORE, 'Find where the Vulgate dream', 'the Vulgate', 'on · Vulgar Phantasms'),
+    { storylet: PW_SHORE, name: 'Progress the War from London instead', label: 'fight this stage from London',
+      needs: 'a five-stage campaign', note: 'You keep your Advance!, but cannot come back to Parabola until the stage '
+        + 'is done; moving there and back is an action each way, so the guide only advises it when London’s options '
+        + 'suit you better.' },
+    pwLore(PW_SHORE, 'Consider the Smoking Shore'),
+    { storylet: PW_SHORE, name: 'Return to your Base-Camp (from the Hanging Mountains)',
+      aliases: ['Return to your Base-Camp'], label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+
+    // === Stage 4 from London: Shadows on the Mirrorpane ===================
+    pwStep(PW_MIRRORPANE, 'Establish a night watch', 'safe', pwCh('Watchful', 150, 'Chess'), { adv: 2 },
+      { adv: 1, rav: 1 }, { uses: 'London Street Sign ×1', loseUses: 'London Street Sign ×1' }),
+    pwStep(PW_MIRRORPANE, 'Embark upon a crime-spree', 'airs', pwCh('Shadowy', 250, 'Cat'), { adv: 4 }, { rav: 3 },
+      { airs: 'below 36' }),
+    pwStep(PW_MIRRORPANE, 'Call on Dr Schlomo\'s assistance', 'airs', pwCh('Persuasive', 250, 'Snake'), { adv: 4 },
+      { rav: 1 }, { airs: '70 or more', needs: 'Dr Schlomo' }),
+    pwStep(PW_MIRRORPANE, 'Infiltrate disordered dreams', 'skill', pwNarrow('Glasswork'), { adv: 2 }, {},
+      { uses: 'Memory of Light ×3', loseUses: 'Memory of Light ×3' }),
+    pwStep(PW_MIRRORPANE, 'Initiate a campaign of public health', 'gain', pwCh('Persuasive', 200, 'Snake'),
+      { adv: 1, morale: 1 }, { rav: 3 }, { note: 'Harder than the other Morale gains, and a failure costs 3 Ravages.' }),
+    pwStep(PW_MIRRORPANE, 'Summon your Company for aid', 'spend', pwCh('Shadowy', 100), { adv: 5, morale: -5 },
+      { morale: -5 }, { needs: 'Campaign Morale 5', note: 'A failure here loses all 5 Morale, not 3.' }),
+    { storylet: PW_MIRRORPANE, name: 'Return to other affairs', label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+    { storylet: PW_MIRRORPANE, name: 'Return to Parabola 2', aliases: ['Return to Parabola'],
+      label: 'back to Parabola · stage done', onward: true, needs: 'Advance! 24' },
+
+    // === Stage 5: Within the Castle of Forests ============================
+    pwStep(PW_CASTLE, 'Pray', 'safe', pwCh('Persuasive', 150, 'Snake'), { adv: 2 }, { adv: 2, rav: 1 },
+      { uses: 'Apostate\'s Psalm ×1', note: 'The Psalm is only used up on a success.' }),
+    pwStep(PW_CASTLE, 'Summon a Terror-Bird', 'fast', pwCh('Watchful', 250, 'Chess'), { adv: 4 }, { rav: 1 },
+      { uses: 'Wing of a Young Terror Bird ×1 and Memory of Light ×3',
+        loseUses: 'Wing of a Young Terror Bird ×1 and Memory of Light ×1' }),
+    pwStep(PW_CASTLE, 'Ignite the Chorus of Forests', 'fast', pwCh('Dangerous', 250), { adv: 4 }, { rav: 1 },
+      { uses: 'Glass Gazette ×1 and Correspondence Plaque ×3', loseUses: 'Glass Gazette ×1 and Correspondence Plaque ×1' }),
+    pwStep(PW_CASTLE, 'Sear the Castle with Viric', 'skill', pwNarrow('Glasswork'), { adv: 2 }, {},
+      { uses: 'Trace of Viric ×3', loseUses: 'Trace of Viric ×2' }),
+    pwStep(PW_CASTLE, 'Liberate the dungeons of the Castle', 'gain', pwCh('Dangerous', 175), { adv: 1, morale: 1 },
+      { rav: 2 }),
+    pwStep(PW_CASTLE, 'Assault the Citadel of Vineyards', 'spend', pwCh('Watchful', 100), { adv: 5, morale: -5 },
+      { morale: -3 }, { needs: 'Campaign Morale 5' }),
+    pwOnward(PW_CASTLE, 'Liberate the Surrendered Palatinate', 'the Cats', 'on · the ending'),
+    pwOnward(PW_CASTLE, 'Uncover the Khan\'s Mirror', 'the Fingerkings', 'on · the ending'),
+    pwOnward(PW_CASTLE, 'Reach the Appalling Socialite\'s Prize', 'the Chessboard', 'on · the ending'),
+    pwOnward(PW_CASTLE, 'Siege yourself', 'Yourself', 'on · the ending'),
+    pwOnward(PW_CASTLE, 'Breach Zenith', 'the Vulgate', 'on · the Highest of Sancta',
+      { needs: 'Advance! 24, on the Vulgate, with Firmament 725 and They Do It With Mirrors 25' }),
+    pwLore(PW_CASTLE, 'Consider the Castle of Forests'),
+    { storylet: PW_CASTLE, name: 'Return to your Base-Camp (from a Campaign)', aliases: ['Return to your Base-Camp'],
+      label: 'leave · free', actions: 0, note: PW_LEAVE_NOTE },
+
+    // === Between the stages ===============================================
+    // Options that only move a hidden tracker along are "story"; two that
+    // set the same tracker to the same value are "either answer", because the
+    // page records no difference between them.
+    pwLore('The Hidden Refuge', 'Ask what she means'),
+    pwLore('The Hidden Refuge', 'What is the key?'),
+    pwLore('The Hidden Refuge', 'Where are you going?'),
+    { storylet: 'The Hidden Refuge', name: 'Ask what comes next', label: 'on to stage 2', onward: true },
+
+    { storylet: 'The Shrine of Wastes', name: 'Comply', label: 'story · either answer',
+      note: 'Comply and Refuse set the same hidden marker; the page records no other difference.' },
+    { storylet: 'The Shrine of Wastes', name: 'Refuse (Shrine of Wastes)', aliases: ['Refuse'], label: 'story · either answer',
+      note: 'Comply and Refuse set the same hidden marker; the page records no other difference.' },
+    { storylet: 'The Shrine of Wastes', name: 'Leave for the Hanging Mountains', label: 'on to stage 2', onward: true },
+
+    { storylet: 'The Iris of the Sun', name: 'Force the dome open again', label: 'story · either answer' },
+    { storylet: 'The Iris of the Sun', name: 'Allow the dome to remain closed', label: 'story · either answer' },
+    { storylet: 'The Iris of the Sun', name: 'Force the issue', label: 'on to stage 2 · either answer', onward: true },
+    { storylet: 'The Iris of the Sun', name: 'Let the matter lie', label: 'on to stage 2 · either answer', onward: true },
+
+    pwLore('A Conclave of Cats', 'Ask about the Palatinate'),
+    pwLore('A Conclave of Cats', 'Ask about the Palatinate\'s fall'),
+    pwLore('A Conclave of Cats', 'Ask about the Pauper\'s Prince'),
+    { storylet: 'A Conclave of Cats', name: 'Prepare to move out', label: 'on to stage 3', onward: true },
+
+    pwLore('A Quiet Moment with the Appalling Socialite', 'Ask her about the jewels'),
+    pwLore('A Quiet Moment with the Appalling Socialite', 'Ask about her family'),
+    { storylet: 'A Quiet Moment with the Appalling Socialite', name: 'Speak to the Aged Governess',
+      label: 'story · opens the choice' },
+    { storylet: 'A Quiet Moment with the Appalling Socialite', name: 'Abandon her quest', leaning: 'White Leaning +1',
+      onward: true },
+    { storylet: 'A Quiet Moment with the Appalling Socialite', name: 'Continue her quest', leaning: 'Red Leaning +1',
+      onward: true },
+    { storylet: 'A Quiet Moment with the Appalling Socialite', name: 'Seek vengeance', leaning: 'Black Leaning +1',
+      onward: true },
+
+    { storylet: 'The Echo of Chambers', name: 'Search for a pool that meets the description', label: 'story' },
+    { storylet: 'The Echo of Chambers', name: 'Ask about the Palace', label: 'story' },
+    { storylet: 'The Echo of Chambers', name: 'Offer your condolences (The Echo of Chambers)',
+      aliases: ['Offer your condolences'], label: 'on to stage 3 · either answer', onward: true },
+    { storylet: 'The Echo of Chambers', name: 'Offer only your support', label: 'on to stage 3 · either answer',
+      onward: true },
+
+    { storylet: 'The Frost-Rimed Shrine', name: 'Feed the Ophidian Gentleman', label: 'story · either answer' },
+    { storylet: 'The Frost-Rimed Shrine', name: 'Refuse the Gentleman\'s request', label: 'story · either answer' },
+    pwLore('The Frost-Rimed Shrine', 'Ask about your destination'),
+    pwLore('The Frost-Rimed Shrine', 'Ask about the other pilgrims'),
+    { storylet: 'The Frost-Rimed Shrine', name: 'Make for the Writhing River', label: 'on to stage 3', onward: true },
+
+    { storylet: 'Beltane\'s Holdfast', name: 'Speak to St Margaret', label: 'Memory of Light +1' },
+    { storylet: 'Beltane\'s Holdfast', name: 'Speak to Whitsun', label: 'Memory of Light +1' },
+    { storylet: 'Beltane\'s Holdfast', name: 'Speak to St Valentine', label: 'Memory of Light +1' },
+    { storylet: 'Beltane\'s Holdfast', name: 'Speak to Beltane', label: 'on to stage 3', onward: true },
+
+    { storylet: 'The Rosy Crown', name: 'Consult the Appalling Socialite', label: 'story · opens the choice' },
+    { storylet: 'The Rosy Crown', name: 'Keep the jewels', leaning: 'White Leaning +2', onward: true },
+    { storylet: 'The Rosy Crown', name: 'Wear the jewels', leaning: 'Red Leaning +2', onward: true },
+    { storylet: 'The Rosy Crown', name: 'Destroy the jewels', leaning: 'Black Leaning +2', onward: true },
+
+    { storylet: 'The Fall of the Fourth', name: 'Look down into the depths', label: 'story · either answer' },
+    { storylet: 'The Fall of the Fourth', name: 'Look out across the zee', label: 'story · either answer' },
+    { storylet: 'The Fall of the Fourth', name: 'Reach the Palace', label: 'on to stage 4', onward: true },
+
+    { storylet: 'Petitioning the King of Cats', name: 'Encourage the Prince to accept the King\'s offer',
+      label: 'picks: Cinder · Cultivator +3', onward: true,
+      note: 'Decides the Cats ending: leaving the Palatinate then pays a Ray-Drenched Cinder and Parabolan Cultivator +3.' },
+    { storylet: 'Petitioning the King of Cats', name: 'Encourage the Prince to reject the King\'s offer',
+      label: 'picks: Parable · Oneironaut +3', onward: true,
+      note: 'Decides the Cats ending: leaving the Palatinate then pays a Parabolan Parable and Parabolan Oneironaut +3.' },
+
+    { storylet: 'The Violet Horticulturist', name: 'Ask the Relict\'s question', label: 'story' },
+    pwLore('The Violet Horticulturist', 'Who is the Devoted Relict?'),
+    pwLore('The Violet Horticulturist', 'What is the object of your campaign?'),
+    pwLore('The Violet Horticulturist', 'What does Catastrophe\'s Emissary intend?'),
+    { storylet: 'The Violet Horticulturist', name: 'Leave the Violet Horticulturalist', label: 'on to stage 5',
+      onward: true },
+
+    { storylet: 'Queen of Roses', name: 'Greet the Queen of Arbor', label: 'story · opens the choice' },
+    { storylet: 'Queen of Roses', name: 'Retain the Aged Governess', leaning: 'White Leaning +2', onward: true },
+    { storylet: 'Queen of Roses', name: 'Surrender the Aged Governess', leaning: 'Red Leaning +2', onward: true },
+    { storylet: 'Queen of Roses', name: 'Defy the Roseate Queen', leaning: 'Black Leaning +2 · Red Leaning +2',
+      onward: true },
+
+    { storylet: 'Vulgar Phantasms', name: 'Enter the dream', label: 'story · 1 of 3' },
+    { storylet: 'Vulgar Phantasms', name: 'Follow the dream', label: 'story · 2 of 3' },
+    { storylet: 'Vulgar Phantasms', name: 'Pursue the dream', label: 'on to stage 5', onward: true },
+
+    // === The endings ======================================================
+    { storylet: 'The Entanglement of Glass', name: 'Approach the reflection', label: 'story · opens the ending' },
+    pwLore('The Entanglement of Glass', 'Ask how she escaped'),
+    pwLore('The Entanglement of Glass', 'Ask about the child\'s reflection'),
+    pwLore('The Entanglement of Glass', 'How was the Viscountess trapped?'),
+    pwLore('The Entanglement of Glass', 'What happens now?'),
+    pwEnding('The Entanglement of Glass', 'Break the Glass', 'Night-Whisper ×3 · Cultivator +1',
+      'Night-Whisper ×3 and Parabolan Cultivator +1'),
+    pwEnding('The Entanglement of Glass', 'Walk away (The Entanglement of Glass)', 'Stalemate ×3 · Oneironaut +1',
+      'Stalemate ×3 and Parabolan Oneironaut +1', { aliases: ['Walk away'] }),
+
+    { storylet: 'The Enshrinement of Waters', name: 'Approach the fountain', label: 'story · opens the ending' },
+    pwEnding('The Enshrinement of Waters', 'Follow the Gentleman', 'Night-Whisper ×3 · Oneironaut +1',
+      'Night-Whisper ×3 and Parabolan Oneironaut +1'),
+    pwEnding('The Enshrinement of Waters', 'Wait for the Ophidian Gentleman', 'False Hagiotoponym ×3 · Cultivator +1',
+      'False Hagiotoponym ×3 and Parabolan Cultivator +1', { actions: 0 }),
+
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Assault the Palace', label: 'story · either answer' },
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Stay your hand', label: 'story · either answer' },
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Consult the figure on the throne',
+      label: 'story · either answer', needs: 'A Night to Remember below 170' },
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Consult the Adoratrice', label: 'story · either answer',
+      needs: 'A Night to Remember 170' },
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Let the Dreaming Priest rest', label: 'story · either answer' },
+    { storylet: 'The Palace of the Rising, Conquered', name: 'Demand the release of the Dreaming Priest',
+      label: 'story · either answer' },
+    pwEnding('The Palace of the Rising, Conquered', 'Enforce your demands', 'Mortification ×3 · Cultivator +1',
+      'Mortification of a Great Power ×3 and Parabolan Cultivator +1'),
+    pwEnding('The Palace of the Rising, Conquered', 'Suggest she join you', 'Revelation ×3 · Oneironaut +1',
+      'Oneiromantic Revelation ×3 and Parabolan Oneironaut +1'),
+    pwEnding('The Palace of the Rising, Conquered', 'Ask the Adoratrice about the ushabtiu terrorising London',
+      'Revelation ×3 · Oneironaut +1 · a Clue',
+      'Oneiromantic Revelation ×3, Parabolan Oneironaut +1, Clue: Ushabti Purpose and In Possession of a Clue +1',
+      { needs: 'the Prelapsarian Exhibition season, The Prelapsarian Exhibition 40–49 and A Night to Remember 170',
+        note: 'The same pay as Suggest she join you, plus the clue for the Exhibition.' }),
+
+    { storylet: 'The Palatinate, Regained', name: 'Walk the Palatinate', label: 'story · opens the ending' },
+    // One title on screen, two pages: which one you get was decided at the
+    // King of Cats. Both set Dominance to the Cats.
+    pwEnding('The Palatinate, Regained', 'Leave the Palatinate', 'as you advised the Prince',
+      'accepting the King’s offer: a Ray-Drenched Cinder and Parabolan Cultivator +3; rejecting it: a Parabolan '
+        + 'Parable and Parabolan Oneironaut +3. Either way Parabolan Dominance becomes the Cats',
+      { aliases: ['Leave the Palatinate (accepted offer)', 'Leave the Palatinate (rejected offer)'] }),
+
+    { storylet: 'The Khatun\'s Dream', name: 'Sleep before the idol', label: 'story · opens the ending' },
+    pwEnding('The Khatun\'s Dream', 'Recover a piece of the Catastrophe of Crowns', 'Edicts · Oneironaut +3',
+      'Edicts of the First City and Parabolan Oneironaut +3; Parabolan Dominance becomes the Fingerkings'),
+    pwEnding('The Khatun\'s Dream', 'Recover the Khatun', 'Parable · Cultivator +3',
+      'a Parabolan Parable and Parabolan Cultivator +3; Parabolan Dominance becomes the Fingerkings'),
+
+    // One title for four pages; which one you see is your Leanings' doing.
+    pwEnding('The Bloody-Handed End', 'Bear witness', 'by your Leanings',
+      'with any Leaning at 4 or more: a Parabolan Parable and Parabolan Oneironaut +1, and Parabolan Dominance becomes '
+        + 'the Red-Handed Queen; with all three at 3 or less: a Waswood Almanac and Parabolan Oneironaut +1, and '
+        + 'Dominance is left alone',
+      { aliases: ['Bear witness (White Leaning)', 'Bear witness (Red Leaning)', 'Bear witness (Black Leaning)',
+        'Bear witness (Tied)'] }),
+    pwEnding('The Bloody-Handed End', 'Make a sacrifice', 'Parable · Oneironaut +1 · Crimson-Handed',
+      'a Parabolan Parable, Parabolan Oneironaut +1 and Crimson-Handed, for your Scarlet-Handed; Parabolan Dominance '
+        + 'becomes the Red-Handed Queen',
+      { needs: 'Scarlet-Handed (Fate, from The Fair Unknown), and to qualify for the Red Leaning ending' }),
+
+    { storylet: 'As You Were', name: 'Speak to yourself', label: 'story · your Cavalry back' },
+    pwEnding('As You Were', 'Give your reflection what it wants', 'Concentrate of Self · Oneironaut +3',
+      'a Concentrate of Self and Parabolan Oneironaut +3',
+      { needs: 'the item your Ambition ended with', note: 'Sixteen pages, one per Ambition ending; one title on screen.' }),
+    pwEnding('As You Were', 'Deny Yourself', 'Almanac · Cultivator +3', 'a Waswood Almanac and Parabolan Cultivator +3'),
+
+    { storylet: 'The Highest of Sancta', name: 'Go through the dream of diamonds', label: 'Memory of Light +1 · onward',
+      onward: true, note: 'The one dream that moves They Do It With Mirrors on.' },
+    { storylet: 'The Highest of Sancta', name: 'Go through the dream of fire', label: 'Memory of Light +1' },
+    { storylet: 'The Highest of Sancta', name: 'Go through the dream of blood', label: 'Memory of Light +1' },
+    { storylet: 'The Highest of Sancta', name: 'Go through the dream of bees', label: 'Memory of Light +1' },
+    { storylet: 'The Highest of Sancta', name: 'Breach Zenith 2', aliases: ['Breach Zenith'], label: 'story · onward',
+      onward: true },
+    { storylet: 'The Highest of Sancta', name: 'Give the Calendar your word', label: 'ends it · Firmament',
+      aliases: ['Give the Calendar your word (Honest)', 'Give the Calendar your word (Dishonest)'], ending: true,
+      tag: 'Firmament', gives: 'They Do It With Mirrors 35 and A Cry from the Machine (the Firmament story goes on)',
+      note: 'The wiki has an honest and a dishonest version, with the same recorded effects.' },
+
+    // === After the war ====================================================
+    { storylet: PW_WAKE, name: 'Accept a gift on behalf of the Principle of Heralds',
+      label: 'General: gifted · Oneironaut +1', needs: 'the Principle of Heralds as your General, after the Cats, and '
+        + 'Dangerous Gains 12', gives: 'Dangerous Gains ×6 (as its page records it) and Parabolan Oneironaut +1' },
+    { storylet: PW_WAKE, name: 'Accept a gift on behalf of your Principle of Hollows',
+      label: 'General: gifted · Oneironaut +1', needs: 'the Principle of Hollows as your General, after the Fingerkings, '
+        + 'and Dangerous Gains 12', gives: 'Dangerous Gains ×6 (as its page records it) and Parabolan Oneironaut +1' },
+    { storylet: PW_WAKE, name: 'Accept a gift on behalf of the Principle of Horizons',
+      label: 'General: gifted · Oneironaut +1', needs: 'the Principle of Horizons as your General, after the '
+        + 'Chessboard, and Dangerous Gains 12',
+      gives: 'Dangerous Gains ×6 (as its page records it) and Parabolan Oneironaut +1' },
+    { storylet: PW_WAKE, name: 'Depart for your Base-Camp', label: 'leave · ends the campaign',
+      note: 'Clears the campaign, your General, Advance!, Morale and the Chessboard’s Leanings, and gives '
+        + 'Parabolan Commander +1 -- though its page notes that this does not always happen, for reasons unknown. Take '
+        + 'a General’s gift first.' },
   ];
 
   const PW_STORYLETS = PW_OPTIONS.map(function (e) { return e.storylet; })
@@ -30099,12 +30562,25 @@
   const PW_BRANCH_CLASS = 'fl-ux-parabolan-war-branch';
   const PW_BRANCH_FLAG = 'flUxParabolanWarBranch';
 
-  const PW_RULES = 'A campaign is three stages or five, each needing Advance! 24, and the trail is not badged because '
-    + 'the guide describes it by action TYPE rather than by option: safe progress makes about 1 Advance! an action; '
-    + 'gaining Morale five times and spending it once makes about 1.67, which is the guide’s recommended rhythm; fast '
-    + 'progress pays 3 (4 in the last stage) but costs items and 2 Ravages on a failure; an Airs option pays 4 and costs '
-    + '3 Ravages on a failure; an advanced-skill option pays 2 and costs no Ravages at all. Afterwards the Ravages of '
-    + 'Parabolan Warfare must be cleared before the next campaign.';
+  const PW_RULES = 'A campaign is three stages or five, each needing Advance! 24. A stage option’s badge is off its own '
+    + 'wiki page: what a success pays (? when it is a challenge’s success value, ▼ when it uses items), then what a '
+    + 'failure costs. The guide’s rates per action: safe progress about 1 Advance!; five Morale gains and one spend '
+    + 'about 1.67, which it calls usually the best; fast progress and the Airs options better only at a high chance of '
+    + 'success, since their failures cost Ravages; advanced skills at most 1.33, but they never cost a Ravage. You may '
+    + 'hold 16 Morale at most. The guide’s prose says an Airs failure costs 3 Ravages; its own table and the option '
+    + 'pages say 1 (3 on the crime-spree), and the badges follow the pages. Afterwards the Ravages of Parabolan Warfare '
+    + 'must be cleared before the next campaign.';
+
+  // What each stage action type is, in the guide's terms.
+  const PW_KIND = {
+    safe: { word: 'safe', line: 'Safe progress: an easy check, and Advance! even on a failure.' },
+    fast: { word: 'fast', line: 'Fast progress: more Advance! for items, and Ravages on a failure.' },
+    airs: { word: 'Airs', line: 'An Airs option: offered only while Airs of the Parabolan War is in its band, which '
+      + 'the guide puts at about 30% of the time.' },
+    skill: { word: 'skill', line: 'An advanced-skill option: items on a success and on a failure, but never a Ravage.' },
+    gain: { word: '', line: 'Gains Campaign Morale, to be spent five at a time on a push.' },
+    spend: { word: '', line: 'Spends 5 Campaign Morale on one push.' },
+  };
 
   function pwInPavilion() {
     return normalizeName(currentArea() || '') === normalizeName(PW_AREA);
@@ -30112,6 +30588,31 @@
 
   function pwAllowed(storylet) {
     return PW_STRICT.indexOf(storylet) === -1 || pwInPavilion();
+  }
+
+  // "Advance +1, Ravages +1": the parts of one outcome, in the order the badge
+  // reads them. `morale` is signed; on a spend it leads the success instead.
+  function pwOutcome(o, skipMorale) {
+    const out = [];
+    if (o.adv) out.push('Advance ' + carouselSigned(o.adv));
+    if (o.rav) out.push('Ravages ' + carouselSigned(o.rav));
+    if (o.morale && !skipMorale) out.push('Morale ' + carouselSigned(o.morale));
+    if (o.other) out.push(o.other);
+    return out;
+  }
+
+  function pwStepText(e) {
+    const win = e.win;
+    const lose = e.lose;
+    const same = win.adv && win.adv === lose.adv;
+    let head = (e.kind === 'spend' ? 'Morale ' + carouselSigned(win.morale) + ' → ' : '')
+      + 'Advance ' + carouselSigned(win.adv) + (same ? ' either way' : CAROUSEL_MARK_CHALLENGE)
+      + (e.uses ? ' ' + CAROUSEL_MARK_USES : '');
+    const rest = pwOutcome({ rav: win.rav, morale: win.morale, other: win.other }, e.kind === 'spend');
+    const fail = pwOutcome(same ? { rav: lose.rav, morale: lose.morale, other: lose.other } : lose);
+    if (!lose.rav) fail.push('no Ravages');
+    const word = PW_KIND[e.kind].word;
+    return [word, head].concat(rest).filter(Boolean).join(' · ') + ' · fail ' + fail.join(', ');
   }
 
   function pwBadgeCore(e) {
@@ -30123,6 +30624,9 @@
       return 'Ravages −' + e.cleared + ' · ' + e.actions + ' action' + (e.actions === 1 ? '' : 's') + ' · '
         + e.rate.toFixed(2) + ' each ' + CAROUSEL_MARK_USES;
     }
+    if (e.kind) return pwStepText(e);
+    if (e.ending && !e.label) return 'ending · ' + e.tag;
+    if (e.leaning) return e.leaning;
     return e.label + (e.uses ? ' ' + CAROUSEL_MARK_USES : '');
   }
 
@@ -30130,11 +30634,24 @@
     return withFactions(pwBadgeCore(e), e);
   }
 
+  // A stage option is teal when a failure costs no Ravages and brick when it
+  // does -- the text says which in words ("no Ravages" / "Ravages +2"), so the
+  // hue only repeats it. An ending is gold, a Leaning violet, a step onward teal.
   function pwColor(e) {
     if (e.stages != null) return CAROUSEL_COLOR_PAYOUT;
     if (e.cleared != null) return e.rate > 1 ? CAROUSEL_COLOR_RISK : CAROUSEL_COLOR_PROGRESS;
     if (e.lean) return CAROUSEL_COLOR_SETUP;
+    if (e.kind) return e.lose.rav || e.win.rav ? CAROUSEL_COLOR_RISK : CAROUSEL_COLOR_PROGRESS;
+    if (e.ending) return CAROUSEL_COLOR_PAYOUT;
+    if (e.leaning) return CAROUSEL_COLOR_SETUP;
+    if (e.onward) return CAROUSEL_COLOR_PROGRESS;
     return CAROUSEL_COLOR_NEUTRAL;
+  }
+
+  function pwOutcomeLine(head, o, uses) {
+    const parts = pwOutcome(o);
+    if (uses) parts.push('uses ' + uses);
+    return head + ': ' + (parts.length ? parts.join(', ') : 'nothing') + '.';
   }
 
   function pwSpec(e) {
@@ -30150,13 +30667,24 @@
       body.push('Leans your Company towards Parabolan ' + e.lean + ' (+1), which is all this choice does mechanically: '
         + 'Oneironaut and Cultivator set your starting Campaign Morale.');
     }
+    if (e.kind) {
+      body.push(PW_KIND[e.kind].line);
+      body.push(carouselChallenge(e.ch) + (e.ch.general ? ' A ' + e.ch.general + ' General makes it easier.' : ''));
+      if (e.airs) body.push('Offered only while Airs of the Parabolan War is ' + e.airs + '.');
+      body.push(pwOutcomeLine('Success', e.win, e.uses));
+      body.push(pwOutcomeLine('Failure', e.lose, e.loseUses));
+    }
+    if (e.ending) body.push('Ends the campaign.');
+    if (e.leaning) body.push('Sets the Chessboard’s hidden ' + e.leaning + ', and moves the campaign on. White, Red '
+      + 'and Black decide its ending: any at 4 or more pays a Parabolan Parable and sets Dominance to the Red-Handed '
+      + 'Queen; all three at 3 or less pays a Waswood Almanac and leaves Dominance alone.');
     if (e.cleared != null) {
       body.push('Clears Ravages of Parabolan Warfare ×' + e.cleared + ' for ' + e.actions + ' action'
         + (e.actions === 1 ? '' : 's') + ' and ' + e.item + ' ×' + e.count + ' (' + e.unit + ' Echoes each, so '
         + Math.round(e.count * e.unit * 100) / 100 + ' Echoes, ' + e.rate.toFixed(2) + ' a Ravage).');
     }
     if (e.gives) body.push('Gives: ' + e.gives + '.');
-    if (e.uses) body.push(CAROUSEL_MARK_USES + ' Uses up ' + e.uses + '.');
+    if (e.uses && !e.kind) body.push(CAROUSEL_MARK_USES + ' Uses up ' + e.uses + '.');
     if (e.needs) body.push('Needs: ' + e.needs + '.');
     body.push(carouselActionsLine(e));
     return { text: pwBadgeText(e), color: pwColor(e), title: carouselTooltip('Parabolan War', e, body, PW_RULES) };
@@ -44631,6 +45159,997 @@
     });
   }
 
+  // === feature: Christmas -- lacre, pails, the Wicket and the Sundered Sea ==
+  //
+  // **What it is.** The parts of Christmas that turn on Putting the Pieces
+  // Together: the Taste of Lacre ("ToL"), the season's one currency: the
+  // Unusual Pail of So-Called Snow and the fifteen things you can do with one
+  // (Use: "A Pail of So-Called Snow"), warming a Vial of Tears of the Bazaar,
+  // the weekly snowdrift (SNOWBOUND!), Penstock's Wicket and the Sundered Sea
+  // below it where ToL is spent, Snowballs on the Green (the urchins' lacre
+  // war in Spite), Mr Treats' Ratwork Emporium and the season's own hub,
+  // Explore the Festive Season. The Twelve Days of Mr Sacks are the next
+  // feature (`mr-sacks`); the Festive Fir and the Christmas cards are older
+  // features of their own.
+  //
+  // **What the badge says.** The change in Taste of Lacre, because that is
+  // the number that decides what the Sea will sell you, and nearly every pail
+  // option has a cap past which it pays nothing. Where the option has a cap
+  // and your Taste of Lacre is known (Myself tab), the badge is the gain AT
+  // YOUR LEVEL: an option you have outgrown reads "ToL +0 ✗", never the
+  // advertised +3. A Luck challenge is the expected value (≈); a stat
+  // challenge keeps the success value, marked "?". An option that spends ToL
+  // says what it buys ("ToL −3 → ..."). An option with no ToL in it names its
+  // main reward instead. Fate options start "Fate N:". Faction results follow
+  // after " · ", signed, as everywhere else.
+  //
+  // Transcribed from every option page (fetched through the API on
+  // 2026-12-01: the fifteen pail options, Warm your Tears of the Bazaar, the
+  // three snowdrift options and the Fate volunteer, the fourteen Sundered Sea
+  // options, the Wicket's four, Snowballs on the Green's four, Mr Treats' five
+  // and the hub's), with Christmas (Guide) as the cross-check. Where they
+  // disagree the option page wins and the guide's figure is kept in `guide`:
+  // the guide says Mix it with an old wine is "a 40% chance of 1 level"; the
+  // page gives the level on failure too, capped at 3. Corrections go in
+  // XMAS_OPTIONS and nowhere else.
+  //
+  // Not badged, and why:
+  //   * The 2026 Advent doors: the wiki reset the calendar page for 2026 on
+  //     the day it opened and records none of this year's doors yet.
+  //   * The two 2026 events the announcement adds -- the Department of Parks
+  //     and Game's tree in Hastings Place (1-8 December) and Silas the
+  //     Showman's bag of tricks (15-22 December): no wiki page exists for
+  //     either. If the tree reuses "Up Close with a Festive Fir", the
+  //     festive-fir feature badges it already.
+  //   * Mr Treats' 2026 commission and the two new Frosted Debenture items:
+  //     not on the wiki yet. The three older commissions are badged.
+  //   * The Oracle of the Lintel: Reprise (25 FATE): no recorded effects; if
+  //     the game shows it under the same title as the free Reprise, both
+  //     carry the free one's badge, and its tooltip says so.
+  //   * Snowballs on the Green's figures are 2025's: the page is marked
+  //     retired, and the 2026 fight (29 December - 5 January) may pay
+  //     differently.
+
+  const XM_PAIL = 'A Pail of So-Called Snow';
+  const XM_TEARS = 'Use your Tears of the Bazaar';
+  const XM_SNOWBOUND = 'SNOWBOUND!';
+  const XM_SEA = 'A Sundered Sea';
+  const XM_WICKET = "Penstock's Wicket";
+  const XM_SNOWBALLS = 'Snowballs on the Green';
+  const XM_TREATS = "'MR TREATS' RATWORK EMPORIUM!'";
+  const XM_FESTIVE = 'Explore the Festive Season';
+  const XM_ADVENT = 'Advent: A Calendar of Encounters';
+  const XM_TOL = 'Putting the Pieces Together: the Taste of Lacre';
+  const XM_PAIL_ITEM = 'Unusual Pail of So-Called Snow';
+
+  // One option. The ToL fields:
+  //   tol        ToL change on success (negative = spent); null = none
+  //   cap        the gain stops at this level ("cap = 5": never above 5)
+  //   atMost     the gain only happens at or below this level ("if 5 or below")
+  //   luck       a Luck challenge's success chance; the rest is the failure
+  //   failTol / failCap / failAtLeast   the failure branch's ToL, and the level
+  //              you need to already hold for it to happen at all
+  //   ch         a stat challenge { stat, diff, narrow }; the badge keeps the
+  //              success value and marks it '?'
+  //   pail       pails gained (+) or used (−); every pail option uses one
+  //   buys       what spending ToL buys (the badge's "→ ...")
+  //   badge      the badge's words for an option with no ToL in it
+  //   either     two rewards the game picks between: [a, b, how]
+  function xmRow(storylet, name, more) {
+    return Object.assign({ storylet: storylet, name: name, tol: null, needs: null, gives: null }, more);
+  }
+
+  const XMAS_OPTIONS = [
+    // --- A Pail of So-Called Snow (each uses the pail, success or not) -----
+    xmRow(XM_PAIL, 'The Oracle of the Lintel', { tol: -1, pail: -1, buys: 'a Destiny',
+      needs: 'Taste of Lacre 1+, not Destined, Obscurity below 6',
+      gives: 'A Destiny: see Destinies (Guide). Costs 1 Taste of Lacre as well as the pail.' }),
+    xmRow(XM_PAIL, 'The Oracle of the Lintel: Reprise', { tol: -1, pail: -1, buys: 'a new Destiny',
+      needs: 'Destined, Taste of Lacre 1+, not Meddling with the Future, Obscurity below 6',
+      gives: 'Meddling with the Future: choose your Destiny again. Costs 1 Taste of Lacre as well as the pail.',
+      note: 'A 25-Fate version exists whose effects the wiki does not record; if it shows under this same title, '
+        + 'this badge is on it too.' }),
+    xmRow(XM_PAIL, 'Invite a Friend to a Private Supper', { pail: -1, badge: 'Making Waves +7 · no ToL',
+      needs: 'Free Evening, Journal of Infamy, A Connoisseur of Neathy Delights 3, Hedonist 4 (a social action, 4 actions)',
+      gives: 'Making Waves +7 CP, Watchful +6 CP, Persuasive/Dangerous/Shadowy +3 CP each, Nightmares +8 CP, '
+        + 'A Connoisseur of Neathy Delights +1 CP (to 17). Uses the Free Evening and the Journal of Infamy. '
+        + 'Your friend gets Making Waves +3 CP, a Confident Smile and Nightmares +8 CP.' }),
+    xmRow(XM_PAIL, 'Dip a soul in it', { tol: 1, cap: 5, pail: -1,
+      needs: 'Renown: Urchins 5, a Soul', gives: 'An Appalling Secret. Uses the Soul.' }),
+    xmRow(XM_PAIL, 'Dispose of it', { pail: -1, badge: 'Nightmares −3 · no ToL',
+      gives: 'Nightmares −3 CP. Rare success (20%): Putting the Pieces Together: the Drownies +1 CP and Nightmares −2 CP instead.' }),
+    xmRow(XM_PAIL, 'Examine it through your Semiotic Monocle', { tol: 3, atMost: 5, pail: -1,
+      ch: { stat: 'A Scholar of the Correspondence', diff: 6, narrow: false },
+      needs: 'A Semiotic Monocle (not used up)',
+      gives: 'Watchful +10 CP, A Scholar of the Correspondence +1 CP, and +3 Taste of Lacre only if you hold 5 or fewer '
+        + 'before. Failure: Wounds +1 CP, and the pail is gone.',
+      guide: 'The guide’s best pail option from 0 to 3 and at exactly 5.' }),
+    xmRow(XM_PAIL, 'Mix it with an old wine', { tol: 1, cap: 6, luck: 0.4, failTol: 1, failCap: 3, pail: -1,
+      factions: [['Favours: The Great Game', '+1?']],
+      needs: 'A Bottle of Broken Giant 1844 and an Extraordinary Implication (both used up)',
+      gives: 'Success (40%): Favours: The Great Game +1, Blackmail Material, Taste of Lacre +1 (to 6). '
+        + 'Failure: 5 Scraps of Incendiary Gossip, Taste of Lacre +1 (to 3).',
+      guide: 'The guide counts only the success: “a 40% chance of 1 level, up to 6”.' }),
+    xmRow(XM_PAIL, 'Feed it to a Talkative Rattus-Faber', { tol: 2, luck: 0.1, failTol: 0, pail: -1,
+      needs: 'A Talkative Rattus Faber (used up either way), Ruthless 4',
+      gives: 'Success (10%): a Dark-Carapaced Crustacean and Taste of Lacre +2. Failure: the rat and the pail are gone.' }),
+    xmRow(XM_PAIL, 'Feed it to a Malevolent Monkey', { tol: 2, luck: 0.3, failTol: 0, pail: -1,
+      needs: 'A Malevolent Monkey, Ruthless 4',
+      gives: 'Success (30%): a Dark-Carapaced Crustacean and Taste of Lacre +2; the monkey is gone. Failure: you lose '
+        + '100 Drops of Prisoner’s Honey, a Mourning Candle, 200 Foxfire Candle Stubs, 10 Moon-Pearls, 20 Bundles of '
+        + 'Ragged Clothing and a Muscaria Brandy.' }),
+    xmRow(XM_PAIL, 'Eat it', { tol: 2, cap: 5, luck: 0.3, failTol: 1, failCap: 3, failAtLeast: 1, pail: -1,
+      gives: 'Success (30%): a Touching Love Story, Wounds +3 CP, Taste of Lacre +2 (to 5). Failure: a Tale of Terror!!, '
+        + 'Wounds +2 CP, Taste of Lacre +1 (to 3, and only if you already have at least 1).' }),
+    xmRow(XM_PAIL, 'Scent your pillow with it', { tol: 1, cap: 4, luck: 0.6, failTol: 0, pail: -1,
+      needs: '4 Memories of Distant Shores (used up either way), Zeefaring',
+      gives: 'Success (60%): a Puzzling Map, Seeing through the Eyes of Icarus +10 CP, Nightmares +1 CP, Taste of Lacre +1 '
+        + '(to 4). Failure: Persuasive −5 CP and 10 Cryptic Clues.' }),
+    xmRow(XM_PAIL, 'Dump it on the fire', { tol: 2, luck: 0.6, failTol: 0, pail: -1,
+      needs: 'Seeing through the Eyes of Icarus 10, 4 Tales of Terror!! (used up either way), '
+        + 'Uncovering the Secrets of the Face-Tailor 3',
+      gives: 'Success (60%): an Antique Mystery and Taste of Lacre +2, uncapped. Failure: nothing but the losses.' }),
+    xmRow(XM_PAIL, 'Write a monograph on it...in it', { pail: -1, badge: 'Scholar +2–14 CP · no ToL',
+      ch: { stat: 'A Scholar of the Correspondence', diff: 15, narrow: false }, needs: 'Correspondent',
+      gives: 'A Scholar of the Correspondence +2–14 CP, Watchful +60 CP, Making Waves +1–20 CP, Connected: Benthic and '
+        + 'Connected: Summerset +10 CP each, Nightmares +3 CP. Failure: Nightmares +3 CP.',
+      guide: 'The guide: a good but expensive source of A Scholar of the Correspondence, up to 15.' }),
+    xmRow(XM_PAIL, 'Feed it to a Wild Boar', { tol: 1, range: [5, 15], pail: -1,
+      ch: { stat: 'Dangerous', diff: 200, narrow: false },
+      needs: 'Taste of Lacre 5–15, a Dreadful Surmise (not used up)',
+      gives: 'An Antique Mystery and Taste of Lacre +1. Failure: Wounds +3 CP, and the pail is gone.',
+      guide: 'The guide: the way past 11, up to 16. A Hard-Earned Lesson lets you back out of a failed second try '
+        + 'and keep the pail.' }),
+    // --- Use your Tears of the Bazaar (no pail) -----------------------------
+    xmRow(XM_TEARS, 'Warm your Tears of the Bazaar', { tol: 1, atMost: 10, luck: 0.8, failTol: 2, failAtMost: 10,
+      needs: 'Taste of Lacre 1+, a Vial of Tears of the Bazaar',
+      gives: 'Melancholy +5 CP and Taste of Lacre +1 if you hold 10 or fewer; you keep the Vial. One time in five: '
+        + 'Taste of Lacre +2 instead, and the Vial evaporates.',
+      guide: 'The guide’s way from 7 to 11 without pails.' }),
+    // --- SNOWBOUND! ---------------------------------------------------------
+    xmRow(XM_SNOWBOUND, 'Clear the path yourself', { pail: 1, badge: 'Pail +1 · 5 actions',
+      gives: 'A pail, 2 Memories of Distant Shores, an Extraordinary Implication, and Dangerous CP equal to your '
+        + 'unmodified Dangerous. Costs 5 actions.' }),
+    xmRow(XM_SNOWBOUND, 'Pay urchins to clear the path', { pail: 1, badge: 'Pail +1',
+      factions: [['Favours: Urchins', -1]], needs: 'Favours: Urchins 1',
+      gives: 'A pail, a Free Evening (unless you have 5) and Wounds −2 CP.' }),
+    xmRow(XM_SNOWBOUND, 'Clear the paths of others, then your own', { pail: 1, badge: 'Pail +1',
+      either: ['Favours: Tomb-Colonies +1', 'Favours: The Church +1', 'the game’s pick, 50/50'],
+      needs: 'Dangerous 20',
+      gives: 'A pail, Magnanimous +3 CP and Adrift on a Sea of Misery 1, then ONE of: Favours: Tomb-Colonies +1 and '
+        + 'Walking the Falling Cities +5 CP, or Favours: The Church +1 (50/50).' }),
+    xmRow(XM_SNOWBOUND, 'An unexpected volunteer', { fate: 30, tol: 1, badge: 'Fur Robe',
+      gives: 'A Master clears it: Taste of Lacre +1, Connected: The Masters of the Bazaar +3 CP, a Free Evening, '
+        + 'A Courtesy Returned (claim your Incarnadine Fur Robe in your Lodgings), and either a Searing Enigma or a '
+        + 'Night-Whisper (Airs of London 1–50) or a Whirring Contraption or a Personal Recommendation (51–100). '
+        + 'No pail.' }),
+    // --- Penstock's Wicket --------------------------------------------------
+    xmRow(XM_WICKET, 'Pass the Wicket and descend', { badge: 'to the Sundered Sea', needs: 'Taste of Lacre 3',
+      gives: 'Goes down to A Sundered Sea, where Taste of Lacre is spent. Nothing is spent by going.' }),
+    xmRow(XM_WICKET, 'Wish him a merry Christmas', { badge: 'Cryptic Clue ×11', gives: '11 Cryptic Clues.' }),
+    xmRow(XM_WICKET, 'Speak with him about other matters', { badge: 'Cryptic Clue ×11', gives: '11 Cryptic Clues.' }),
+    xmRow(XM_WICKET, "Did you detect the intrusion of a nautical 'z' into his greeting?", { badge: 'Cryptic Clue ×11',
+      gives: '11 Cryptic Clues.' }),
+    // --- A Sundered Sea -----------------------------------------------------
+    xmRow(XM_SEA, 'The Noman', { tol: 'noman', buys: 'a Noman',
+      needs: 'a Skyglass Knife (kept), 3 Sudden Insights, 3 Hard-Earned Lessons, Nodules of Deep Amber',
+      gives: 'A Noman, pristine (Noman’s Friend 100). Uses the Insights, the Lessons and the Amber, and takes 2 CP off '
+        + 'each of your ten quirks. The ToL price rises by about 0.8 a day through January (4 on the 5th, 15 at most, '
+        + 'changing at 9:00 UTC); the Deep Amber by 416⅔ a day until it becomes one Nodule of Pulsating Amber.' }),
+    xmRow(XM_SEA, 'Search the shore', { tol: -1, buys: 'Storm-Threnody 30%', needs: 'Taste of Lacre 3',
+      gives: 'Success (30%): a Storm-Threnody. Rare success: a Primaeval Hint. Failure: a Memory of Distant Shores and '
+        + 'Melancholy +5 CP, or an Aeolian Scream and Melancholy +3 CP.' }),
+    xmRow(XM_SEA, 'Take the air', { tol: -1, buys: 'Direful Reflection 50%', needs: 'Taste of Lacre 3',
+      gives: 'Success (50%): a Direful Reflection and Melancholy +3 CP. Rare success: a Searing Enigma. Failure: a '
+        + 'Touching Love Story, or a Memory of Light and Walking the Falling Cities +5 CP.' }),
+    xmRow(XM_SEA, 'Pilfer a large, mysterious box', { tol: -5, buys: 'Soothe & Cooper Long-Box', needs: 'Taste of Lacre 6',
+      gives: 'A Soothe & Cooper Long-Box (62.5 Echoes at the Bazaar, 50 to zailors).',
+      guide: 'The guide adds 3 Favours: The Docks and a special quality; the option page records neither.' }),
+    xmRow(XM_SEA, 'Deliver a panoply of stories to the lacre pools', { tol: -5, buys: 'Sample of Lacreous Affection',
+      needs: 'Taste of Lacre 5, a Captivating Ballad, 5 Emetic Revelations, 25 Touching Love Stories, 125 Visions of the '
+        + 'Surface (all used up: 250 Echoes of Nostalgia)',
+      gives: 'A Sample of Lacreous Affection (312.5 Echoes).' }),
+    xmRow(XM_SEA, 'The Way to the Temple', { tol: -3, buys: 'Dripstone-Snared Temple',
+      gives: 'Key to a Dripstone-Snared Temple: a 3-card lodging that draws no City Vices cards. Leaves the Sea.' }),
+    xmRow(XM_SEA, 'The Way to the Pit', { tol: -3, buys: 'Old Newgate Cellars',
+      gives: 'Key to the Old Newgate Cellars: a 3-card lodging that draws no City Vices cards. Leaves the Sea.' }),
+    xmRow(XM_SEA, 'The Way to the Shell', { tol: -3, buys: 'Zee-Znail Retreat',
+      gives: 'Key to a Zee-Znail Retreat: a 3-card lodging that draws no City Vices cards. Leaves the Sea.' }),
+    xmRow(XM_SEA, 'The Way to an Eyrie', { tol: -7, buys: 'Royal Bethlehem Suite',
+      needs: 'Notability 3 (used up), a Reservation at the Royal Bethlehem',
+      gives: 'Upgrades your Royal Bethlehem room to a Suite (5 cards).' }),
+    xmRow(XM_SEA, 'The Way to Privilege', { tol: -8, buys: 'Brass Embassy Sanctum',
+      needs: 'Notability 3 (used up), Key to a Brass Embassy Guest Room, Your very own Infernal Contract',
+      gives: 'Upgrades your Brass Embassy Guest-Room to a Sanctum (5 cards).' }),
+    xmRow(XM_SEA, 'The Way to an Honour', { tol: -9, buys: 'Spire-Emporium',
+      needs: 'Notability 3 (used up), a Lengthy Lease to Premises at the Bazaar',
+      gives: 'Upgrades your Premises to a Spire-Emporium of the Bazaar (5 cards), and a Bazaar Permit.' }),
+    xmRow(XM_SEA, 'Fulfil your promise to the Duchess', { tol: -5, buys: 'Vial of Cantigaster Venom',
+      needs: 'Investigating Mr Sacks with the Duchess (Fate, Day 4)',
+      gives: 'A Vial of Cantigaster Venom and Connected: The Duchess +100 CP. Her investigation gave 7 ToL on Day 6.' }),
+    xmRow(XM_SEA, 'Fulfil your promise to the Gracious Widow', { tol: -5, buys: 'Elemental Secret',
+      needs: 'Investigating Mr Sacks with the Widow (Fate, Day 4)',
+      gives: 'An Elemental Secret and Connected: The Widow +100 CP. Her investigation gave 7 ToL on Day 7.' }),
+    xmRow(XM_SEA, 'Fulfil your promise to the Dockers', { tol: -5, buys: 'Dreadful Surmise',
+      factions: [['Favours: The Docks', 3]], needs: 'Investigating Mr Sacks with the zailors (Fate, Day 4)',
+      gives: 'A Dreadful Surmise and 3 Favours: The Docks. The investigation gave 7 ToL on Day 9.' }),
+    // --- Snowballs on the Green (2025's figures; the page is retired) -------
+    xmRow(XM_SNOWBALLS, 'Supply the Regiment with Shards of Glim', { badge: 'Regiment ▲ · Shriek ~70–98',
+      needs: '250 Shards of Glim (used up)',
+      gives: 'An Aeolian Scream, 0–8 Maniac’s Prayers and about 70–98 Primordial Shrieks; one step to the Regiment.' }),
+    xmRow(XM_SNOWBALLS, 'Supply the Regiment with a Storm-Threnody', { badge: 'Regiment ▲ · Shriek ~70–92',
+      needs: 'A Storm-Threnody (used up)',
+      gives: 'An Antique Mystery, 0–8 Maniac’s Prayers and about 70–92 Primordial Shrieks; one step to the Regiment.' }),
+    xmRow(XM_SNOWBALLS, 'Supply the Fisher-Kings with silk', { badge: 'Fisher-Kings ▼ · Correspondence ~26–36',
+      needs: '250 Silk Scraps (used up)',
+      gives: '3 Compromising Documents, 2 Secluded Addresses, 0–4 Intriguing Snippets and about 26–36 Stolen '
+        + 'Correspondence; one step to the Fisher-Kings.' }),
+    xmRow(XM_SNOWBALLS, 'Supply the Fisher Kings with insight', { badge: 'Fisher-Kings ▼ · Correspondence ~26–36',
+      needs: 'A Direful Reflection (used up)',
+      gives: 'Blackmail Material, 0–4 Intriguing Snippets and about 26–36 Stolen Correspondence; one step to the '
+        + 'Fisher-Kings.' }),
+    // --- Mr Treats (12 Fate each; the 2026 commission is not on the wiki) ---
+    xmRow(XM_TREATS, 'Seek out the proprietor', { badge: 'meet Mr Treats', gives: 'Tracking Mister Treats: the '
+      + 'shop’s wares open.' }),
+    xmRow(XM_TREATS, 'Express an interest in the equine automaton', { fate: 12, badge: 'Amber Automaton (Transport)',
+      aliases: ['Express an interest in the equine automaton (12 FATE)'],
+      gives: 'Starts a short story that ends on Christmas Day with an Almost-Obedient Amber Automaton (Transport).' }),
+    xmRow(XM_TREATS, 'Enquire about the glittering brooch', { fate: 12, badge: 'Toxinbane Brooch (Adornment)',
+      aliases: ['Enquire about the glittering brooch (12 FATE)'],
+      gives: 'Starts a short story that ends on Christmas Day with a Toxinbane Brooch (Adornment).' }),
+    xmRow(XM_TREATS, 'Enquire about the dancing shoes', { fate: 12, badge: 'Metronomic Pumps (Boots)',
+      aliases: ['Enquire about the dancing shoes (12 FATE)'],
+      gives: 'Starts a short story that ends on Christmas Day with Metronomic Pumps (Boots).' }),
+    // --- Explore the Festive Season (the hub) -------------------------------
+    xmRow(XM_FESTIVE, 'Your path is blocked!', { badge: 'Pail +1 (snowdrift)', pail: 1,
+      gives: 'Opens SNOWBOUND!: clear the drift for a pail. It falls again every week with Time, the Healer.' }),
+    xmRow(XM_FESTIVE, 'Investigate your unusual pail of so-called snow', { badge: 'use a pail',
+      gives: 'Opens A Pail of So-Called Snow: what to do with the pail. Every option there badges its Taste of Lacre.' }),
+    xmRow(XM_FESTIVE, "Visit Penstock's Wicket", { badge: 'spend Taste of Lacre',
+      needs: 'All twelve Days of Mr Sacks played; from 5 January until the last Friday of January',
+      gives: 'Penstock’s Wicket; with Taste of Lacre 3 you may descend to A Sundered Sea and spend it.' }),
+    xmRow(XM_FESTIVE, 'Accept a house call from Penstock', { fate: 30, badge: 'Frosted Debenture',
+      aliases: ['Accept a house call from Penstock (30 FATE)'],
+      gives: 'A Frosted Debenture (trade it for a seasonal item at The Undercrofts Ancillary, or send it to a friend), '
+        + 'a Fragment of the Tragedy Procedures and Making Waves +10 CP.' }),
+    xmRow(XM_FESTIVE, 'Invite the poor dear in', { fate: 10, badge: 'Fraught Research Assistant',
+      aliases: ['Invite the poor dear in (10 FATE)'], gives: 'A Fraught Research Assistant.' }),
+  ];
+
+  const XMAS_STORYLETS = [XM_PAIL, XM_TEARS, XM_SNOWBOUND, XM_WICKET, XM_SEA, XM_SNOWBALLS, XM_TREATS, XM_FESTIVE,
+    XM_ADVENT];
+  const XMAS_INDEX = carouselIndex(XMAS_OPTIONS);
+
+  const XMAS_CLASS = 'fl-ux-christmas';
+  const XMAS_FLAG = 'flUxChristmas';
+  const XMAS_BRANCH_CLASS = 'fl-ux-christmas-branch';
+  const XMAS_BRANCH_FLAG = 'flUxChristmasBranch';
+
+  // The ToL one branch adds at level `t` (null = unknown, so the advertised
+  // figure). A cap stops the gain at the cap; `atMost` gives all or nothing.
+  function xmGainAt(gain, t, cap, atMost, atLeast) {
+    if (!gain) return 0;
+    if (t == null) return gain;
+    if (atLeast != null && t < atLeast) return 0;
+    if (atMost != null && t > atMost) return 0;
+    if (cap != null) return Math.max(0, Math.min(gain, cap - t));
+    return gain;
+  }
+
+  // The Noman's price in Taste of Lacre on a date: the wiki's formula,
+  // 0.8 × (day of January) − 0.25, rounded, at most 15; it changes at 9:00
+  // UTC, and before 5 January it is the 5th's price.
+  function xmNomanCost(now) {
+    const d = now || new Date();
+    let day = d.getUTCMonth() === 0 ? d.getUTCDate() - (d.getUTCHours() < 9 ? 1 : 0) : 5;
+    if (day < 5) day = 5;
+    return Math.min(15, Math.round(0.8 * day - 0.25));
+  }
+
+  // What this option does to Taste of Lacre at level `t`:
+  // { kind: 'gain' | 'spend' | 'none', value, expected, capped }.
+  function xmTolEffect(e, t, now) {
+    if (e.tol === 'noman') return { kind: 'spend', value: -xmNomanCost(now) };
+    if (e.tol == null) return { kind: 'none' };
+    if (e.tol < 0) return { kind: 'spend', value: e.tol };
+    if (e.range && t != null && (t < e.range[0] || t > e.range[1])) return { kind: 'gain', value: 0, capped: true };
+    const win = xmGainAt(e.tol, t, e.cap, e.atMost, null);
+    if (e.luck == null) return { kind: 'gain', value: win, capped: t != null && win === 0 };
+    const lose = xmGainAt(e.failTol || 0, t, e.failCap, e.failAtMost, e.failAtLeast);
+    const ev = e.luck * win + (1 - e.luck) * lose;
+    return { kind: 'gain', value: win, expected: Math.round(ev * 10) / 10, capped: t != null && ev === 0 };
+  }
+
+  function xmFactionText(e) {
+    const parts = (e.factions || []).map(function (f) {
+      return f[0] + ' ' + (typeof f[1] === 'number' ? carouselSigned(f[1]) : f[1]);
+    });
+    if (e.either) parts.push(e.either[0] + ' or ' + e.either[1].replace(/^Favours: /, ''));
+    return parts.join(' · ');
+  }
+
+  function xmCapText(e) {
+    if (e.cap != null) return ' (to ' + e.cap + ')';
+    if (e.atMost != null) return ' (at ≤' + e.atMost + ')';
+    return '';
+  }
+
+  function xmasBadgeText(e, t, now) {
+    const fx = xmTolEffect(e, t, now);
+    let main;
+    if (fx.kind === 'spend') {
+      main = 'ToL ' + carouselSigned(fx.value) + (e.buys ? ' → ' + e.buys : '');
+    } else if (fx.kind === 'gain' && fx.capped) {
+      main = 'ToL +0 ✗' + (t != null ? ' (you have ' + t + ')' : '');
+    } else if (fx.kind === 'gain') {
+      const n = fx.expected != null ? '≈' + fx.expected : '+' + fx.value;
+      main = 'ToL ' + n + (e.ch ? CAROUSEL_MARK_CHALLENGE : '') + (t == null ? xmCapText(e) : '');
+      if (e.badge) main += ' · ' + e.badge;
+    } else {
+      main = e.badge || e.name;
+    }
+    if (e.fate) main = 'Fate ' + e.fate + ': ' + main;
+    const fac = xmFactionText(e);
+    return fac ? main + ' · ' + fac : main;
+  }
+
+  function xmasColor(e, t, now) {
+    const fx = xmTolEffect(e, t, now);
+    if (fx.kind === 'spend') return CAROUSEL_COLOR_PAYOUT;
+    if (fx.kind === 'gain' && !fx.capped) return CAROUSEL_COLOR_PROGRESS;
+    if (e.fate) return CAROUSEL_COLOR_SETUP;
+    return CAROUSEL_COLOR_NEUTRAL;
+  }
+
+  function xmChallengeText(ch) {
+    return (ch.narrow ? 'Narrow ' : 'Broad ') + ch.stat + ' ' + ch.diff
+      + (ch.narrow ? '' : ' (certain at ' + broadCertainAt(ch.diff) + ')');
+  }
+
+  // `t` is your Taste of Lacre (null when it has never been read).
+  function xmasSpec(e, t, now) {
+    const fx = xmTolEffect(e, t, now);
+    const lines = [e.name, e.storylet, ''];
+    if (e.fate) lines.push('Costs ' + e.fate + ' Fate.');
+    if (e.needs) lines.push('Needs: ' + e.needs + '.');
+    if (e.ch) lines.push('Challenge: ' + xmChallengeText(e.ch) + '. The badge is the success value.');
+    if (e.luck != null) {
+      lines.push('Luck: ' + Math.round(e.luck * 100) + '% success. The badge is the expected Taste of Lacre'
+        + (t != null ? ' at your ' + t : '') + '.');
+    }
+    if (e.pail < 0) lines.push('Uses the pail, success or failure.');
+    if (e.gives) lines.push(e.gives);
+    if (e.either) lines.push('The faction result is ' + e.either[0] + ' OR ' + e.either[1] + ', ' + e.either[2] + ' -- never both.');
+    if (fx.kind === 'gain') {
+      if (e.cap != null) lines.push('The Taste of Lacre gain stops at ' + e.cap + '.');
+      if (e.atMost != null) lines.push('The Taste of Lacre gain happens only at ' + e.atMost + ' or below.');
+      if (t != null) lines.push(fx.capped ? 'At your Taste of Lacre ' + t + ' this pays no Taste of Lacre.'
+        : 'Your Taste of Lacre: ' + t + '.');
+      else lines.push('Your Taste of Lacre is not read yet (Myself tab): the badge shows the most it can give.');
+    }
+    if (e.tol === 'noman') lines.push('Today’s price: ' + (-fx.value) + ' Taste of Lacre.');
+    if (e.guide) lines.push('', e.guide);
+    if (e.note) lines.push('', e.note);
+    return { text: xmasBadgeText(e, t, now), color: xmasColor(e, t, now), title: lines.join('\n') };
+  }
+
+  const XMAS_STORYLET_NOTES = {};
+  XMAS_STORYLET_NOTES[XM_PAIL] = ['Pail', 'Fifteen ways to use a pail of lacre; each uses the pail. The badges are the '
+    + 'Taste of Lacre each pays at your level. The Christmas panel has the guide’s order for using them.'];
+  XMAS_STORYLET_NOTES[XM_TEARS] = ['Tears', 'Warm the Tears for Taste of Lacre up to 11; one time in five the Vial goes.'];
+  XMAS_STORYLET_NOTES[XM_SNOWBOUND] = ['Snowdrift', 'Each way through gives a pail (the Fate one gives a Fur Robe '
+    + 'instead). It snows again every week with Time, the Healer, from 7 December until early January.'];
+  XMAS_STORYLET_NOTES[XM_WICKET] = ['Wicket', 'From 5 January, after all twelve Days of Mr Sacks. Descend with Taste '
+    + 'of Lacre 3 or more to spend it at the Sundered Sea. Closes the last Friday of January.'];
+  XMAS_STORYLET_NOTES[XM_SEA] = ['Sea', 'Where Taste of Lacre is spent. A lodging or an investigation sends you back '
+    + 'up; a Noman or an item lets you stay.'];
+  XMAS_STORYLET_NOTES[XM_SNOWBALLS] = ['Snowballs', 'The urchins’ lacre war. Payouts scale with your base Persuasive '
+    + 'and are better for the side that is losing; the winning side’s supporters get a bonus at the end. The '
+    + 'figures are 2025’s.'];
+  XMAS_STORYLET_NOTES[XM_TREATS] = ['Mr Treats', 'Open 13–25 December. Each commission is 12 Fate and ends on '
+    + 'Christmas Day with a piece of equipment. This year’s new one is not on the wiki yet.'];
+  XMAS_STORYLET_NOTES[XM_FESTIVE] = ['Christmas', 'The season’s hub. The Christmas panel behind ⚙ UX has the 2026 dates.'];
+  XMAS_STORYLET_NOTES[XM_ADVENT] = ['Advent', 'One door a day at noon UTC until the 25th. A door can be claimed '
+    + 'until the end of the year, but opening it on its own day gives a little extra. This year’s doors are not on '
+    + 'the wiki yet.'];
+
+  function xmasStoryletSpec(key) {
+    const name = XMAS_STORYLETS.find(function (s) { return normalizeName(s) === key; });
+    if (!name) return null;
+    const n = XMAS_STORYLET_NOTES[name];
+    return { text: n[0], color: CAROUSEL_COLOR_LABEL, title: name + '\n\n' + n[1] };
+  }
+
+  // --- what you hold: Taste of Lacre and its fellows, off the Myself tab ----
+  //
+  // Qualities, so they come off Myself the same way Spirit of Hallowmas does:
+  // absent means 0 only while the tab's search box is empty. Pails and the
+  // Vial are items, read off the shared Possessions counts (hmHoldings).
+  const XM_QUALITIES = {
+    tol: XM_TOL,
+    masters: 'Connected: The Masters of the Bazaar',
+    sacks: 'Experiencing Strange Times: Twelve Days of Mr Sacks',
+  };
+  const XM_CACHE_KEY = 'fl-ux-christmas';
+
+  function xmQualitiesFrom(scan) {
+    const out = {};
+    Object.keys(XM_QUALITIES).forEach(function (k) {
+      const q = scan.values.get(XM_QUALITIES[k]);
+      out[k] = q ? q.level : scan.filtered ? null : 0;
+    });
+    return out;
+  }
+
+  function bankXmQualities(scan) {
+    if (!scan) return false;
+    const q = xmQualitiesFrom(scan);
+    if (q.tol == null) return false;
+    saveCache(XM_CACHE_KEY, Object.assign({ v: 1, at: Date.now(), character: characterName() || null }, q));
+    return true;
+  }
+  wantTab('myself', bankXmQualities);
+
+  function readXmQualities() {
+    const scan = readQualities();
+    const live = scan ? xmQualitiesFrom(scan) : null;
+    if (live && live.tol != null) return Object.assign({ live: true, at: Date.now() }, live);
+    const rec = loadCache(XM_CACHE_KEY, 1);
+    return rec && typeof rec.tol === 'number'
+      ? { live: false, at: rec.at, tol: rec.tol, masters: rec.masters, sacks: rec.sacks } : null;
+  }
+
+  function xmasRatings() {
+    const q = readXmQualities();
+    const t = q ? q.tol : null;
+    const now = new Date();
+    carouselRatings({
+      storylets: XMAS_STORYLETS, index: XMAS_INDEX, storyletSpec: xmasStoryletSpec,
+      optionSpec: function (e) { return xmasSpec(e, t, now); },
+      cls: XMAS_CLASS, flag: XMAS_FLAG, branchCls: XMAS_BRANCH_CLASS, branchFlag: XMAS_BRANCH_FLAG,
+      // Your level and the Noman's price are part of every badge.
+      salt: '|' + (t == null ? '-' : t) + '|' + xmNomanCost(now),
+    });
+  }
+
+  // === feature: The Twelve Days of Mr Sacks ================================
+  //
+  // **What it is.** Twelve pinned storylets, one a day from 25 December to 5
+  // January ("Day 1: A Peevish Visit from Mr Sacks?" ... "Day 12: Mr Sacks,
+  // at its limits"), each a gift for Mr Sacks. You may play each day once,
+  // so each day's choice is a trade between Taste of Lacre, Connected: The
+  // Masters of the Bazaar and whatever else is on offer. Day 4 is the Fate
+  // investigations; the investigating options on later days are marked Fate.
+  //
+  // **What the badge says.** What the option gives of the two things the
+  // guide tracks across the twelve days -- Taste of Lacre and Connected: The
+  // Masters (CP) -- plus a pail where there is one; failing those, its main
+  // reward. A cap is written "(to N)". Uncapped Taste of Lacre is what the
+  // guide says to hunt for (Days 2, 5, 8, 11 and 12 give +5 between them).
+  //
+  // Transcribed from 12 Days of Mr Sacks (Guide)'s per-day tables, fetched
+  // through the API on 2026-12-01, with the twelve storylet pages for the
+  // titles; Day 4's options and their factions from Day 4's page and the
+  // guide's investigation table. The days' option pages were not fetched one
+  // by one. The storylet titles carry "Day N: " on the wiki; the badge
+  // matches with or without it, since nobody has recorded the game's heading.
+  // Corrections go in SACKS_OPTIONS and nowhere else.
+
+  const SACKS_DAYS = [
+    'Day 1: A Peevish Visit from Mr Sacks?', 'Day 2: A Genial Visit from Mr Sacks?',
+    'Day 3: Mr Sacks, in taciturn mood', "Day 4: What's the angle?", 'Day 5: Mr Sacks, purringly',
+    'Day 6: A concrudescent Mr Sacks', 'Day 7: Mr Sacks, in embered red', 'Day 8: Mr Shacksh',
+    'Day 9: At your window', 'Day 10: Down the chimney!', 'Day 11: Mr Sacks, mutely',
+    'Day 12: Mr Sacks, at its limits',
+  ];
+
+  // A day's heading without the wiki's "Day N: " maps onto the day.
+  const SACKS_ALIASES = {};
+  SACKS_DAYS.forEach(function (d) { SACKS_ALIASES[normalizeName(d.replace(/^Day \d+: /, ''))] = normalizeName(d); });
+
+  // day, name, { tol, cap, masters, pail, needs, gives, fate, inv, factions, badge }
+  function skRow(day, name, more) {
+    return Object.assign({ storylet: SACKS_DAYS[day - 1], day: day, name: name, tol: 0, masters: 0, pail: 0,
+      needs: null, gives: null }, more);
+  }
+
+  const SACKS_OPTIONS = [
+    // Day 1
+    skRow(1, 'Mr Sacks! Are there... many of you?', { badge: 'Cryptic Clue ×5', gives: '5 Cryptic Clues.' }),
+    skRow(1, "Mr Sacks! Would you care for a little of the '68?", { masters: 1,
+      needs: 'A Bottle of Greyfields 1868 First Sporing (used up)', gives: '100 Drops of Prisoner’s Honey.' }),
+    skRow(1, 'Mr Sacks! Take my best regards!', { badge: 'Subtle +1 CP', gives: 'Subtle +1 CP.' }),
+    skRow(1, 'Mr Sacks! Would you care for something... spicier than wine?', { masters: 1,
+      needs: '100 Drops of Prisoner’s Honey (used up)' }),
+    skRow(1, 'Mr Sacks! Take this pail of... snow?', { tol: 1, cap: 6, pail: -1,
+      gives: '100 Drops of Prisoner’s Honey.',
+      guide: 'The guide: only worth it at exactly 5 with no Monocle or Boar to spend the pail on.' }),
+    skRow(1, 'Mr Sacks! Take these wicked words!', { badge: 'clears Scandal',
+      needs: 'Scandal 1, an Appalling Secret, a Proscribed Material' }),
+    skRow(1, 'Mr...Sacks?', { badge: 'Nightmares −2', needs: 'A Veteran of Mr Sacks’ Visits (no longer obtainable)' }),
+    // Day 2
+    skRow(2, "Mr Sacks! Would you care for a little of the '68?", { tol: 1, masters: 1,
+      needs: 'A Bottle of Greyfields 1868 First Sporing (used up)' }),
+    skRow(2, 'Mr Sacks! Take my best regards!', { badge: 'Nightmares −2 · Subtle +1',
+      gives: 'Nightmares −2 CP, Subtle +1 CP (to 5).' }),
+    skRow(2, 'Mr Sacks! Take this eery air!', { tol: 1, masters: 1,
+      needs: 'A Consonant Violin, Connected: The Masters of the Bazaar 2' }),
+    skRow(2, 'Mr Sacks! Take this pail of... snow?', { tol: 1, cap: 7, pail: -1,
+      gives: 'A Bottle of Broken Giant 1844.' }),
+    skRow(2, 'Mr Sacks! Take this tale of romantic misery!', { tol: 1, cap: 5,
+      needs: 'A Touching Love Story' }),
+    skRow(2, 'Mr Sacks! Take my good name!', { tol: 1,
+      needs: 'Connected: The Masters of the Bazaar 1, Renown: The Great Game, Bohemians and Society 10 each, Notability 1',
+      gives: 'An Extraordinary Implication.' }),
+    skRow(2, 'Mr...Sacks?', { badge: 'Watchful CP', needs: 'A Veteran of Mr Sacks’ Visits (no longer obtainable)' }),
+    // Day 3
+    skRow(3, "Mr Sacks! Would you care for a little of the '68?", { badge: 'nothing',
+      needs: 'A Bottle of Greyfields 1868 First Sporing', gives: 'Nothing, says the guide.' }),
+    skRow(3, 'Mr Sacks! Take my best regards!', { badge: 'Subtle +1 CP', gives: 'Subtle +1 CP (to 5).' }),
+    skRow(3, 'Mr Sacks! Take this little diamond.', { badge: 'nothing', needs: 'A Flawed Diamond (used up)',
+      gives: 'Nothing but the diamond’s loss, says the guide.' }),
+    skRow(3, 'Mr... Sacks! Take this rather larger diamond.', { masters: 1, needs: 'A Magnificent Diamond (used up)',
+      note: 'A 5-Fate option gives the same CP without the diamond. If the game shows it under this same title, '
+        + 'this badge is on it too.' }),
+    skRow(3, 'Mr Sacks! Take this pail...', { badge: 'nothing', pail: -1, gives: 'Nothing but the pail’s loss, says the guide.' }),
+    // The wiki files the 5-Fate diamond under "(5 FATE)". Its title without
+    // that is the free one's once punctuation is gone, so it is not aliased:
+    // two rows on one title would leave both unbadged.
+    skRow(3, 'Mr Sacks! Take this rather larger diamond. (5 FATE)', { masters: 1, fate: 5 }),
+    // Day 4: the Fate investigations. ToL is the guide's "additional
+    // rewards" figure, net of what the Sundered Sea takes back.
+    skRow(4, "Plot with crumbling ne'er-do-wells", { fate: 12, inv: 'Tomb-Colonists', badge: 'Undying Respect',
+      gives: 'Investigate with the tomb-colonists (Days 7 and 11). Final reward: The Undying Respect of the Order of the '
+        + 'Blackened Hoof. No Taste of Lacre.' }),
+    skRow(4, 'Assist the arts', { fate: 8, inv: 'Bohemians', tol: 1, pail: 1, badge: 'Perennial Scholar',
+      gives: 'Investigate with a Perennial Scholar (Days 7 and 12). Final reward: a Perennial Scholar; also 1 Taste of '
+        + 'Lacre and a pail along the way.' }),
+    skRow(4, 'Discourse with devils', { fate: 12, inv: 'Hell', tol: 1, pail: 1, badge: 'The Rose Giveth Its Verses',
+      gives: 'Investigate with a trio of devil poets (Days 6, 10 and 12). Final reward: The Rose Giveth Its Verses to '
+        + 'Devils and Also to You; also 1 Taste of Lacre and a pail.' }),
+    skRow(4, 'Conspire with the rats', { fate: 12, inv: 'Criminals', tol: 1, badge: 'Bedraggled, Forlorn Fox',
+      gives: 'Investigate with the rats in your walls (Days 6 and 11). Final reward: a Bedraggled, Forlorn Fox; also 1 '
+        + 'Taste of Lacre.' }),
+    skRow(4, 'Help a Rubbery Friend find the spirit of Christmas', { fate: 12, inv: 'Rubbery Men', tol: 1, pail: 1,
+      badge: 'Perpetually Festive Rubbery Friend',
+      gives: 'Investigate with a Rubbery Man (Days 8 and 12). Final reward: Your Perpetually Festive Rubbery Friend; '
+        + 'also 1 Taste of Lacre and a pail.' }),
+    skRow(4, 'Assist the Duchess', { fate: 12, inv: 'Duchess', tol: 2, badge: 'Cantigaster Venom',
+      gives: 'Investigate for the Duchess (Day 6, then the Sundered Sea). Final reward: a Vial of Cantigaster Venom. '
+        + 'Gives 7 Taste of Lacre on Day 6 and takes 5 back at the Sea: 2 net.' }),
+    skRow(4, 'Aid the Widow', { fate: 12, inv: 'Widow', tol: 2, badge: 'Elemental Secret',
+      gives: 'Investigate for the Gracious Widow (Day 7, then the Sundered Sea). Final reward: an Elemental Secret. '
+        + 'Gives 7 Taste of Lacre on Day 7 and takes 5 back at the Sea: 2 net.' }),
+    skRow(4, 'Seek adventure!', { fate: 12, inv: 'Docks', tol: 2, badge: 'Dreadful Surmise',
+      gives: 'Investigate with a pubful of inebriated zailors (Day 9, then the Sundered Sea). Final reward: a Dreadful '
+        + 'Surmise. Gives 7 Taste of Lacre on Day 9 and takes 5 back at the Sea: 2 net.' }),
+    skRow(4, 'Seek knowledge', { fate: 8, inv: 'Benthic', tol: 3, badge: 'Dreadful Surmise',
+      gives: 'Investigate with scholars at Benthic College (Days 5, 9 and 12). Final reward: a Dreadful Surmise; '
+        + 'also 3 Taste of Lacre.' }),
+    skRow(4, 'Seek the downfall of the Bazaar', { fate: 8, inv: 'Revolutionaries', tol: 1, badge: 'Ray-Drenched Cinder',
+      gives: 'Investigate with February, of the Calendar Council (Days 6 and 11). Final reward: a Ray-Drenched Cinder; '
+        + 'also 1 Taste of Lacre (to 6).' }),
+    skRow(4, 'Intrigue with urchins', { fate: 8, inv: 'Urchins', tol: 1, badge: 'Starstone Demark',
+      gives: 'Investigate with the Knotted Sock (Days 7 and 10). Final reward: a Starstone Demark; also 1 Taste of Lacre.' }),
+    skRow(4, 'Keep your plans to yourself', { badge: 'no investigation' }),
+    skRow(4, 'Stick with what you know!', { badge: 'no investigation' }),
+    // Day 5
+    skRow(5, 'Mr Sacks! Take this dream of better times', { badge: 'Melancholy +3 CP', gives: 'Melancholy +3 CP (to 10).' }),
+    skRow(5, 'Mr Sacks! Take this dream of deep waters!', { badge: 'Nightmares −10',
+      needs: 'Having Recurring Dreams: Death by Water 5', gives: 'Death by Water −10 CP, Nightmares −10 CP.' }),
+    skRow(5, 'Mr Sacks! Take this dream of flames!', { badge: 'Incendiary Gossip ×1',
+      needs: 'Having Recurring Dreams: The Fire Sermon 5', gives: 'The Fire Sermon −10 CP, a Scrap of Incendiary Gossip.' }),
+    skRow(5, 'Mr Sacks! Take this dream of mirrors!', { masters: 1,
+      needs: 'Having Recurring Dreams: Is Someone There? 5', gives: 'Is Someone There? −10 CP, 2 Memories of Light.' }),
+    skRow(5, 'Mr Sacks! Take this dream of lost winds!', { badge: 'Nightmares −10',
+      needs: 'Having Recurring Dreams: What the Thunder Said 5', gives: 'What the Thunder Said −10 CP, Nightmares −10 CP.' }),
+    skRow(5, 'Mr Sacks! Take my ignorance from me. Are you...', { tol: 1, fate: true,
+      needs: 'Investigating Mr Sacks with scholars at Benthic College' }),
+    skRow(5, 'Mr Sacks! Take this dream of skies untainted!', { tol: 1, needs: 'Identified with a School: The Celestials',
+      gives: 'Discovered: The Cumaean Canal, a Sudden Insight, Persuasive −10 CP.' }),
+    skRow(5, 'Mr Sacks! Take this colour that devils me so!', { badge: 'clears Irrigo', needs: 'Irrigo' }),
+    // Day 6
+    skRow(6, 'Mr Sacks! Dispose of this sedition for me!', { badge: 'Proscribed Material −5',
+      needs: '5 Proscribed Material (used up)' }),
+    skRow(6, 'Mr Sacks! Take this exalted hymn to patriotism!', { masters: 1,
+      needs: 'A Copy of your Patriotic Adventure (used up)' }),
+    skRow(6, 'Mr Sacks! Take these tales of joy and woe!', { masters: 1, needs: '10 Touching Love Stories (used up)' }),
+    skRow(6, 'Mr Sacks! Take my wicked reputation!', { badge: 'clears Scandal', needs: 'Scandal 3' }),
+    skRow(6, 'Mr Sacks! Take these works of political philosophy...', { tol: 1, cap: 6, fate: true,
+      factions: [['Favours: Revolutionaries', 2]],
+      needs: 'Investigating with February; 50 Proscribed Material (used up)', gives: 'Favours: Revolutionaries +2 (to 7).' }),
+    skRow(6, 'Lure it out of sight as the Duchess suggested', { tol: 7, fate: true,
+      needs: 'Investigating for the Duchess', gives: 'A Direful Reflection, Connected: The Duchess +20 CP. The Sundered '
+        + 'Sea takes 5 Taste of Lacre back for her final reward.' }),
+    skRow(6, "Distract Mr Sacks, at the rats' signal", { tol: 1, fate: true,
+      needs: 'Investigating with the rats; a Proscribed Material' }),
+    skRow(6, 'Mr Sacks! Take these red words!', { fate: true, badge: 'Favours: Hell +2',
+      needs: 'Investigating with the devil poets', gives: 'Favours: Hell +2 (to 7).' }),
+    // Day 7
+    skRow(7, 'Mr Sacks... I have nothing for you.', { badge: 'nothing' }),
+    skRow(7, 'Mr Sacks: it is peaceful here', { masters: 1 }),
+    skRow(7, 'Mr Sacks, London is the crucible of desires', { masters: 1,
+      factions: [['Favours: Revolutionaries', -1], ['Favours: The Docks', -1]],
+      gives: 'A Favour in High Places, Hedonist +3 CP (to 10). The favours are lost only if you hold them.' }),
+    skRow(7, 'Mr Sacks, London weeps for the sky', { badge: 'Melancholy +3 CP', gives: 'Melancholy +3 CP (to 10).' }),
+    skRow(7, 'Mr Sacks: the Bazaar strangles and consumes', { masters: -1,
+      factions: [['Favours: Revolutionaries', 1]], gives: 'Forceful +3 CP (to 10).' }),
+    skRow(7, 'Mr Sacks: take this work of mine...', { masters: 1, needs: 'Identified with a School: The Bazaarines',
+      factions: [['Favours: Revolutionaries', -3], ['Favours: The Docks', -1]],
+      gives: 'A Favour in High Places and 1,000 Pennies (10 Echoes).' }),
+    skRow(7, 'Invite him into your parlour as the Widow suggested', { tol: 7, fate: true,
+      needs: 'Investigating for the Gracious Widow', gives: 'A Direful Reflection, Connected: The Widow +20 CP. The '
+        + 'Sundered Sea takes 5 Taste of Lacre back for her final reward.' }),
+    skRow(7, 'The Violet-Eyed Waif told you what you should say...', { tol: 1, fate: true,
+      factions: [['Favours: Urchins', 1]], needs: 'Investigating with the Knotted Sock', gives: 'A Storm-Threnody.' }),
+    skRow(7, 'Present a seasonal gift', { fate: true, badge: 'Bohemian investigation',
+      needs: 'Investigating with a Perennial Scholar; a Bottle of Greyfields 1879 (used up)' }),
+    skRow(7, 'Invite it in to the salon – where Lettice is waiting', { fate: true, badge: 'tomb-colonist investigation',
+      needs: 'Investigating with the tomb-colonists' }),
+    // Day 8
+    skRow(8, 'Ask Mr Sacks to give your Rubbery Friend a gift', { fate: true, badge: 'Rubbery investigation',
+      needs: 'Investigating with a Rubbery Man' }),
+    skRow(8, 'Give him honey and jewels', { badge: 'Rat on a String ×500',
+      needs: '10 Venom-Rubies, 10 Flawed Diamonds, 10 Sapphires, 20 Drops of Prisoner’s Honey and a Bottle of Broken '
+        + 'Giant 1844 (all used up)', gives: '500 Rats on a String.' }),
+    skRow(8, 'Chase off this imposter with a stout stick', { badge: 'Snippet + Inkling', needs: 'Watchful 5',
+      gives: 'An Intriguing Snippet and an Inkling of Identity.' }),
+    skRow(8, 'Invite him in for wine and cold meats', { tol: 1, needs: 'A Bottle of Greyfields 1882 (used up)',
+      gives: 'Acquaintance: Silas the Showman 1. The guide’s pick in your first Christmas.' }),
+    skRow(8, '"Silas! You rogue! Times still hard?"', { tol: 1, factions: [['Favours: Bohemians', 1]],
+      needs: 'A Bottle of Greyfields 1882, Acquaintance: Silas the Showman 1',
+      gives: 'A Direful Reflection, Magnanimous +1 CP, Heartless −1 CP; costs 1–100 Pennies, 1–10 bottles of Greyfields '
+        + '1882 and 1–10 Drops of Prisoner’s Honey. The guide’s pick if you met Silas before.' }),
+    // Day 9
+    skRow(9, 'Accept the Wax-Wind', { badge: 'Antique Mystery', gives: 'An Antique Mystery, Wounds +10 CP.' }),
+    skRow(9, 'Accept his heart and lights', { pail: 1, gives: 'Unaccountably Peckish 1. The guide’s pick: a free pail.' }),
+    skRow(9, 'Ignore him as best you can', { badge: 'Nightmares −3' }),
+    skRow(9, 'Accept a single crumb of bread', { badge: 'Seeking Mr Eaten’s Name +1',
+      needs: 'No Seeking Mr Eaten’s Name', gives: 'Seeking Mr Eaten’s Name 1 and Unaccountably Peckish 1. Starts that '
+        + 'story; see its own guide before you do.' }),
+    skRow(9, 'Accept the Name!', { badge: 'Seeking Mr Eaten’s Name +1', needs: 'Seeking Mr Eaten’s Name 3',
+      gives: 'Seeking Mr Eaten’s Name +1 (to 28), Nightmares +20 CP, A Question 2.' }),
+    skRow(9, '"Get off my d__n window, apparition!"', { tol: 7, fate: true, needs: 'Investigating with the zailors',
+      gives: 'Strong-Backed Labour. The Sundered Sea takes 5 Taste of Lacre back for the final reward.' }),
+    skRow(9, 'Ask him what he wants', { tol: 1, fate: true, needs: 'Investigating with Benthic',
+      gives: 'Unaccountably Peckish (to 10), an Extraordinary Implication.' }),
+    skRow(9, 'Accept a memory of amalgamy', { tol: 2, fate: true,
+      needs: 'In Possession of a Peculiar Personal Enhancement', gives: 'The Enhancement −2 CP.' }),
+    // Day 10 -- the guide: the best trade is the Storm-Threnody for Parabola-Linen.
+    skRow(10, 'Mr Sacks! Take this limping rhyme.', { badge: 'Whisper-Satin ×1',
+      needs: 'A Maniac’s Prayer (used up)', gives: 'A Whisper-Satin Scrap.' }),
+    skRow(10, 'Mr Sacks! Take this wounded metal!', { badge: 'Thirsty Bombazine ×1',
+      needs: 'A Correspondence Plaque (used up)', gives: 'A Thirsty Bombazine Scrap.' }),
+    skRow(10, "Mr Sacks! Take the sky's pain!", { badge: 'Puzzle-Damask ×1', needs: 'An Aeolian Scream (used up)',
+      gives: 'A Puzzle-Damask Scrap.' }),
+    skRow(10, 'Mr Sacks! Take this little work of the wind!', { badge: 'Parabola-Linen ×1 ★',
+      needs: 'A Storm-Threnody (used up)', gives: 'A Parabola-Linen Scrap. The guide’s best trade of the day.' }),
+    skRow(10, 'Mr Sacks! Take my best regards!', { badge: 'Subtle +1 CP', gives: 'Subtle +1 CP (to 5).' }),
+    skRow(10, 'There! This is the one you were waiting for...', { fate: true, badge: 'Starstone Demark',
+      factions: [['Favours: Urchins', 3]], needs: 'Investigating with the Knotted Sock',
+      gives: 'A Starstone Demark (the final reward) and Favours: Urchins +3 (to 7).' }),
+    skRow(10, 'Mr Sacks! Have this dance!', { fate: true, badge: 'Extraordinary Implication',
+      needs: 'Investigating with the devil poets', gives: 'An Extraordinary Implication, Nightmares +1 CP.' }),
+    // Day 11
+    skRow(11, 'Accept the invitation', { masters: 1, needs: 'No Profession, or a tier 1 or 2 one',
+      gives: 'An Extraordinary Implication.' }),
+    skRow(11, 'Climb into its crimson-lacquered carriage', { badge: 'Bazaar Permit', needs: 'A tier 3 Profession',
+      gives: 'A Bazaar Permit.' }),
+    skRow(11, 'The door of its crimson carriage swings open', { tol: 1, needs: 'Notary or Doctor',
+      gives: 'A Primaeval Hint.' }),
+    skRow(11, 'Decline the invitation', { badge: 'Nightmares −2 · Wounds −2' }),
+    skRow(11, 'Refuse to go, but offer it a knife, and a candle', { badge: 'Bazaar Permit',
+      needs: 'A Skyglass Knife and a Mourning Candle (both used up), Connected: The Masters of the Bazaar 3',
+      gives: 'A Bazaar Permit, Blackmail Material and a Touching Love Story.' }),
+    skRow(11, 'Decline, but offer it the chair nearest the fire', { fate: true, badge: 'Ray-Drenched Cinder',
+      factions: [['Favours: Revolutionaries', 3], ['Renown: Revolutionaries', '+3 CP']],
+      needs: 'Investigating with February', gives: 'A Ray-Drenched Cinder (the final reward).' }),
+    skRow(11, 'Launch a ratty rescue', { fate: true, badge: 'Bedraggled, Forlorn Fox',
+      factions: [['Favours: Criminals', 3], ['Renown: Criminals', '+3 CP']],
+      needs: 'Investigating with the rats', gives: 'A Bedraggled, Forlorn Fox (the final reward).' }),
+    skRow(11, "Accept the invitation, at Lettice's request", { fate: true, badge: 'Undying Respect',
+      factions: [['Favours: Tomb-Colonies', 3], ['Renown: Tomb-Colonies', '+3 CP']],
+      needs: 'Investigating with the tomb-colonists',
+      gives: 'A Rendezvous Aboard the HMS Ungulate (the final reward’s way in).' }),
+    // Day 12
+    skRow(12, 'Assist the wreck of Sacks', { masters: 3,
+      gives: 'A Favour in High Places, Magnanimous +3 CP (to 10), Heartless −3 CP.' }),
+    skRow(12, 'Take advantage of the situation', { tol: 1, masters: -1, pail: 1,
+      gives: '44 Rats on a String, 3 Devilbone Dice, a Map Scrap, 400 Shards of Glim, a Battered Grey Overcoat, '
+        + 'Ruthless +3 CP (to 10), Magnanimous −3 CP. The guide’s pick for Taste of Lacre.' }),
+    skRow(12, 'Send your Rubbery Friend to help', { tol: 1, pail: 1, fate: true,
+      needs: 'Investigating with a Rubbery Man',
+      gives: 'Your Perpetually Festive Rubbery Friend (the final reward), Magnanimous +3 CP, Ruthless −3 CP.' }),
+    skRow(12, "Now this is what you've been waiting for", { tol: 1, fate: true, needs: 'Investigating with Benthic',
+      gives: 'A Dreadful Surmise (the final reward) and Connected: Benthic +100 CP.' }),
+    skRow(12, 'Allow your devilish associates to take care of this', { tol: 1, pail: 1, fate: true,
+      needs: 'Investigating with the devil poets',
+      gives: 'An Invitation from Devil Poets (the final reward), an Aeolian Scream, Wounds and Nightmares +1 CP.' }),
+    skRow(12, 'Approach with the Perennial Scholar', { tol: 1, pail: 1, fate: true,
+      needs: 'Investigating with a Perennial Scholar',
+      gives: 'A Perennial Scholar (the final reward) and an Aeolian Scream.' }),
+  ];
+
+  const SACKS_INDEX = carouselIndex(SACKS_OPTIONS);
+
+  const SACKS_CLASS = 'fl-ux-mr-sacks';
+  const SACKS_FLAG = 'flUxMrSacks';
+  const SACKS_BRANCH_CLASS = 'fl-ux-mr-sacks-branch';
+  const SACKS_BRANCH_FLAG = 'flUxMrSacksBranch';
+
+  function sacksBadgeText(e) {
+    const parts = [];
+    if (e.tol) parts.push('ToL ' + carouselSigned(e.tol) + (e.cap != null ? ' (to ' + e.cap + ')' : ''));
+    if (e.masters) parts.push('Masters ' + carouselSigned(e.masters) + ' CP');
+    if (e.pail) parts.push('Pail ' + carouselSigned(e.pail));
+    // An investigation names its final reward; anything else only when it has no ToL or CP to show.
+    if (e.badge && (e.inv || (!e.tol && !e.masters))) parts.push(e.badge);
+    if (!parts.length) parts.push(e.badge || 'see tooltip');
+    let text = parts.join(' · ');
+    if (e.fate) text = (typeof e.fate === 'number' ? 'Fate ' + e.fate : 'Fate') + ': ' + text;
+    const fac = xmFactionText(e);
+    return fac ? text + ' · ' + fac : text;
+  }
+
+  function sacksColor(e) {
+    if (e.tol > 0 && e.cap == null) return CAROUSEL_COLOR_PROGRESS;
+    if (e.tol > 0 || e.masters > 0 || e.pail > 0) return CAROUSEL_COLOR_SETUP;
+    return CAROUSEL_COLOR_NEUTRAL;
+  }
+
+  function sacksSpec(e) {
+    const lines = [e.name, e.storylet, ''];
+    if (typeof e.fate === 'number') lines.push('Costs ' + e.fate + ' Fate.');
+    else if (e.fate) lines.push('Fate: only for those investigating Mr Sacks (bought on Day 4).');
+    if (e.needs) lines.push('Needs: ' + e.needs + '.');
+    const got = [];
+    if (e.tol) got.push('Taste of Lacre ' + carouselSigned(e.tol) + (e.cap != null ? ' (to ' + e.cap + ')' : ' (uncapped)'));
+    if (e.masters) got.push('Connected: The Masters of the Bazaar ' + carouselSigned(e.masters) + ' CP');
+    if (e.pail) got.push((e.pail > 0 ? 'an Unusual Pail of So-Called Snow' : 'uses a pail'));
+    if (got.length) lines.push(got.join('; ') + '.');
+    if (e.gives) lines.push(e.gives);
+    if (e.guide) lines.push('', e.guide);
+    if (e.note) lines.push('', e.note);
+    lines.push('', 'Each day can be played once: this is instead of the day’s other options.');
+    return { text: sacksBadgeText(e), color: sacksColor(e), title: lines.join('\n') };
+  }
+
+  function sacksStoryletSpec(key) {
+    const name = SACKS_DAYS.find(function (d) { return normalizeName(d) === key; });
+    if (!name) return null;
+    const day = SACKS_DAYS.indexOf(name) + 1;
+    const best = SACKS_OPTIONS.filter(function (e) { return e.day === day && !e.fate && e.tol > 0 && e.cap == null; });
+    return {
+      text: 'Mr Sacks · Day ' + day, color: CAROUSEL_COLOR_LABEL,
+      title: name + '\n\nThe Twelve Days of Mr Sacks, day ' + day + ' of 12 (one a day from 25 December). '
+        + (best.length ? 'Uncapped Taste of Lacre today: ' + best.map(function (e) { return e.name; }).join('; ') + '.'
+          : 'No uncapped Taste of Lacre today without Fate.')
+        + '\nOpen it and every option is badged.',
+    };
+  }
+
+  function mrSacksRatings() {
+    carouselRatings({
+      storylets: SACKS_DAYS, index: SACKS_INDEX, storyletSpec: sacksStoryletSpec, optionSpec: sacksSpec,
+      aliases: SACKS_ALIASES, cls: SACKS_CLASS, flag: SACKS_FLAG, branchCls: SACKS_BRANCH_CLASS,
+      branchFlag: SACKS_BRANCH_FLAG,
+    });
+  }
+
+  // === panel: Christmas ===================================================
+  //
+  // One entry per Christmas, oldest first, the way HM_SEASONS works: a new
+  // year is a new entry, and xmSeason() says when there is none for this year.
+  // The dates are for reading, never a gate.
+  const XM_SEASONS = [
+    { year: 2026, checked: '2026-12-01',
+      source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
+      timeline: [
+        ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
+          + 'Hastings Place (it must survive until the Traitor Empress visits on the 8th).'],
+        ['2 December', 'Time, the Healer starts refreshing your Christmas cards (weekly, at noon).'],
+        ['7 December', 'Explore the Festive Season opens; the first snowfall (then weekly with Time, the Healer); '
+          + 'Frosted Debentures on sale (30 Fate, two new items this year).'],
+        ['13 December', 'Mr Treats’ Ratwork Emporium opens (until the 25th); one new commission this year.'],
+        ['15–22 December', 'Silas the Showman opens his bag of tricks: donate parcels to Londoners in need. New this year.'],
+        ['25 December', 'The Twelve Days of Mr Sacks begin (daily until 5 January); Mr Treats’ stories end.'],
+        ['29 December – 5 January', 'The urchins’ snowball fight (Snowballs on the Green, Spite).'],
+        ['31 December', 'A new Exceptional Story.'],
+        ['1 January', 'The Advent Calendar closes; unclaimed doors can be caught up until the end of the year.'],
+        ['5 January', 'Penstock’s Wicket opens (after all twelve Days of Mr Sacks).'],
+        ['11 January', 'No more snowfall.'],
+        ['29 January', 'Explore the Festive Season, the Days of Mr Sacks and Penstock’s Wicket close. Pails melt.'],
+      ],
+      unknown: [
+        'This year’s Advent doors: the wiki reset the calendar page on 1 December and lists none yet.',
+        'The Department of Parks and Game’s tree: no wiki page yet. If it is the old “Up Close with a Festive Fir” '
+          + 'storylet, the Festive Fir badges cover it.',
+        'Silas the Showman’s bag of tricks (15–22 December): no wiki page yet, so nothing is badged.',
+        'Mr Treats’ new commission and the two new Frosted Debenture items: not on the wiki yet.',
+      ] },
+  ];
+
+  function xmSeason(now) {
+    const d = now || new Date();
+    // Christmas runs into January: January belongs to last December's season.
+    const year = d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+    const exact = XM_SEASONS.find(function (s) { return s.year === year; });
+    if (exact) return Object.assign({ stale: false }, exact);
+    const past = XM_SEASONS.filter(function (s) { return s.year < year; });
+    return Object.assign({ stale: true }, past.length ? past[past.length - 1] : XM_SEASONS[0]);
+  }
+
+  // The guide's order for spending pails, by the Taste of Lacre you hold
+  // (Christmas (Guide), "But How Do I Get Enough Taste of Lacre"). Its words,
+  // shortened; it assumes a Semiotic Monocle and enough Scholar of the
+  // Correspondence and Dangerous, and says so.
+  function xmPailAdvice(t) {
+    if (t == null) return 'Read your Taste of Lacre first (Myself tab).';
+    if (t <= 3) return 'Examine it through your Semiotic Monocle (+3).';
+    if (t === 4) return 'Dip a soul in it (+1), or wait for a Day of Mr Sacks.';
+    if (t === 5) return 'Examine it through your Semiotic Monocle (+3).';
+    if (t === 6) return 'At the Wicket, spend exactly 1 (Search the shore or Take the air), then use the Monocle.';
+    if (t <= 10) return 'Warm your Tears of the Bazaar (no pail, to 11) or Feed it to a Wild Boar (to 16).';
+    if (t <= 15) return 'Feed it to a Wild Boar (Dangerous 200, to 16), or uncapped Taste of Lacre from Mr Sacks.';
+    return 'Nothing sold needs more than 15.';
+  }
+
+  function renderChristmasPanel(ctx, now) {
+    const season = xmSeason(now);
+    const q = readXmQualities();
+    const held = hmHoldings();
+    const t = q ? q.tol : null;
+    const stale = function (r) { return !r || (!r.live && Date.now() - r.at > FRESH_MS); };
+    const busy = autoRefreshTabs(ctx, stale(q) || stale(held), ['myself', 'possessions']);
+    const section = function (title, children) {
+      return h('div', { css: 'margin-top:14px;' }, [
+        h('div', {
+          css: 'font:bold 11px ' + UI.font + ';letter-spacing:.06em;text-transform:uppercase;'
+            + 'color:' + UI.accent + ';margin-bottom:5px;',
+        }, [title]),
+        children,
+      ]);
+    };
+    const note = function (text) {
+      return h('div', { css: 'color:' + UI.dim + ';font-size:11px;line-height:1.6;margin-bottom:4px;' }, [text]);
+    };
+    const table = function (heads, rows) {
+      return h('table', { css: 'width:100%;border-collapse:collapse;' }, [
+        h('thead', null, [h('tr', null, heads.map(function (x) { return h('th', { css: TH }, [x]); }))]),
+        h('tbody', null, rows),
+      ]);
+    };
+    const cell = function (c) { return h('td', { css: TD + 'color:' + UI.text + ';' }, [c]); };
+    const stat = function (label, value) {
+      return h('div', { css: 'min-width:78px;' }, [
+        h('div', { css: 'color:' + UI.dim + ';font-size:11px;' }, [label]),
+        h('div', { css: 'font-size:16px;color:' + UI.text + ';' }, [value]),
+      ]);
+    };
+    const qv = function (k) { return q && q[k] != null ? String(q[k]) : '–'; };
+    const count = function (name) { return held ? String(held.count(name)) : '–'; };
+
+    const yearNote = season.stale
+      ? 'No entry for this Christmas yet: the dates below are ' + season.year + '’s.'
+      : 'Christmas ' + season.year + ', from ' + season.source + ', checked against the wiki on ' + season.checked + '.';
+
+    const holdBlock = h('div', {
+      css: 'margin:10px 0 0;padding:8px 10px;border-left:3px solid ' + UI.accent + ';background:' + UI.bgAlt
+        + ';font-size:12px;line-height:1.6;',
+    }, [
+      h('div', { css: 'display:flex;flex-wrap:wrap;gap:14px;margin-bottom:6px;' }, [
+        stat('Taste of Lacre', qv('tol')),
+        stat('Pails', count(XM_PAIL_ITEM)),
+        stat('Masters (Connected)', qv('masters')),
+        stat('Days of Mr Sacks', qv('sacks')),
+        stat('Vial of Tears', count('Vial of Tears of the Bazaar')),
+      ]),
+      h('div', null, ['Next pail, by the guide: ' + xmPailAdvice(t)]),
+      h('div', { css: 'margin-top:6px;color:' + UI.dim + ';display:flex;flex-wrap:wrap;align-items:center;gap:8px;' }, [
+        h('span', null, [(q ? 'Myself read ' + (q.live ? 'live' : ageText(q.at)) : 'Myself never read')
+          + ' · ' + (held ? 'Possessions read ' + (held.live ? 'live' : ageText(held.at)) : 'Possessions never read')
+          + (busy ? ' — refreshing…' : '.')]),
+        h('button', {
+          type: 'button', disabled: busy,
+          title: 'Load /myself and /possessions in a hidden frame and re-read them.',
+          css: 'border:1px solid ' + UI.line + ';border-radius:3px;background:transparent;color:'
+            + (busy ? UI.dim : UI.accent) + ';font:11px ' + UI.font + ';padding:1px 7px;'
+            + 'cursor:' + (busy ? 'default' : 'pointer') + ';',
+          on: { click: function () { if (!busy && ctx) refreshTabsNow(); } },
+        }, [busy ? 'Refreshing…' : 'Refresh']),
+        h('label', {
+          title: 'Refresh automatically when this panel opens on stale numbers.',
+          css: 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;',
+        }, [
+          h('input', {
+            type: 'checkbox', checked: autoRefreshEnabled(),
+            on: { change: function (e) { setAutoRefresh(!!e.currentTarget.checked); } },
+          }),
+          'auto',
+        ]),
+      ]),
+    ]);
+
+    const tolCell = function (e) {
+      const fx = xmTolEffect(e, t, now);
+      if (fx.kind === 'none') return '–';
+      if (fx.kind === 'spend') return carouselSigned(fx.value);
+      const at = fx.capped ? '0 ✗' : fx.expected != null ? '≈' + fx.expected : '+' + fx.value;
+      return at + (e.ch ? '?' : '') + xmCapText(e);
+    };
+    const pailRows = XMAS_OPTIONS.filter(function (e) { return e.storylet === XM_PAIL || e.storylet === XM_TEARS; })
+      .map(function (e) {
+        const odds = e.luck != null ? Math.round(e.luck * 100) + '% Luck' : e.ch ? xmChallengeText(e.ch) : 'none';
+        return h('tr', null, [cell(wikiLink(e.name)), cell(e.needs || '–'), cell(odds), cell(tolCell(e))]);
+      });
+    const seaRows = XMAS_OPTIONS.filter(function (e) { return e.storylet === XM_SEA; }).map(function (e) {
+      const cost = e.tol === 'noman' ? xmNomanCost(now) + ' today' : String(-e.tol);
+      const can = t == null ? '' : (e.tol === 'noman' ? xmNomanCost(now) : -e.tol) <= t ? ' ✓' : '';
+      return h('tr', null, [cell(cost + can), cell(wikiLink(e.name)), cell(e.gives)]);
+    });
+    const sacksRows = SACKS_DAYS.map(function (d, i) {
+      const day = i + 1;
+      const rows = SACKS_OPTIONS.filter(function (e) { return e.day === day && !e.fate; });
+      const tol = rows.filter(function (e) { return e.tol > 0; }).map(function (e) {
+        return e.name + ' (+' + e.tol + (e.cap != null ? ', to ' + e.cap : '') + ')';
+      });
+      const masters = rows.filter(function (e) { return e.masters > 0; }).map(function (e) {
+        return e.name + ' (+' + e.masters + ')';
+      });
+      const date = new Date(Date.UTC(season.year, 11, 25 + i));
+      const when = date.getUTCDate() + (date.getUTCMonth() === 11 ? ' Dec' : ' Jan');
+      return h('tr', null, [
+        cell('Day ' + day + (q && q.sacks != null && q.sacks >= day ? ' ✓' : '')),
+        cell(when), cell(tol.join('; ') || '–'), cell(masters.join('; ') || (day === 4 ? 'the Fate investigations' : '–')),
+      ]);
+    });
+    const invRows = SACKS_OPTIONS.filter(function (e) { return e.inv; }).map(function (e) {
+      return h('tr', null, [cell(e.inv), cell(String(e.fate)), cell(e.badge), cell(e.tol ? '+' + e.tol : '–'),
+        cell(e.pail ? '+' + e.pail : '–')]);
+    });
+
+    return h('div', null, [
+      note(yearNote),
+      holdBlock,
+      section('Dates — ' + season.year, table(['When', 'What'], season.timeline.map(function (x) {
+        return h('tr', null, [cell(x[0]), cell(x[1])]);
+      }))),
+      section('Not on the wiki yet', h('ul', { css: 'margin:0;padding-left:18px;color:' + UI.text + ';font-size:12px;' },
+        season.unknown.map(function (x) { return h('li', null, [x]); }))),
+      section('Taste of Lacre', note('Everything below the Wicket is bought with Putting the Pieces Together: the Taste '
+        + 'of Lacre. Up to 6 come free (Advent, Mr Sacks); pails make up the rest. Buy extra pails from the urchins '
+        + '(“’Ere, you! D’you want this?”, 7 Storm-Threnodies and a Night-Whisper, Renown: Urchins 10) while you still '
+        + 'hold at least 1 Taste of Lacre: that option needs it.')),
+      section('What a pail does — at your Taste of Lacre', [
+        note('Each option uses the pail, success or not. ≈ is the expected value of a Luck challenge, ? a stat '
+          + 'challenge’s success value, ✗ nothing at your level.'),
+        table(['Option', 'Needs', 'Challenge', 'Taste of Lacre'], pailRows),
+      ]),
+      section('The Sundered Sea — what Taste of Lacre buys', [
+        note('From 5 January through Penstock’s Wicket, with Taste of Lacre 3 or more. ✓ = you hold enough.'),
+        table(['ToL', 'Option', 'Gives'], seaRows),
+      ]),
+      section('The Twelve Days of Mr Sacks', [
+        note('One storylet a day from 25 December; each is played once. Without Fate, the guide’s uncapped Taste of '
+          + 'Lacre is Day 2 (a First Sporing, a Consonant Violin or your good name), Day 5 (Celestials), Day 8, Day 11 '
+          + '(Notary or Doctor) and Day 12: +5 in all. Connected: The Masters comes to 10 CP at most.'),
+        table(['Day', 'Date', 'Taste of Lacre', 'Masters CP'], sacksRows),
+      ]),
+      section('Investigating Mr Sacks (Day 4, Fate)', table(['With', 'Fate', 'Final reward', 'ToL', 'Pails'], invRows)),
+      section('Fate equipment', h('div', { css: 'font-size:12px;color:' + UI.text + ';line-height:1.6;' }, [
+        h('div', null, ['Frosted Debenture (30 Fate, from 7 December): ', wikiLink('Vitiating Mantle'), ', ',
+          wikiLink("Sapphir'd Funeral Barge"), ' (2024), ', wikiLink('Bronzewood Pillory'), ', ',
+          wikiLink('Senatorial Gauze'), ' (2025), and two new ones in 2026.']),
+        h('div', null, ['Mr Treats (12 Fate each, 13–25 December): ', wikiLink('Almost-Obedient Amber Automaton'),
+          ', ', wikiLink('Toxinbane Brooch'), ', ', wikiLink('Metronomic Pumps'), ', and one new commission in 2026.']),
+        h('div', null, ['Paying Fate to clear the snowdrift gives an ', wikiLink('Incarnadine Fur Robe'),
+          ' instead of a pail.']),
+      ])),
+      note(['Sources: ', wikiLink('Christmas (Guide)'), ', ', wikiLink('12 Days of Mr Sacks (Guide)'),
+        ' and the option pages, fetched 2026-12-01.']),
+    ]);
+  }
+
   // === Watchmaker's Hill: the "A Name Scrawled in Blood" Airs storylets ====
   //
   // **What it is.** Six storylets, each gated on A Name Scrawled in Blood AND
@@ -48600,6 +50119,8 @@
     { name: 'candlefinder-flit', run: candlefinderFlitRatings },
     { name: 'on-the-trail', run: onTheTrailRatings },
     { name: 'christmas-card', run: christmasCardRatings },
+    { name: 'christmas', run: xmasRatings },
+    { name: 'mr-sacks', run: mrSacksRatings },
     { name: 'watchmakers-hill-airs', run: watchmakersHillAirsRatings },
     { name: 'opportunity-for-profit', run: opportunityForProfitRatings },
     { name: 'alleys-of-spite', run: alleysOfSpiteRatings },
@@ -48677,7 +50198,7 @@
     ],
     'Seasonal': [
       'fotz-card-ratings', 'fotz-depth-control', 'fotz-supplication', 'feast-of-the-rose',
-      'festive-fir', 'christmas-card', 'hallowmas-visitor', 'hallowmas-masques',
+      'festive-fir', 'christmas-card', 'christmas', 'mr-sacks', 'hallowmas-visitor', 'hallowmas-masques',
     ],
   };
 
@@ -48699,6 +50220,8 @@
     'hearts-game': 'Hearts’ Game',
     'law-furnace': 'Law-Furnace',
     'lab-investigations': 'Begin a Scientific Investigation options',
+    'christmas': 'Christmas: pails, snowdrifts, the Wicket and the Sundered Sea',
+    'mr-sacks': 'The Twelve Days of Mr Sacks',
   };
 
   const LABEL_SMALL = { a: 1, an: 1, the: 1, of: 1, in: 1, on: 1, to: 1, and: 1, at: 1, for: 1 };
@@ -48821,6 +50344,16 @@
       follows: { scriptId: 'choice', id: 'hallowmas-masques' },
       hint: 'Every Masque option by Airs, the dates, what Spirit buys, affiliations, and this year’s companion upgrades',
       render: renderHallowmasPanel,
+    },
+    {
+      id: 'christmas',
+      icon: '🎄',
+      label: 'Christmas',
+      group: 'Seasonal',
+      follows: { scriptId: 'choice', id: 'christmas' },
+      hint: 'This year’s dates, your Taste of Lacre and pails, what each pail option pays, what the Sundered Sea '
+        + 'sells and the Twelve Days of Mr Sacks',
+      render: renderChristmasPanel,
     },
     {
       id: 'airs-of-london',
