@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-01
+updated: 2026-12-02
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -156,7 +156,9 @@ in game. Each answer goes into christmas.md's status log and its tables.
   (the gain stops at N, partial gains allowed). **Capture:** a pail option
   taken one below its cap with a two-level gain (Eat it at 4).
 - **Unknown:** the 2026 content with no wiki page: the Department of Parks and
-  Game's tree (1–8 December; is it still *Up Close with a Festive Fir*?),
+  Game's tree (1–8 December; probably still *Up Close with a Festive Fir*,
+  since the wiki tracks the Fir's world qualities again from 2026-12-01, but
+  are its options 2025's?),
   Silas the Showman's bag of tricks (15–22 December), Mr Treats' 2026
   commission, the two new Frosted Debenture items, *The Undercrofts Ancillary*.
   **Capture:** storylet and option titles, and what each gives.

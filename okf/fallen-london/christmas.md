@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-01
-wiki_checked: 2026-12-01
-code: FallenLondon/choice-helper.js 1.93 (features `christmas`, `mr-sacks`; panel `christmas`)
+updated: 2026-12-02
+wiki_checked: 2026-12-02
+code: FallenLondon/choice-helper.js 1.94 (features `christmas`, `mr-sacks`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,39 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-02 — second wiki pass (Choice Helper 1.94, loader 1.18)
+
+- Re-read every page in [Sources](#sources) by revision ID and listed every
+  wiki change since 2026-12-01 12:00 UTC.
+- **Unchanged:** every option page and storylet the badges are built from
+  (pail, Tears, SNOWBOUND!, Wicket, Sundered Sea, Snowballs, Mr Treats, the
+  hub, the Mr Sacks guide). No badge figure changed.
+- **Christmas (Guide)** 1786778 → 1826203 (2026-12-01 16:55): snowfall now
+  "from the first Monday of December" (was "usually the second Monday or
+  Tuesday"). In 2026 that is 7 December, as the announcement says. The guide
+  still ends it on 6 January; the announcement says 11 January. The panel
+  keeps the announcement's date.
+- **The tree:** still no 2026 storylet page, but the wiki's world-quality
+  histories show *A Tree in Hastings Place* at 1 since 2026-12-01 12:00, and
+  *The Fir's Heartiness* and *The Fir's Beauty* tracked again from
+  2026-12-01 18:00 (162,858 and 93,505 at 20:14 UTC). So 2026's tree
+  **probably** reuses *Up Close with a Festive Fir* (`festive-fir`), though the
+  announcement's story (a bare, dying tree) differs from 2025's (a tree "in
+  rude health"), so its options may have changed. **Assumed**, not seen.
+  The panel's "Not on the wiki yet" line now says so.
+- **Advent:** no 2026 doors yet. *Grab a spare consignment of Christmas cards*
+  got its 2026 ID (280277); its instructions say cards arrive weekly with
+  Time, the Healer from 2 December until Christmas Day, which matches the
+  panel.
+- **New:** the announcement page *Christmas has come to Fallen London! (2026)*
+  (1826181), which links the same blog post.
+- **Snowballs:** *Balance of the Snowball Fight* still reads 66,397, its value
+  since June: the 2026 fight has not started (it is due 29 December).
+- **Still missing:** *Silas the Showman*, *Department of Parks and Game*,
+  *The Undercrofts Ancillary*, *Advent: A Calendar of Encounters/2026*.
+- Code: `XM_SEASONS[2026].checked` → 2026-12-02 and the tree line in
+  `unknown`; `@version` 1.93 → 1.94, loader 1.17 → 1.18.
 
 ### 2026-12-01 — first version (Choice Helper 1.93, loader 1.17)
 
@@ -180,7 +213,7 @@ Cross-checks against the guide's own totals (pinned in the suite):
 | Content | Window (2026) | Why not | What it would take |
 |---|---|---|---|
 | Advent doors | 1 Dec – 1 Jan | no 2026 doors on the wiki on 2026-12-01 (only the storylet ID) | the 2026 door list, or titles read in game |
-| Department of Parks and Game's tree in Hastings Place | 1 – 8 Dec | new in 2026; no wiki page | its storylet and option titles; if it is still *Up Close with a Festive Fir*, `festive-fir` already badges it |
+| Department of Parks and Game's tree in Hastings Place | 1 – 8 Dec | no 2026 storylet page; the Fir world qualities are tracked again (2026-12-02), so probably *Up Close with a Festive Fir*, which `festive-fir` badges with 2025's options | confirm the heading and whether the options changed |
 | Silas the Showman's bag of tricks | 15 – 22 Dec | new in 2026; no wiki page | storylet and option titles and rewards |
 | Mr Treats' 2026 commission | 13 – 25 Dec | not on the wiki | its option title and item |
 | The two new Frosted Debenture items | from 7 Dec | not on the wiki | item names (the panel lists 2024's and 2025's) |
@@ -194,12 +227,13 @@ Cross-checks against the guide's own totals (pinned in the suite):
 
 ## Sources
 
-Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01.
-The revision ID is what was read, so a later re-check can diff against it.
+Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
+and re-checked on 2026-12-02. The revision ID is what was last read, so a
+later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
 |---|---|---|
-| Christmas (Guide) | 1786778 | 2026-01-22 |
+| Christmas (Guide) | 1826203 (was 1786778 on 2026-12-01) | 2026-12-01 |
 | 12 Days of Mr Sacks (Guide) | 1819280 | 2026-10-12 |
 | Unusual Pail of So-Called Snow (the pail's option list) | 1774670 | 2026-01-05 |
 | A Sundered Sea | 1774686 | 2026-01-05 |
@@ -217,6 +251,9 @@ The revision ID is what was read, so a later re-check can diff against it.
 | Mix it with an old wine | 1400701 | 2024-11-10 |
 | Examine it through your Semiotic Monocle | 1401952 | 2024-11-11 |
 | Warm your Tears of the Bazaar | 1793015 | 2026-04-26 |
+| Up Close with a Festive Fir | 1762676 | 2025-12-03 |
+| Grab a spare consignment of Christmas cards | 1826132 | 2026-12-01 |
+| Christmas has come to Fallen London! (2026) | 1826181 | 2026-12-01 |
 
 Also read the same day, revision not recorded: the other twelve pail option
 pages, the three snowdrift options and *An unexpected volunteer (30 FATE)*
@@ -226,8 +263,14 @@ Snowballs options, the Mr Treats options, the hub's Fate options, the twelve
 *Days of Advent*, *A Tree in Hastings Place*, *A Snowball in Spite!*,
 *Incarnadine Fur Robe*, *Putting the Pieces Together: the Taste of Lacre*.
 
-Not on the wiki on 2026-12-01: *Silas the Showman*,
-*Department of Parks and Game*, *The Undercrofts Ancillary*.
+Not on the wiki on 2026-12-01 or 2026-12-02: *Silas the Showman*,
+*Department of Parks and Game*, *The Undercrofts Ancillary*,
+*Advent: A Calendar of Encounters/2026*.
+
+World-quality histories read on 2026-12-02 (the wiki's own records):
+*A Tree in Hastings Place* 1 from 2026-12-01 12:00; *The Fir's Heartiness*
+162,858 and *The Fir's Beauty* 93,505 at 2026-12-01 20:14;
+*Balance of the Snowball Fight* 66,397 (unchanged since June 2026).
 
 The 2026 dates are from Failbetter's announcement, pasted in by the user on
 2026-12-01, not from the wiki.
@@ -239,6 +282,7 @@ The 2026 dates are from Failbetter's announcement, pasted in by the user on
 | Mix it with an old wine | success +1 to 6, **failure +1 to 3** | "a 40% chance of 1 level, up to 6" | the page (the guide's line kept in `guide`) |
 | Pilfer a large, mysterious box | Long-Box only | also 3 Favours: The Docks and a special quality | the page; the guide's extra is in the tooltip |
 | Feed it to a Wild Boar | unlocked at ToL 5–15, +1, no cap stated | "up to 16" | both agree in effect: shown at 5–15, so 16 at most |
+| Last snowfall (2026) | — | guide: "through to the 6th of January" | the announcement's 11 January (the panel's dates are the announcement's) |
 | Eat it, failure | +1 to 3, "only if you already have it at at least 1" | not mentioned | the page |
 
 ## Assumptions the code relies on
