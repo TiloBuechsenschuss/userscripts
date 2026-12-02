@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.93
+// @version      1.94
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -45942,7 +45942,7 @@
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-01',
+    { year: 2026, checked: '2026-12-02',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
@@ -45962,8 +45962,9 @@
       ],
       unknown: [
         'This year’s Advent doors: the wiki reset the calendar page on 1 December and lists none yet.',
-        'The Department of Parks and Game’s tree: no wiki page yet. If it is the old “Up Close with a Festive Fir” '
-          + 'storylet, the Festive Fir badges cover it.',
+        'The Department of Parks and Game’s tree: no 2026 page yet. The wiki tracks last year’s tree qualities (A Tree '
+          + 'in Hastings Place, the Fir’s Heartiness and Beauty) again since 1 December, so it is probably the old “Up '
+          + 'Close with a Festive Fir”, which the Festive Fir badges cover; its options may have changed.',
         'Silas the Showman’s bag of tricks (15–22 December): no wiki page yet, so nothing is badged.',
         'Mr Treats’ new commission and the two new Frosted Debenture items: not on the wiki yet.',
       ] },
