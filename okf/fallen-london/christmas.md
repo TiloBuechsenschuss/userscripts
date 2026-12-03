@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-02
-wiki_checked: 2026-12-02
-code: FallenLondon/choice-helper.js 1.94 (features `christmas`, `mr-sacks`; panel `christmas`)
+updated: 2026-12-03
+wiki_checked: 2026-12-03
+code: FallenLondon/choice-helper.js 1.95 (features `christmas`, `mr-sacks`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,50 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-03 — third wiki pass (Choice Helper 1.95, loader 1.19)
+
+- Listed every wiki change from 2026-12-02 06:00 UTC up to the latest edit,
+  2026-12-03 12:58 UTC, and re-read the revision IDs in [Sources](#sources).
+- **Unchanged:** every page a badge is built from, *Christmas (Guide)*, the
+  Mr Sacks guide, *Up Close with a Festive Fir* and *A Festive Fir (Guide)*.
+  No badge figure changed.
+- **Advent:** the wiki now records doors 2 and 3 (the page lists *Sit back and
+  relax*, *Grab a spare consignment of Christmas cards*, *Attend a
+  disturbance*, *Catch a flying tin*):
+  - Door 2, *Attend a disturbance* (ID 280309): needs *Opening the Doors*
+    exactly 1; gives a Bottle of Broken Giant 1844, a Partial Map, 100
+    Foxfire Candle Stubs, a Solacefruit and 25 Map Scraps. The page is marked
+    incomplete: it does not say what is lost by opening it after the 2nd.
+  - Door 3, *Catch a flying tin (2026)* (ID 280302): needs *Opening the Doors*
+    exactly 2; gives a Tin of Murgatroyd's Jellied Mushroom Cakes, plus a
+    Sworn Statement only while *Days of Advent* is exactly 3 (on the day).
+  - So doors open in order, each needing the one before. Not badged: each day
+    adds one door and nothing to choose between. The Advent tooltip no longer
+    says the doors are missing, and the panel's "Not on the wiki yet" list
+    drops them.
+  - New item page *Kraken Clock* (Home Comfort, "Advent Calendar", marked
+    provisional, 2026-12-02). No door recorded so far gives it; which door
+    does is **unknown**.
+- **The tree:** still no 2026 storylet page. *The Fir's Heartiness* rose
+  162,858 → 491,351 → 675,849 and *The Fir's Beauty* 93,505 → 328,496 →
+  474,253 (2026-12-01 20:14, 2026-12-02 13:29, 21:40 UTC), so players are
+  working the tree. Still **assumed** to be *Up Close with a Festive Fir*; the
+  panel line now says the qualities are "climbing fast".
+- **Guide edits about the old Festive Fir:** *Hinterland Scrip-Making* gained a
+  "Seasonal grinds" section (≈5.6 EPA, ≈10.7 Scrip per action by cashing
+  Arborist's Gratitude for Nodules of Pulsating Amber; +1 EPA with the
+  Mirrorcatch Box and Fungal 'Tree' at Airs 41–50, +0.5 with Rooftop
+  Horticulture 2 at 51–60). *The Airs of London* lists the Fir among its
+  Airs-cycling strategies. Both agree with the Airs bands in `FFIR_OPTIONS`;
+  nothing to change. Neither says whether the 2026 tree differs.
+- **Snowballs:** *Balance of the Snowball Fight/History* not edited since
+  2026-12-01, so still 66,397.
+- **Still missing:** *Silas the Showman*, *Department of Parks and Game*,
+  *The Undercrofts Ancillary*, *Advent: A Calendar of Encounters/2026*.
+- Code: `XM_SEASONS[2026].checked` → 2026-12-03, the Advent line removed from
+  `unknown` and the tree line reworded, the Advent storylet tooltip and the
+  "Not badged" comment updated; `@version` 1.94 → 1.95, loader 1.18 → 1.19.
 
 ### 2026-12-02 — second wiki pass (Choice Helper 1.94, loader 1.18)
 
@@ -146,7 +190,7 @@ option reads `Fate: …`. Storylet headings get a label (`Mr Sacks · Day 2`,
 | *Snowballs on the Green* (Spite) | 4 | 29 Dec – 5 Jan | badged with **2025's** figures |
 | *'MR TREATS' RATWORK EMPORIUM!'* | 4 (proprietor + 3 older commissions) | 13 – 25 Dec | badged; the 2026 commission is not |
 | *Explore the Festive Season* (the hub) | 5 | 7 Dec – 29 Jan | badged |
-| *Advent: A Calendar of Encounters* | 0 (heading label only) | 1 Dec – 1 Jan | doors not badged |
+| *Advent: A Calendar of Encounters* | 0 (heading label only) | 1 Dec – 1 Jan | doors not badged (one a day, nothing to choose) |
 
 The pail options and their ToL, as transcribed (every one uses the pail):
 
@@ -212,8 +256,8 @@ Cross-checks against the guide's own totals (pinned in the suite):
 
 | Content | Window (2026) | Why not | What it would take |
 |---|---|---|---|
-| Advent doors | 1 Dec – 1 Jan | no 2026 doors on the wiki on 2026-12-01 (only the storylet ID) | the 2026 door list, or titles read in game |
-| Department of Parks and Game's tree in Hastings Place | 1 – 8 Dec | no 2026 storylet page; the Fir world qualities are tracked again (2026-12-02), so probably *Up Close with a Festive Fir*, which `festive-fir` badges with 2025's options | confirm the heading and whether the options changed |
+| Advent doors | 1 Dec – 1 Jan | one door a day, so no choice to rank; the wiki records them as they open (doors 1–3 by 2026-12-03) | a badge naming the door's gift, if wanted |
+| Department of Parks and Game's tree in Hastings Place | 1 – 8 Dec | no 2026 storylet page; the Fir world qualities are live and climbing (2026-12-03), so probably *Up Close with a Festive Fir*, which `festive-fir` badges with 2025's options | confirm the heading and whether the options changed |
 | Silas the Showman's bag of tricks | 15 – 22 Dec | new in 2026; no wiki page | storylet and option titles and rewards |
 | Mr Treats' 2026 commission | 13 – 25 Dec | not on the wiki | its option title and item |
 | The two new Frosted Debenture items | from 7 Dec | not on the wiki | item names (the panel lists 2024's and 2025's) |
@@ -228,7 +272,7 @@ Cross-checks against the guide's own totals (pinned in the suite):
 ## Sources
 
 Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
-and re-checked on 2026-12-02. The revision ID is what was last read, so a
+and re-checked on 2026-12-02 and 2026-12-03. The revision ID is what was last read, so a
 later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
@@ -242,7 +286,13 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | Snowballs on the Green | 1774822 | 2026-01-07 |
 | 'MR TREATS' RATWORK EMPORIUM!' | 1763262 | 2025-12-13 |
 | Explore the Festive Season | 1763018 | 2025-12-09 |
-| Advent: A Calendar of Encounters | 1826130 | 2026-12-01 |
+| Advent: A Calendar of Encounters | 1826290 (was 1826130 on 2026-12-01) | 2026-12-03 |
+| Attend a disturbance (door 2) | 1826238 | 2026-12-02 |
+| Catch a flying tin (2026) (door 3) | 1826292 | 2026-12-03 |
+| Kraken Clock | 1826252 | 2026-12-02 |
+| Hinterland Scrip-Making | 1826245 | 2026-12-02 |
+| The Fir's Heartiness/History | 1826259 | 2026-12-02 |
+| The Fir's Beauty/History | 1826258 | 2026-12-02 |
 | Frosted Debenture | 1762971 | 2025-12-08 |
 | Mr Treats (Guide) | 1804825 | 2026-08-05 |
 | A Festive Fir (Guide) | 1774254 | 2025-12-29 |
@@ -263,7 +313,7 @@ Snowballs options, the Mr Treats options, the hub's Fate options, the twelve
 *Days of Advent*, *A Tree in Hastings Place*, *A Snowball in Spite!*,
 *Incarnadine Fur Robe*, *Putting the Pieces Together: the Taste of Lacre*.
 
-Not on the wiki on 2026-12-01 or 2026-12-02: *Silas the Showman*,
+Not on the wiki on 2026-12-01, 2026-12-02 or 2026-12-03: *Silas the Showman*,
 *Department of Parks and Game*, *The Undercrofts Ancillary*,
 *Advent: A Calendar of Encounters/2026*.
 
@@ -311,7 +361,7 @@ each is in [open-questions.md](open-questions.md#christmas).
 - Read the in-game answers to the [open questions](open-questions.md#christmas)
   and fix titles or names in `XMAS_OPTIONS` / `SACKS_OPTIONS` /
   `XM_QUALITIES`.
-- Re-check the wiki as the season goes: Advent doors, the Parks and Game tree
+- Re-check the wiki as the season goes: the Parks and Game tree
   (by 8 Dec), Mr Treats' 2026 commission (13 Dec), Silas (15 Dec), Debenture
   items, Snowballs 2026 (29 Dec). Record each re-check here with revision IDs.
 - Possibly: Noman's Progress, the urchins' pail purchase, the Advent doors.
