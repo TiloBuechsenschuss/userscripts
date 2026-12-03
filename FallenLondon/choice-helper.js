@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.94
+// @version      1.95
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -45194,8 +45194,9 @@
   // XMAS_OPTIONS and nowhere else.
   //
   // Not badged, and why:
-  //   * The 2026 Advent doors: the wiki reset the calendar page for 2026 on
-  //     the day it opened and records none of this year's doors yet.
+  //   * The 2026 Advent doors: each day has one door, the day's only new
+  //     option, so there is nothing to choose between. The wiki records them
+  //     as they open (doors 1-3 by 3 December).
   //   * The two 2026 events the announcement adds -- the Department of Parks
   //     and Game's tree in Hastings Place (1-8 December) and Silas the
   //     Showman's bag of tricks (15-22 December): no wiki page exists for
@@ -45550,8 +45551,8 @@
     + 'Christmas Day with a piece of equipment. This year’s new one is not on the wiki yet.'];
   XMAS_STORYLET_NOTES[XM_FESTIVE] = ['Christmas', 'The season’s hub. The Christmas panel behind ⚙ UX has the 2026 dates.'];
   XMAS_STORYLET_NOTES[XM_ADVENT] = ['Advent', 'One door a day at noon UTC until the 25th. A door can be claimed '
-    + 'until the end of the year, but opening it on its own day gives a little extra. This year’s doors are not on '
-    + 'the wiki yet.'];
+    + 'until the end of the year, but opening it on its own day gives a little extra. Doors open in order: each needs the one '
+    + 'before it (Opening the Doors).'];
 
   function xmasStoryletSpec(key) {
     const name = XMAS_STORYLETS.find(function (s) { return normalizeName(s) === key; });
@@ -45942,7 +45943,7 @@
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-02',
+    { year: 2026, checked: '2026-12-03',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
@@ -45961,9 +45962,8 @@
         ['29 January', 'Explore the Festive Season, the Days of Mr Sacks and Penstock’s Wicket close. Pails melt.'],
       ],
       unknown: [
-        'This year’s Advent doors: the wiki reset the calendar page on 1 December and lists none yet.',
-        'The Department of Parks and Game’s tree: no 2026 page yet. The wiki tracks last year’s tree qualities (A Tree '
-          + 'in Hastings Place, the Fir’s Heartiness and Beauty) again since 1 December, so it is probably the old “Up '
+        'The Department of Parks and Game’s tree: no 2026 page yet. Last year’s tree qualities (A Tree in Hastings '
+          + 'Place, the Fir’s Heartiness and Beauty) are live again and climbing fast, so it is probably the old “Up '
           + 'Close with a Festive Fir”, which the Festive Fir badges cover; its options may have changed.',
         'Silas the Showman’s bag of tricks (15–22 December): no wiki page yet, so nothing is badged.',
         'Mr Treats’ new commission and the two new Frosted Debenture items: not on the wiki yet.',

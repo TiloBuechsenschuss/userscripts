@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-02
+updated: 2026-12-03
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -157,11 +157,14 @@ in game. Each answer goes into christmas.md's status log and its tables.
   taken one below its cap with a two-level gain (Eat it at 4).
 - **Unknown:** the 2026 content with no wiki page: the Department of Parks and
   Game's tree (1–8 December; probably still *Up Close with a Festive Fir*,
-  since the wiki tracks the Fir's world qualities again from 2026-12-01, but
-  are its options 2025's?),
+  since the Fir's world qualities have been live and climbing since
+  2026-12-01, but are its options 2025's?),
   Silas the Showman's bag of tricks (15–22 December), Mr Treats' 2026
   commission, the two new Frosted Debenture items, *The Undercrofts Ancillary*.
   **Capture:** storylet and option titles, and what each gives.
+- **Unknown:** which Advent door gives the *Kraken Clock* (a Home Comfort the
+  wiki files under "Advent Calendar", page created 2026-12-02); doors 1–3 do
+  not. **Matters:** only for the panel, if the doors are ever listed there.
 - **Unknown:** Snowballs on the Green's 2026 figures (the rows are 2025's).
 - **Unknown:** the Noman's ToL price by date in 2027. **Meanwhile:** the wiki's
   formula (0.8 × day − 0.25, at most 15, changing 09:00 UTC).
