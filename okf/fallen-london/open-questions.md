@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-03
+updated: 2026-12-04
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -165,6 +165,13 @@ in game. Each answer goes into christmas.md's status log and its tables.
 - **Unknown:** which Advent door gives the *Kraken Clock* (a Home Comfort the
   wiki files under "Advent Calendar", page created 2026-12-02); doors 1–3 do
   not. **Matters:** only for the panel, if the doors are ever listed there.
+- **Unknown:** whether the Festive Fir's ask for `/api/character/myself`
+  works in game (token, reply, and the badge losing its "<="). **Capture:**
+  open the storylet once with automatic loading on and compare the badge
+  with Small Mercies' base stats.
+- **Unknown:** whether the 2026 tree pays Gratitude by the same formula as
+  2025's (it was fitted to 2025's reports). **Capture:** one Festive Fir
+  action's Gratitude next to the badge.
 - **Unknown:** Snowballs on the Green's 2026 figures (the rows are 2025's).
 - **Unknown:** the Noman's ToL price by date in 2027. **Meanwhile:** the wiki's
   formula (0.8 × day − 0.25, at most 15, changing 09:00 UTC).

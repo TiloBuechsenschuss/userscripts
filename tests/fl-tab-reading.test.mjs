@@ -193,7 +193,7 @@ const cached = (page, key) => (page.store.has(key) ? JSON.parse(page.store.get(k
   check('Choice Helper reads three tabs, Myself first',
     choice.tabSources.map((s) => s.id + ' ' + s.path), ['myself /myself', 'possessions /possessions', 'agents /agents']);
   check('...and every feature that reads Myself asked for it, rather than being listed by the refresh',
-    choice.tabById('myself').wants.length, 8);
+    choice.tabById('myself').wants.length, 9);
   check('the capture is one feature, the first, drawing nothing and filed under no switch',
     [choice.FEATURES[0].name, choice.FEATURES[0].group || null], ['tab-capture', null]);
 

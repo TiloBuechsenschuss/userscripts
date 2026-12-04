@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-03
-wiki_checked: 2026-12-03
-code: FallenLondon/choice-helper.js 1.95 (features `christmas`, `mr-sacks`; panel `christmas`)
+updated: 2026-12-04
+wiki_checked: 2026-12-04
+code: FallenLondon/choice-helper.js 1.98 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,65 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-04 — fourth wiki pass, and your own Gratitude on the Festive Fir (Choice Helper 1.96, loader 1.20)
+
+- Listed every wiki change from 2026-12-03 12:58 UTC up to the latest edit,
+  2026-12-04 02:37 UTC.
+- **Advent:** *Attend a disturbance* (door 2) 1826238 → 1826298: its 25 Map
+  Scraps come only while *Days of Advent* is exactly 2 (on the day); the
+  "incomplete" note is gone. Door 4 is not on the wiki yet.
+- **The tree:** *The Fir's Heartiness* 675,849 → 976,915 → 1,241,112 and
+  *The Fir's Beauty* 474,253 → 721,625 → 954,847 (2026-12-02 21:40,
+  2026-12-03 13:36, 2026-12-04 02:35 UTC). Still no 2026 storylet page; *Up
+  Close with a Festive Fir* is unchanged (1762676).
+- **Unchanged:** *Christmas (Guide)*, the Advent page, *A Festive Fir (Guide)*,
+  the snowball balance. Silas the Showman and Department of Parks and Game are
+  still missing.
+- **Festive Fir badges show your own Gratitude** (`festive-fir`). The user
+  pointed to a comment on *Up Close with a Festive Fir* ("Gratitude Gain",
+  page 125777, 2025-12-24, from hBart's data on the Discord). With s the
+  average of your four base stats rounded down, base Gratitude is 1.2s below
+  100, 120 + 2.4(s−100) to 150, 240 + 3(s−150) to 190, 360 + 5.4(s−190) to
+  230, rounded.
+  - **Verified against** all 20 stat sets players posted under that page in
+    December 2025 (pages 125644–125726): 20 of 20 match, among them 230s → 576,
+    224/227/228/230 → 560, 117/98/104/105 → 134, 72/99/62/91 → 97. The average
+    is rounded **down**: 228/228/230/228 got 565, the figure for 228.
+    Failures pay 7/12 of it, rounded (6 of 6 reports). This is the players'
+    fit, not Failbetter's, and it was checked against 2025's tree only.
+  - **Verified** (a real Myself tab the user pasted, and their checks,
+    2026-12-04): Myself lists the four stats as ordinary quality items with
+    two numbers, "Dangerous 205/200 - Shattering", "Persuasive 207/200 -
+    Legendary", "Shadowy 220/224 - Invisible", "Watchful 224/212 -
+    Extraordinary". The first is the level **with gear** (the same row reads
+    "Shadowy 300/224" in their Shadowy outfit), the second the stat's
+    **maximum**. Their FL Small Mercies sidebar split Shadowy as 221 + 11
+    from gear, maximum 224. **The base is not on Myself.**
+  - So (the user's choice) the base comes from the game's API: `GET
+    /api/character/myself`, the `level` of each `BasicAbility` possession
+    (read-only, through `flApi`; `level` = base was verified 2026-09-26,
+    see [equipment.md](equipment.md)). Asked for only while the storylet is
+    open and automatic loading is on, at most once an hour, not again within
+    ten minutes of a failure; banked under `fl-ux-festive-fir-base`.
+  - Until then the maximums off Myself, through the shared tab reader
+    (`wantTab('myself', bankFirStats)`, `fl-ux-festive-fir` v2), give an
+    upper bound: the badge says "<=". For that tab: maximums 212/224/200/200
+    → at most 463 Gratitude. Without either, "<=576+bonus".
+  - Wrong turns, for the record: 1.96 read the first number (with gear);
+    1.97 called the second the base. Neither was released.
+  - Badge: "Gratitude 1060 (Heartiness/-Beauty)" = 560 + the option's 500
+    bonus with the base; "Gratitude <=963" with the maximums; a challenge
+    row gives its failure figure in the tooltip.
+- Side note, not changed: the Law-Furnace's Actus Reus formula (`lawBase`)
+  is this one divided by 1.2 at every piece, but rounds the average to the
+  nearest. If both come from the same game formula, its rounding may be off.
+- Code: `festive-fir` (`ffirGratitude`, `ffirFailGratitude`, `ffirBaseFromApi`,
+  `ffirAskGame`, `ffirMaxFrom`, `bankFirStats`, `readFirStats`),
+  `XM_SEASONS[2026].checked` → 2026-12-04; `@version` 1.95 → 1.98 (through
+  1.96 and 1.97 on this branch), loader 1.19 → 1.22. Tests:
+  `choice-festive-fir.test.mjs` (31 checks, was 8), `fl-tab-reading.test.mjs`
+  (nine Myself readers).
 
 ### 2026-12-03 — third wiki pass (Choice Helper 1.95, loader 1.19)
 
@@ -272,7 +331,7 @@ Cross-checks against the guide's own totals (pinned in the suite):
 ## Sources
 
 Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
-and re-checked on 2026-12-02 and 2026-12-03. The revision ID is what was last read, so a
+and re-checked on 2026-12-02, 2026-12-03 and 2026-12-04. The revision ID is what was last read, so a
 later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
@@ -287,12 +346,13 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | 'MR TREATS' RATWORK EMPORIUM!' | 1763262 | 2025-12-13 |
 | Explore the Festive Season | 1763018 | 2025-12-09 |
 | Advent: A Calendar of Encounters | 1826290 (was 1826130 on 2026-12-01) | 2026-12-03 |
-| Attend a disturbance (door 2) | 1826238 | 2026-12-02 |
+| Attend a disturbance (door 2) | 1826298 (was 1826238) | 2026-12-04 |
+| Up Close with a Festive Fir: comment "Gratitude Gain" (CommentStreams page 125777) | — | 2026-12-04 |
 | Catch a flying tin (2026) (door 3) | 1826292 | 2026-12-03 |
 | Kraken Clock | 1826252 | 2026-12-02 |
 | Hinterland Scrip-Making | 1826245 | 2026-12-02 |
-| The Fir's Heartiness/History | 1826259 | 2026-12-02 |
-| The Fir's Beauty/History | 1826258 | 2026-12-02 |
+| The Fir's Heartiness/History | 1826321 | 2026-12-04 |
+| The Fir's Beauty/History | 1826320 | 2026-12-04 |
 | Frosted Debenture | 1762971 | 2025-12-08 |
 | Mr Treats (Guide) | 1804825 | 2026-08-05 |
 | A Festive Fir (Guide) | 1774254 | 2025-12-29 |
