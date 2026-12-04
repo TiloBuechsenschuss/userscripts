@@ -6,7 +6,7 @@ domain: fallenlondon.com
 status: in-progress
 updated: 2026-12-04
 wiki_checked: 2026-12-04
-code: FallenLondon/choice-helper.js 1.96 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+code: FallenLondon/choice-helper.js 1.97 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -59,8 +59,15 @@ and the version it shipped in.
     (`wantTab('myself', bankFirStats)`), banked under `fl-ux-festive-fir`
     and labelled with their age. A stat above 230 is refused as not a base
     level. Without them the badge keeps "<=576+bonus".
-  - **Assumed, not seen:** that Myself lists Watchful, Shadowy, Dangerous and
-    Persuasive as quality items with the base level. See
+  - **Verified** (a real Myself tab the user pasted, 2026-12-04): Myself
+    lists the four stats as ordinary quality items with two numbers,
+    "Dangerous 205/200 - Shattering", "Persuasive 207/200 - Legendary",
+    "Shadowy 220/224 - Invisible", "Watchful 224/212 - Extraordinary". The
+    1.96 read the first number; 1.97 reads the second as the base (the
+    shared parser's `cap`), or the only one if there is one.
+    **Assumed:** that the second is the base: read the other way, Dangerous
+    and Persuasive would sit above a 200 cap. For that tab: 212/224/200/200
+    → 463 Gratitude, against 490 from the first numbers. See
     [open-questions.md](open-questions.md#christmas).
   - Badge: "Gratitude 1060 (Heartiness/-Beauty)" = 560 + the option's 500
     bonus; a challenge row gives its failure figure in the tooltip.
@@ -69,8 +76,8 @@ and the version it shipped in.
   nearest. If both come from the same game formula, its rounding may be off.
 - Code: `festive-fir` (`ffirGratitude`, `ffirFailGratitude`, `ffirStatsFrom`,
   `bankFirStats`, `readFirStats`), `XM_SEASONS[2026].checked` → 2026-12-04;
-  `@version` 1.95 → 1.96, loader 1.19 → 1.20. Tests:
-  `choice-festive-fir.test.mjs` (+14 checks, 22 in all), `fl-tab-reading.test.mjs`
+  `@version` 1.95 → 1.96 → 1.97 (the Myself fix), loader 1.19 → 1.20 → 1.21. Tests:
+  `choice-festive-fir.test.mjs` (+17 checks, 25 in all), `fl-tab-reading.test.mjs`
   (nine Myself readers).
 
 ### 2026-12-03 — third wiki pass (Choice Helper 1.95, loader 1.19)

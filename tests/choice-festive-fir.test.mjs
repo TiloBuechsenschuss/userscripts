@@ -205,14 +205,24 @@ check('a failure pays 7/12, rounded, as reported (576→336, 279→163, 387→22
   [576, 279, 387, 243, 197, 137].map(api.ffirFailGratitude), [336, 163, 226, 142, 115, 80]);
 
 const scanOf = (pairs, filtered) => ({
-  values: new Map(pairs.map(([q, level]) => [q, { quality: q, level, cap: null }])), filtered: !!filtered });
+  values: new Map(pairs.map(([q, level, cap]) => [q, { quality: q, level, cap: cap == null ? null : cap }])),
+  filtered: !!filtered });
 const STATS = [['Watchful', 224], ['Shadowy', 227], ['Dangerous', 228], ['Persuasive', 230]];
 check('the four stats are read off a Myself scan, in Watchful/Shadowy/Dangerous/Persuasive order',
   api.ffirStatsFrom(scanOf([['Renown: Bohemians', 27], ...STATS])), [224, 227, 228, 230]);
+// The four rows of a real character's Myself tab (2026-12-04): "Dangerous 205/200 - Shattering",
+// "Persuasive 207/200", "Shadowy 220/224", "Watchful 224/212". The parser reads level/cap.
+const REAL = [['Dangerous', 205, 200], ['Persuasive', 207, 200], ['Shadowy', 220, 224], ['Watchful', 224, 212]];
+check('with two numbers (with gear / base), the second is used: the real tab gives 212/224/200/200',
+  api.ffirStatsFrom(scanOf(REAL)), [212, 224, 200, 200]);
+check('...which pays 463, not the 490 the first numbers would give',
+  [api.ffirGratitude([212, 224, 200, 200]).gain, api.ffirGratitude([224, 220, 205, 207]).gain], [463, 490]);
 check('...not when one is missing (a search in the Myself box, or not shown)',
   api.ffirStatsFrom(scanOf(STATS.slice(1))), null);
-check('...and not when one is above 230, which no base level is (an effective level with gear)',
+check('...and not when a base is above 230, which the reports put as the cap',
   api.ffirStatsFrom(scanOf([['Watchful', 280], ...STATS.slice(1)])), null);
+check('...but a level above 230 with gear is fine when the base beside it is not',
+  api.ffirStatsFrom(scanOf([['Watchful', 280, 224], ...STATS.slice(1)])), [224, 227, 228, 230]);
 
 check('the stats are banked through the shared Myself reader',
   api.tabById('myself').wants.some((w) => w.bank === api.bankFirStats), true);

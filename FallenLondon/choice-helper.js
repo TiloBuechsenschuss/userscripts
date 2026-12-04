@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.96
+// @version      1.97
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -42958,17 +42958,30 @@
     return Math.round(gain * 7 / 12);
   }
 
-  // The four stats off a Myself reading, or null. All four have to be there,
-  // and each a base level. The reports put the base cap at 230, so a stat
-  // above 230 is taken to be an effective level (with equipment) and the
-  // reading is not used. Assumed, not seen: that Myself shows these four
-  // stats as quality items, by name, with the base level.
+  // The four stats off a Myself reading, or null. Myself lists them as
+  // ordinary quality items with two numbers (a real character's tab,
+  // 2026-12-04):
+  //
+  //   <img alt="Dangerous" ...>  <span>Dangerous 205/200 - Shattering</span>
+  //   <img alt="Persuasive" ...> <span>Persuasive 207/200 - Legendary</span>
+  //   <img alt="Shadowy" ...>    <span>Shadowy 220/224 - Invisible</span>
+  //   <img alt="Watchful" ...>   <span>Watchful 224/212 - Extraordinary</span>
+  //
+  // The shared parser reads the first number as `level` and the second as
+  // `cap`. For these four the second is taken to be the BASE level and the
+  // first the level with equipment. **Assumed**, from the numbers: read the
+  // other way, Dangerous and Persuasive would sit above a 200 cap, while
+  // this way both bases are 200 (the usual top before Gains) and gear moves
+  // each by -4 to +12. Without a second number the one there is used. All
+  // four have to be there, and a base above 230 (the reports' cap) means the
+  // reading is not what this expects, so it is not used.
   function ffirStatsFrom(scan) {
     const out = [];
     for (const name of FFIR_STATS) {
       const q = scan.values.get(name);
-      if (!q || !(q.level >= 1 && q.level <= FFIR_STAT_MAX)) return null;
-      out.push(q.level);
+      const base = q ? (q.cap != null ? q.cap : q.level) : null;
+      if (!(base >= 1 && base <= FFIR_STAT_MAX)) return null;
+      out.push(base);
     }
     return out;
   }

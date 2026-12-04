@@ -4502,11 +4502,12 @@ Confirmed live by the author:
   badge shows the unread maximum and the panel a dash). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
   **(6) The new 2026 storylets** -- the Parks and Game tree (is it still *Up Close with a Festive Fir*?) and Silas the Showman's
   bag of tricks: their titles and options, to add.
-- **Festive Fir's own Gratitude** (`festive-fir`, since Choice Helper 1.96). Not seen in game. Report first: **(1) whether the
-  Myself tab lists Watchful, Shadowy, Dangerous and Persuasive** as quality items by those names, and **with the base level**
-  (without equipment). If they are missing, the badges keep "<=576+bonus". If the number shown includes equipment, a stat
-  above 230 is caught (`ffirStatsFrom` refuses it), but one at or below 230 is not, and the badge would overstate.
-  **(2) Whether the badge's figure matches** the Gratitude the game pays.
+- **Festive Fir's own Gratitude** (`festive-fir`, since Choice Helper 1.96). Verified (a real Myself tab, 2026-12-04): the four
+  stats are ordinary `li.quality-item`s with two numbers, "Dangerous 205/200 - Shattering", "Shadowy 220/224 - Invisible".
+  Report first: **(1) which of the two is the base level.** `ffirStatsFrom` takes the second (`cap` in the shared parser) as
+  the base, because the other reading puts Dangerous and Persuasive above a 200 cap. Compare with Small Mercies' split
+  sidebar or the API's `level` (1.96 read the first number; 1.97 the second). **(2) Whether a stat without any gear bonus shows one number or two** (both are handled).
+  **(3) Whether the badge's figure matches** the Gratitude the game pays.
 - **Hallowmas Masques** (`hallowmas-masques`, added 2026-10-13, prepared from 2025's pages before the festival opened). Nothing has been seen
   in game. Report first: **(1) The storylet headings** -- whether each Masque's open heading is exactly *The Roof Below*, *The Wreck of the
   St Elmo*, *The Pavilion of Butterflies* and *Saint Dunstan's Sacristy* (a different title draws nothing). **(2) The option titles** -- whether

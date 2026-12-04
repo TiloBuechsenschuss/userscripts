@@ -165,12 +165,15 @@ in game. Each answer goes into christmas.md's status log and its tables.
 - **Unknown:** which Advent door gives the *Kraken Clock* (a Home Comfort the
   wiki files under "Advent Calendar", page created 2026-12-02); doors 1–3 do
   not. **Matters:** only for the panel, if the doors are ever listed there.
-- **Unknown:** whether the Myself tab lists Watchful, Shadowy, Dangerous and
-  Persuasive as `li.quality-item`s under those names, and whether the level
-  shown is the **base** level (without equipment). **Matters:** the Festive
-  Fir badges compute your Gratitude from it (`ffirStatsFrom`); an effective
-  level at or below 230 would overstate it. **Capture:** the four rows of
-  `/myself` with equipment on, next to the sidebar's figures.
+- **Unknown:** on the Myself tab, which of a main stat's two numbers is the
+  base level. A real tab (2026-12-04) shows "Dangerous 205/200", "Persuasive
+  207/200", "Shadowy 220/224", "Watchful 224/212". **Assumed:** with gear /
+  base, since the other reading puts two stats above a 200 cap. **Matters:**
+  the Festive Fir badges compute your Gratitude from it (`ffirStatsFrom`;
+  here 463 against 490). **Capture:** the same character's `level` and
+  `effectiveLevel` from `/api/character/myself`, or Small Mercies' split
+  sidebar, next to the Myself rows. Also: whether a stat with no gear bonus
+  shows one number or two.
 - **Unknown:** whether the 2026 tree pays Gratitude by the same formula as
   2025's (it was fitted to 2025's reports). **Capture:** one Festive Fir
   action's Gratitude next to the badge.
