@@ -2375,7 +2375,11 @@ navigation. Two consequences:
   (Progress, Prep gained, Prep needed, Counterplay, the Tolerance rule) from the option pages, the hand
   ranked by Progress with a formula counting as nothing; the Page of Quills rewards with the guide's
   values. *Set an ambush* is filed under the wiki's *Set an ambush (Page of Inversions)* with the plain
-  title an alias, because Hunting Bees owns it.
+  title an alias, because Hunting Bees owns it. Since 2026-12-05 also `HG_RECRUITS` (the 25 draft cards
+  in Hearts' Parlour, titled in capitals, badged with class, stat and the most Progress their cards make,
+  in the hand through a `spec` override on `carouselHandRatings`), `HG_COUNTERPLAY` (the five autofire
+  cards; Evasion 1 and 2 share a title and are one row, the numbered titles aliased) and the five
+  one-time capstone rewards. The storylets around a round were left out by the player's choice.
 
   Three more, added 2026-09-17, card-and-storylet markup with **no panel**, and the first features
   filed under a zee port rather than London. **Time Passing at Hunter's Keep** (`hunters-keep`,
@@ -4080,7 +4084,10 @@ Confirmed live by the author:
   **(2) The brawl's side.** Whether the side is read right once a reward shows, and whether a lone
   fighter's figures are the ones on screen.
   **(3) Hearts' Game.** Whether the accomplice cards are named as the wiki has them (*Four of Lures: The
-  Reel*), and whether the Progress on a badge is what the game reports before Tolerance.
+  Reel*), and whether the Progress on a badge is what the game reports before Tolerance. Since
+  2026-12-05: whether a recruit card in Hearts' Parlour is badged both in the hand and opened, whether
+  the Counterplay cards are titled *Counterplay: Evasion* (no number) in the game, and whether *Answer
+  the door* is the Sanction option's title as shown.
   **(4) Professional Activities.** Which of page and guide is right on the fourteen jobs that disagree,
   and whether the Licentiate's quoted titles match.
 
@@ -5270,8 +5277,9 @@ Current tests:
   plain fight from 84", and the side read off the rewards. The skeleton suite pins Implausibility as a
   failure's only, the page-over-table rows, and that exactly the multiplying buyers exhaust. Professional
   Activities pins the guide's three tiers as the shape of every job, save three named rows. Hearts' Game
-  pins one no-Prep basic action per card, Counterplay on every challenge-free Progress line, and that a
-  formula never outranks a figure in the hand.
+  pins one no-Prep basic action per card, Counterplay on every challenge-free Progress line, that a
+  formula never outranks a figure in the hand, that the 25 recruits' cards are exactly the 50 cards and
+  each recruit's stat is what their cards' challenges test, and the two Evasion titles.
 - `tests/ux-launcher-placement.test.mjs` — asserts `ux-enhancers.js`'s
   `launcherPlacement`, the pure half of where the "⚙ UX" button sits. It is organised around
   the three real travel controls: wide desktop (beside the sidebar button, bottoms level),

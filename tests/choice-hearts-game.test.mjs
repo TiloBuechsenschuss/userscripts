@@ -102,7 +102,7 @@ const TABLES = ['ARBOR_OPTIONS', 'LBI_OPTIONS', 'DME_OPTIONS', 'VH_OPTIONS', 'FQ
 const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { HG_ACTIONS, HG_REWARDS, HG_CARDS, HG_STORYLETS, HG_HAND, HG_CLASS, HG_BRANCH_CLASS, hgRank, hgSpec, hgRatings, factionText, broadCertainAt, posiBadgeText, carouselHandSpec, '
+    'return { HG_ACTIONS, HG_REWARDS, HG_RECRUITS, HG_COUNTERPLAY, HG_RECRUIT_CARDS, HG_CARDS, HG_STORYLETS, HG_HAND, HG_CLASS, HG_BRANCH_CLASS, HG_CARD_CLASS, hgStoryletSpec, hgRank, hgSpec, hgRatings, factionText, broadCertainAt, posiBadgeText, carouselHandSpec, '
     + TABLES.join(', ')
     + ', ZEE_CARDS, SPITE_CARDS, FOTZ_CARDS, LAB_CARDS, PC_OPTIONS, VSD_OPTIONS, normalizeName,'
     + ' BADGE_CLASS, FEATURES }; })();');
@@ -152,7 +152,93 @@ check('a formula ranks as nothing in the hand',
     .map((n) => api.hgRank(row(n))[0]), [0, 0, 0, 10]);
 
 check('the guide\'s Exploit costs',
-  api.HG_REWARDS.map((e) => e.cost), [5, 11, 14, 18, '25–32', 65, 65, 65, 65, 80]);
+  api.HG_REWARDS.map((e) => e.cost), [5, 11, 14, 18, '25–32', 65, 65, 65, 65, 80, 60, 60, 500, 500, 500]);
+
+check('once only: the Long-Box and the five capstones, nothing else',
+  api.HG_REWARDS.filter((e) => e.once).map((e) => e.name),
+  ['The large wooden box', 'The imposing metal meathook', 'The ampoule of thick black liquid', 'A nod from Mr Hearts',
+    'The blood-coloured sapling', 'The book in charred and blackened leather']);
+
+check('a capstone’s badge and requirement',
+  [api.hgSpec(row('The imposing metal meathook')).text, /Needs: 7 wins this season\./.test(api.hgSpec(row('The imposing metal meathook')).title)],
+  ['60 Exploits → Honest Butcher’s Tool · once', true]);
+
+// The draft. 25 accomplices, two cards each: together exactly the 50 cards.
+const recruits = api.HG_RECRUITS;
+check('25 recruit cards, all in capitals as the game titles them',
+  [recruits.length, recruits.every((e) => e.storylet === e.storylet.toUpperCase())], [25, true]);
+
+check('the recruits’ cards are the 50 accomplice cards, each once',
+  [...recruits.flatMap((e) => e.cards)].sort(), [...api.HG_CARDS].sort());
+
+// Stated against derived: each recruit's stat is what their cards' challenges
+// test, leaving out the Glasswork lines only the Knight of Nobility opens.
+check('each recruit’s stat is the one their cards’ challenges test',
+  recruits.filter((e) => {
+    const stats = [...new Set(acts.filter((a) => e.cards.includes(a.storylet) && a.ch
+      && !/Knight of Nobility/.test(a.also || '')).map((a) => a.ch.stat))];
+    return JSON.stringify(stats) !== JSON.stringify(e.stat ? [e.stat] : []);
+  }).map((e) => e.storylet), []);
+
+check('class counts: 6 Pages, 7 Knights, 2 Queens, 6 Kings, 3 Priests, 1 Fool',
+  ['Page', 'Knight', 'Queen', 'King', 'Priest', 'Fool'].map((c) => recruits.filter((e) => e.cls === c).length),
+  [6, 7, 2, 6, 3, 1]);
+
+const rec = (card) => recruits.find((e) => e.storylet === card);
+check('recruit badges: the most Progress, "scales" for a formula, Prep where there is no Progress',
+  ['PAGE OF LURES', 'PAGE OF GAMBITS', 'KING OF KNUCKLES', 'KING OF MOTLEY', 'QUEEN OF LOINS', 'QUEEN OF COD',
+    'PRIEST OF BRIARS'].map((c) => api.hgSpec(rec(c)).text),
+  ['Page · Watchful · Prog up to +10', 'Page · Shadowy · Prog up to +15', 'King · Dangerous · Prog up to +4 · scales',
+    'King · Persuasive · Prog scales', 'Queen · no checks · Prog up to +3', 'Queen · Shadowy · Prep up to +2',
+    'Priest · Persuasive · Prep up to +2']);
+
+check('a recruit’s tooltip lists all four of their actions, and the Distinction their class counts for',
+  (() => { const t = api.hgSpec(rec('KNIGHT OF RIBS')).title;
+    return [t.split('\n').filter((l) => l.startsWith('  • ')).length,
+      /Distinction of Knights: a trophy won with at least one Knight and no Pages or Kings\./.test(t)]; })(),
+  [4, true]);
+
+check('a Queen, Priest or Fool claims no Distinction of class',
+  ['QUEEN OF COD', 'PRIEST OF SMITHS', 'FOOL OF AUDACITIES'].map((c) => /Distinction/.test(api.hgSpec(rec(c)).title)),
+  [false, false, false]);
+
+check('a recruit card is badged in the hand, in lower case too, and opened',
+  (() => {
+    hand = [makeHeading('PAGE OF LURES'), makeHeading('King of Motley')];
+    roots = [makeHeading('KNIGHT OF SKIN')];
+    branches = [makeHeading('Recruit the Knight')];
+    api.hgRatings();
+    const out = [text(hand[0], api.HG_CARD_CLASS), text(hand[1], api.HG_CARD_CLASS), text(roots[0], api.HG_CLASS),
+      text(branches[0], api.HG_BRANCH_CLASS)];
+    hand = []; roots = []; branches = [];
+    return out;
+  })(),
+  ['Page · Watchful · Prog up to +10', 'King · Persuasive · Prog scales', 'Knight · Watchful · Prog up to +3',
+    'Knight · Watchful · Prog up to +3']);
+
+// Counterplay.
+check('the Counterplay options and their badges',
+  api.HG_COUNTERPLAY.map((e) => e.storylet + ' / ' + e.name + ' = ' + api.hgSpec(e).text),
+  ['Counterplay: Evasion / Give chase! = Elusiveness +1 CP', 'Counterplay: Sanction / Answer the door = Prog −1–2 CP',
+    'Counterplay: Theriac / Improvise a new plan = Tolerance +1 CP', 'Counterplay: Undoing / Change tack = An Overplayed Hand',
+    'Counterplay: Undoing / Watch all your planning unravel = Prog −?']);
+
+check('a Counterplay tooltip names the Counterplay it spends',
+  api.hgSpec(row('Improvise a new plan')).title.split('\n')[3], 'Poison Tolerance +1 CP. Counterplay −3 CP.');
+
+check('Evasion 1 and Evasion 2 both open the Evasion row',
+  (() => {
+    const out = [];
+    for (const title of ['Counterplay: Evasion', 'Counterplay: Evasion 1', 'Counterplay: Evasion 2']) {
+      roots = [makeHeading(title)];
+      branches = [makeHeading('Give chase!')];
+      api.hgRatings();
+      out.push(text(roots[0], api.HG_CLASS) + ' / ' + text(branches[0], api.HG_BRANCH_CLASS));
+    }
+    roots = []; branches = [];
+    return out;
+  })(),
+  ['Counterplay / Elusiveness +1 CP', 'Counterplay / Elusiveness +1 CP', 'Counterplay / Elusiveness +1 CP']);
 
 check('badges', ['Poison the target’s hat', 'Run your target down in the street – carefully', 'Harangue your target throughout London',
   'Scatter tiny caltrops', 'A consignment of steel'].map((n) => api.hgSpec(row(n)).text),

@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.99
+// @version      1.100
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -447,7 +447,9 @@
  *     Every professional job shows the Invoices it pays and the Services Rendered it earns, every
  *     payout what it costs; and every Hearts’ Game accomplice card shows the Progress or
  *     Preparation each action makes and the Preparation the advanced one needs, with the rewards
- *     from the Page priced in Exploits.
+ *     from the Page priced in Exploits. Each recruit card in the draft shows the accomplice's
+ *     class, the stat their checks test and the most Progress they can make, and each Counterplay
+ *     card the harm it does.
  *     Three ports of the early Unterzee follow: at Hunter's Keep and on Mutton Island every option
  *     shows what it pays and what a failure costs rather than the progress, since Time Passing in
  *     the Southern Archipelago moves the same +2 or +1 on every one of them -- with a star on the
@@ -19987,7 +19989,8 @@
   }
 
   // def may also carry `allowed(storylet)`, a gate for card names too ordinary
-  // to badge anywhere, and `salt()`, whatever else that gate depends on.
+  // to badge anywhere, `salt()`, whatever else that gate depends on, and
+  // `spec(def, storylet)` in place of carouselHandSpec for cards it rates otherwise.
   function carouselHandRatings(def) {
     const salt = def.salt ? def.salt() : '';
     eachCardName(function (host, name, place, style) {
@@ -19998,7 +20001,7 @@
       const ok = storylet && (!def.allowed || def.allowed(storylet));
       attachBadge(host, {
         cls: def.cls, flag: def.flag, value: name + salt,
-        spec: ok ? carouselHandSpec(def, storylet) : null, place: place, style: style,
+        spec: ok ? (def.spec || carouselHandSpec)(def, storylet) : null, place: place, style: style,
       });
     });
   }
@@ -26786,14 +26789,27 @@
   // before Poison Tolerance, which takes its level off most of it; a formula is
   // printed as the page states it. A card in the hand is badged with its best
   // line by Progress with nothing special in hand, ▾ when the advanced line is
-  // better. A reward shows its Exploit cost and what it pays.
+  // better. A reward shows its Exploit cost and what it pays, "· once" for a
+  // one-time capstone.
+  //
+  // The draft and the Counterplay cards are badged too (2026-12-05). A
+  // recruit card in Hearts' Parlour, in the hand or opened, shows the class,
+  // the stat every check of theirs tests -- the run locks your outfit, so
+  // that is the question a draft actually asks -- and the most Progress one of
+  // their actions adds before Tolerance ("Page · Watchful · Prog up to +10"),
+  // "· scales" where a line is a formula no number stands for, or "Prep up to
+  // +2" for one who makes no Progress. The tooltip lists both their cards'
+  // actions. A Counterplay autofire option shows the harm it does
+  // ("Tolerance +1 CP"); the Counterplay it spends is in the tooltip. Left
+  // out by the player's choice: the storylets around a round (Take stock of
+  // your accomplices, Another Round?, the cottage), which mostly move you.
   //
   // Transcribed from the 50 card pages, their option pages and the Rewards from
   // the Page options (fetched through the API, 2026-09-17), with the guide's
   // accomplice table and reward table as the cross-check. The guide lists
   // effects without figures; the figures are the pages'. The Exploits every
   // action earns are the same whichever you take, and are left off. Corrections
-  // go in HG_ACTIONS and HG_REWARDS and nowhere else.
+  // go in HG_ACTIONS, HG_REWARDS, HG_RECRUITS and HG_COUNTERPLAY and nowhere else.
 
   const HG_PARLOUR_STORYLET = 'Rewards from the Page';
 
@@ -26957,14 +26973,123 @@
     ['The battered journal', 65, 'an Elemental Secret', '4.73 Echoes an action', 'Persuasive Gains 20'],
     ['The Correspondence-marked stone', 65, 'a Starstone Demark', '4.73 Echoes an action', 'Watchful Gains 20'],
     ['An antique scarf', 80, 'a Scrap of Ivory Organza', '3.85 Echoes an action', null],
+    // The one-time capstones. Their requirements are what unlocks the option,
+    // so a player who can see one can take it; `what` is the page's own word
+    // for the item.
+    ['The imposing metal meathook', 60, 'an Honest Butcher’s Tool', null, '7 wins this season',
+      'a Weapon that raises Dangerous, Dreaded and Kataleptic Toxicology'],
+    ['The ampoule of thick black liquid', 60, 'an Ichorous Alarm', null, '7 wins this season',
+      'a Home Comfort that raises Watchful and Dreaded and slows Wounds'],
+    ['A nod from Mr Hearts', 500, 'a Silent Nod of Acknowledgement from Mr Hearts', null,
+      'the Distinctions of Pages, Knights, Kings, Motley and Embalming',
+      'an Affiliation that is Dangerous, grants Insubstantial and slows Suspicion'],
+    ['The blood-coloured sapling', 500, 'a Heart-Caught Sapling', null, 'all six seasonal Distinctions',
+      'a Home Comfort: Watchful, Shadowy, Dangerous, Persuasive, Dreaded and Neathproofed'],
+    ['The book in charred and blackened leather', 500, 'a Black Book of Hearts', null,
+      'the Heart-Caught Sapling and the Silent Nod', 'a Weapon: Dangerous, grants Inerrant, raises Kataleptic Toxicology'],
   ].map(function (r) {
-    return { storylet: HG_PARLOUR_STORYLET, kind: 'reward', name: r[0], cost: r[1], gives: r[2], worth: r[3], needs: r[4] };
+    return { storylet: HG_PARLOUR_STORYLET, kind: 'reward', name: r[0], cost: r[1], gives: r[2], worth: r[3], needs: r[4],
+      what: r[5] || null, once: !!r[5] || /once only/.test(r[3] || '') };
   });
+
+  // The draft, in Hearts' Parlour: one card per accomplice, titled in
+  // capitals, each with one option that recruits them (the hand cannot be
+  // discarded). [card, option as the game titles it, class, the stat every
+  // one of their checks uses (null: none), their two cards, what the recruit
+  // option's instructions say]. Transcribed from the 25 recruit option pages
+  // and the Accomplice quality pages (fetched 2026-12-05); the stat is
+  // cross-checked against the challenges in HG_ACTIONS by the suite.
+  // Corrections go here and nowhere else.
+  const HG_RECRUITS = [
+    ['PAGE OF LURES', 'Recruit the Page', 'Page', 'Watchful', ['Four of Lures: The Reel', 'Seven of Lures: Bait'],
+      'He can spend your Poisonous Preparation to enhance his strikes.'],
+    ['PAGE OF PAPERS', 'Recruit the Page', 'Page', 'Persuasive',
+      ['Three of Papers: Within', 'Six of Papers: Correspondence'], null],
+    ['PAGE OF ROOTS', 'Recruit the Page', 'Page', 'Kataleptic Toxicology',
+      ['Six of Roots: The Climb', 'Ten of Roots: Generosity'],
+      'Small Progress for little Preparation, and his cards do not lose effectiveness as Poison Tolerance rises.'],
+    ['PAGE OF TEETH', 'Ally with the Page', 'Page', 'Dangerous', ['Two of Teeth: Impulse', 'Ten of Teeth: The Mob'],
+      'Aggressive cards that make Progress with minimal Preparation.'],
+    ['PAGE OF INVERSIONS', 'Recruit the Page', 'Page', 'Shapeling Arts',
+      ['Four of Inversions: Exposure', 'Nine of Inversions: Fortress'], 'Steady, incremental Progress.'],
+    ['PAGE OF GAMBITS', 'Recruit the Page', 'Page', 'Shadowy', ['Six of Gambits: Postal', 'Nine of Gambits: Social'],
+      'Can make a lot of Progress, but raises Elusiveness by a random amount each time.'],
+    ['KNIGHT OF FLAMES', 'Recruit the Knight', 'Knight', 'Watchful', ['Four of Flames: Fumes', 'Eight of Flames: Ignition'],
+      'Can lower the target’s Poison Tolerance.'],
+    ['KNIGHT OF LIVERS', 'Recruit the Knight', 'Knight', 'Shadowy',
+      ['Three of Livers: The Duel', 'Nine of Livers: The Calculations'],
+      'Helps you build Poisonous Preparation; his checks are noticeably easier than most.'],
+    ['KNIGHT OF RIBS', 'Work with the Knight', 'Knight', 'Dangerous', ['Two of Ribs: Pursuit', 'Eight of Ribs: Close Quarters'],
+      'Needs some Preparation, but makes good Progress once you meet it.'],
+    ['KNIGHT OF SKIN', 'Recruit the Knight', 'Knight', 'Watchful', ['Two of Skin: Precision', 'Eight of Skin: Infiltration'],
+      'Always checks Watchful, even on the basic actions, but is good at producing Poisonous Preparation.'],
+    ['KNIGHT OF TALONS', 'Recruit the Knight', 'Knight', 'Kataleptic Toxicology',
+      ['Four of Talons: The Wild', 'Five of Talons: Entanglement'],
+      'Moderate Preparation for significant Progress; her checks are noticeably easier than most.'],
+    ['KNIGHT OF DISINTEGRITIES', 'Recruit the Knight', 'Knight', 'Shapeling Arts',
+      ['Two of Disintegrities: Play', 'Eight of Disintegrities: Tartare'], 'Uses moderate Preparation to make Progress.'],
+    ['KNIGHT OF NOBILITY', 'Recruit the Knight', 'Knight', 'Glasswork',
+      ['Five of Nobility: Conscription', 'Seven of Nobility: Repose'],
+      'Lets the Knights of Talons and Disintegrities check Glasswork instead.'],
+    ['QUEEN OF LOINS', 'Address the Queen', 'Queen', null, ['Two of Loins: Kindness', 'Seven of Loins: Reflection'],
+      'Versatile: no Preparation and no checks; her cards prepare, make Progress and clear your hand.'],
+    ['QUEEN OF COD', 'Recruit the Queen', 'Queen', 'Shadowy', ['Nought of Cod: Decoction', 'Four of Cod: Proximal and Distal'],
+      'Support that makes no Progress herself; one of her cards is certain to be drawn once at the start of a round.'],
+    ['KING OF ROSES', 'Recruit the King', 'King', 'Persuasive', ['Five of Roses: Appearances', 'Four of Roses: Desire'],
+      'Their cards grow in power as you gather Poisonous Preparation.'],
+    ['KING OF KNUCKLES', 'Recruit the King', 'King', 'Dangerous',
+      ['Seven of Knuckles: Details', 'Ten of Knuckles: Mechanisms'],
+      'His cards grow more powerful as the Elusiveness of your Target rises.'],
+    ['KING OF SPINES', 'Recruit the King', 'King', 'Shadowy', ['Six of Spines: Singularity', 'Ten of Spines: Trajectory'],
+      'Needs a lot of Preparation, but is powerful.'],
+    ['KING OF TALLOW', 'Recruit the King', 'King', 'Kataleptic Toxicology',
+      ['Seven of Tallow: Recollection', 'Nine of Tallow: Fortune'], 'Needs a lot of Preparation, but is powerful.'],
+    ['KING OF AMBIVALENCES', 'Recruit the King', 'King', 'Shapeling Arts',
+      ['Four of Ambivalences: Reservations', 'Seven of Ambivalences: Goad'],
+      'Makes Progress by the number of Aces you hold, and grants an Ace that improves Shapeling Arts.'],
+    ['KING OF MOTLEY', 'Recruit the King', 'King', 'Persuasive', ['Three of Motley: Comedy', 'Nine of Motley: Tragedy'],
+      'Lets you recruit as many accomplices as you like, and his cards scale with how many you have. Only offered '
+      + 'while you have fewer than three.'],
+    ['PRIEST OF BRIARS', 'Recruit the Priest', 'Priest', 'Persuasive', ['Two of Briars: Snarl', 'Ten of Briars: Optima'],
+      'Pairs well with Kings, making them more powerful, but makes no Progress on his own.'],
+    ['PRIEST OF MAGPIES', 'Recruit the Priest', 'Priest', 'Watchful',
+      ['Two of Magpies: Joy', 'Seven of Magpies: A Secret, Never to Be Told'],
+      'Pairs well with Pages, making their checks easier.'],
+    ['PRIEST OF SMITHS', 'Recruit the Priest', 'Priest', 'Dangerous', ['Four of Smiths: Artifice', 'Nine of Smiths: Needle'],
+      'Pairs well with Knights, making them more powerful.'],
+    ['FOOL OF AUDACITIES', 'Recruit the Fool', 'Fool', 'Persuasive', ['Six of Audacities: Cache', 'Eight of Audacities: Authority'],
+      'A wild card: to a Priest it counts as a Page, a Knight and a King. It can also grant you an Ace that does nothing.'],
+  ].map(function (r) {
+    return { storylet: r[0], kind: 'recruit', name: r[1], cls: r[2], stat: r[3], cards: r[4], about: r[5] };
+  });
+
+  // The Counterplay autofire cards in the Alleyways, transcribed from their
+  // card and option pages (2026-12-05). Corrections go here and nowhere else.
+  // `hit` is what the card does to the round, `drain` the Counterplay it
+  // spends. Evasion 1 and 2 show the same title and the same "Give chase!"
+  // with different drains, so they are one row under the shared title.
+  const HG_COUNTERPLAY = [
+    { name: 'Give chase!', storylet: 'Counterplay: Evasion', hit: 'Elusiveness +1 CP', drain: '1 or 2 CP',
+      note: 'Evasion 1 (from Counterplay 2) takes 1 CP of Counterplay, Evasion 2 (from Counterplay 3) takes 2.' },
+    { name: 'Answer the door', storylet: 'Counterplay: Sanction', hit: 'Prog −1–2 CP', drain: '5 CP' },
+    { name: 'Improvise a new plan', storylet: 'Counterplay: Theriac', hit: 'Tolerance +1 CP', drain: '3 CP' },
+    { name: 'Change tack', storylet: 'Counterplay: Undoing', hit: 'An Overplayed Hand', drain: '7 CP',
+      note: 'Offered only without the Hand. A Burden: Watchful, Shadowy, Dangerous and Persuasive −10; Kataleptic '
+        + 'Toxicology, Glasswork and Shapeling Arts −1; Poison Tolerance +1.' },
+    { name: 'Watch all your planning unravel', storylet: 'Counterplay: Undoing', hit: 'Prog −?', drain: '9–10 CP (the page is unsure)',
+      note: 'Offered only with An Overplayed Hand. The page: a variable but significant loss of Poisoner’s Progress; '
+        + 'no figure is recorded.' },
+  ].map(function (e) { return Object.assign({ kind: 'counterplay' }, e); });
 
   const HG_CARDS = HG_ACTIONS.map(function (e) { return e.storylet; })
     .filter(function (s, i, all) { return all.indexOf(s) === i; });
-  const HG_OPTIONS = HG_ACTIONS.concat(HG_REWARDS);
-  const HG_STORYLETS = HG_CARDS.concat([HG_PARLOUR_STORYLET]);
+  const HG_RECRUIT_CARDS = HG_RECRUITS.map(function (e) { return e.storylet; });
+  const HG_COUNTERPLAY_CARDS = HG_COUNTERPLAY.map(function (e) { return e.storylet; })
+    .filter(function (s, i, all) { return all.indexOf(s) === i; });
+  const HG_OPTIONS = HG_ACTIONS.concat(HG_REWARDS, HG_RECRUITS, HG_COUNTERPLAY);
+  const HG_STORYLETS = HG_CARDS.concat(HG_RECRUIT_CARDS, HG_COUNTERPLAY_CARDS, [HG_PARLOUR_STORYLET]);
+  // The wiki numbers the two Evasion cards; the game titles both alike.
+  const HG_ALIASES = { 'counterplay evasion 1': 'counterplay evasion', 'counterplay evasion 2': 'counterplay evasion' };
   const HG_INDEX = carouselIndex(HG_OPTIONS);
 
   const HG_CLASS = 'fl-ux-hearts-game';
@@ -26979,8 +27104,39 @@
     + 'advanced action adds it on a failure. Every action earns Exploits whether you win or lose — the guide: it does not '
     + 'matter if you win. An Exploit is worth 4 to 5 Echoes at Rewards from the Page.';
 
+  // The most an accomplice's cards can add in one action, by the figures
+  // the pages give: `max` the largest plain number (before Tolerance, and
+  // whatever Prep it needs), `scales` where a line is a formula instead
+  // (2 × Elusiveness, 5 × Aces, Prep + 0–2), which no number stands for.
+  function hgRecruitReach(e) {
+    let max = 0;
+    let prep = 0;
+    let scales = false;
+    HG_ACTIONS.forEach(function (a) {
+      if (e.cards.indexOf(a.storylet) === -1) return;
+      prep = Math.max(prep, a.prepGain || 0);
+      const text = String(a.progress || '');
+      if (/×|Prep \+/.test(text)) { scales = true; return; }
+      (text.match(/\d+(?:\.\d+)?/g) || []).forEach(function (n) { max = Math.max(max, Number(n)); });
+    });
+    return { max: max, prep: prep, scales: scales };
+  }
+
+  // A recruit card: the class (which the Distinctions of Pages, Knights and
+  // Kings count), the stat every check of theirs uses -- the outfit you will
+  // be locked into for the run -- and the most Progress a card of theirs can
+  // make, or the most Prep where they make none.
+  function hgRecruitText(e) {
+    const r = hgRecruitReach(e);
+    const reach = r.max ? 'Prog up to +' + r.max + (r.scales ? ' · scales' : '') : r.scales ? 'Prog scales'
+      : r.prep ? 'Prep up to +' + r.prep : 'no Progress';
+    return [e.cls, e.stat || 'no checks', reach].join(' · ');
+  }
+
   function hgBadgeText(e) {
-    if (e.kind === 'reward') return e.cost + ' Exploits → ' + e.gives.replace(/^an? /, '');
+    if (e.kind === 'reward') return e.cost + ' Exploits → ' + e.gives.replace(/^an? /, '') + (e.once ? ' · once' : '');
+    if (e.kind === 'recruit') return hgRecruitText(e);
+    if (e.kind === 'counterplay') return e.hit;
     const parts = [];
     if (e.progress) parts.push('Prog +' + e.progress);
     if (e.prepGain) parts.push('Prep ' + carouselSigned(e.prepGain));
@@ -26994,8 +27150,30 @@
   function hgSpec(e) {
     const body = [];
     if (e.kind === 'reward') {
-      body.push('Costs ' + e.cost + ' Exploits. Pays ' + e.gives + '. The guide: ' + e.worth + '.');
+      body.push('Costs ' + e.cost + ' Exploits. Pays ' + e.gives + (e.what ? ', ' + e.what : '') + '.'
+        + (e.worth ? ' The guide: ' + e.worth + '.' : ''));
+      if (e.once) body.push('Once only.');
       if (e.needs) body.push('Needs: ' + e.needs + '.');
+    } else if (e.kind === 'recruit') {
+      body.push(e.cls + (e.stat ? '; every check of theirs tests ' + e.stat + '.' : '; none of their cards has a check.'));
+      if (e.about) body.push('The game: ' + e.about);
+      body.push('');
+      body.push('Their cards (Progress before Poison Tolerance):');
+      e.cards.forEach(function (card) {
+        HG_ACTIONS.forEach(function (a) {
+          if (a.storylet === card) body.push('  • ' + card.replace(/:.*$/, '') + ' — ' + a.name + ': ' + hgBadgeText(a));
+        });
+      });
+      // Claim a trophy!'s page names these three classes and no others.
+      const rivals = ['Page', 'Knight', 'King'].filter(function (c) { return c !== e.cls; });
+      if (rivals.length === 2) {
+        body.push('');
+        body.push('The Distinction of ' + e.cls + 's: a trophy won with at least one ' + e.cls + ' and no '
+          + rivals[0] + 's or ' + rivals[1] + 's.');
+      }
+    } else if (e.kind === 'counterplay') {
+      body.push(e.hit.replace(/^Prog /, 'Poisoner’s Progress ').replace(/^Tolerance /, 'Poison Tolerance ')
+        + '. Counterplay −' + e.drain + '.');
     } else {
       if (e.ch) body.push(carouselChallenge(e.ch));
       if (e.progress) {
@@ -27009,14 +27187,19 @@
       else if (e.ch) body.push('A failure adds Counterplay.');
       if (e.needs) body.push('Needs: ' + e.needs + ' (not spent).');
     }
-    const color = e.kind === 'reward' ? CAROUSEL_COLOR_PAYOUT : e.progress ? CAROUSEL_COLOR_PROGRESS : CAROUSEL_COLOR_SETUP;
+    const color = e.kind === 'reward' ? CAROUSEL_COLOR_PAYOUT : e.kind === 'counterplay' ? CAROUSEL_COLOR_RISK
+      : e.kind === 'recruit' ? CAROUSEL_COLOR_SETUP : e.progress ? CAROUSEL_COLOR_PROGRESS : CAROUSEL_COLOR_SETUP;
     return { text: withFactions(hgBadgeText(e), e), color: color, title: carouselTooltip('Hearts’ Game', e, body, HG_RULES) };
   }
 
   function hgStoryletSpec(key) {
     const storylet = HG_STORYLETS.find(function (s) { return normalizeName(s) === key; });
     if (!storylet) return null;
-    return { text: storylet === HG_PARLOUR_STORYLET ? 'spend Exploits' : 'accomplice card', color: CAROUSEL_COLOR_LABEL,
+    const recruit = HG_RECRUITS.find(function (e) { return e.storylet === storylet; });
+    if (recruit) return hgSpec(recruit);
+    const counter = HG_COUNTERPLAY_CARDS.indexOf(storylet) !== -1;
+    return { text: storylet === HG_PARLOUR_STORYLET ? 'spend Exploits' : counter ? 'Counterplay' : 'accomplice card',
+      color: counter ? CAROUSEL_COLOR_RISK : CAROUSEL_COLOR_LABEL,
       title: carouselSummary('Hearts’ Game', storylet, HG_OPTIONS, hgBadgeText, HG_RULES) };
   }
 
@@ -27028,15 +27211,20 @@
     return [isNaN(n) ? 0 : n, e.prepGain || 0];
   }
 
+  // A recruit card in the Parlour's hand says what its one option says.
   const HG_HAND = {
-    storylets: HG_CARDS, rows: HG_ACTIONS, rank: hgRank, badgeText: hgBadgeText, head: 'Hearts’ Game', rules: HG_RULES,
-    cls: HG_CARD_CLASS, flag: HG_CARD_FLAG,
+    storylets: HG_CARDS.concat(HG_RECRUIT_CARDS), rows: HG_ACTIONS, rank: hgRank, badgeText: hgBadgeText,
+    head: 'Hearts’ Game', rules: HG_RULES, cls: HG_CARD_CLASS, flag: HG_CARD_FLAG,
+    spec: function (def, storylet) {
+      const recruit = HG_RECRUITS.find(function (e) { return e.storylet === storylet; });
+      return recruit ? hgSpec(recruit) : carouselHandSpec(def, storylet);
+    },
   };
 
   function hgRatings() {
     carouselHandRatings(HG_HAND);
     carouselRatings({
-      storylets: HG_STORYLETS, index: HG_INDEX, storyletSpec: hgStoryletSpec, optionSpec: hgSpec,
+      storylets: HG_STORYLETS, index: HG_INDEX, storyletSpec: hgStoryletSpec, optionSpec: hgSpec, aliases: HG_ALIASES,
       cls: HG_CLASS, flag: HG_FLAG, branchCls: HG_BRANCH_CLASS, branchFlag: HG_BRANCH_FLAG,
     });
   }
