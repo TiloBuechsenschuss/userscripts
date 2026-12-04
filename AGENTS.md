@@ -4511,7 +4511,9 @@ Confirmed live by the author:
   the maximums off Myself (shared tab reader, `bankFirStats`, `fl-ux-festive-fir` v2) give an upper bound and the badge
   says "<=". (1.96 read the first number and 1.97 called the second the base; both wrong.) Report first: **(1) whether
   the badge's figure matches** the Gratitude the game pays, and **(2) whether the storylet's opening asks the game once**
-  and the badge loses its "<=".
+  and the badge loses its "<=" (both confirmed by the user, 2026-12-04). Since 1.99 the badge leads with the bonus over
+  your base ("+500") and, before it, "▼" on the eight options that use up their items (`uses: true`, from the pages'
+  {{Loss}}): "▼ +500 Gratitude 1060 (Heartiness/-Beauty)".
 - **Hallowmas Masques** (`hallowmas-masques`, added 2026-10-13, prepared from 2025's pages before the festival opened). Nothing has been seen
   in game. Report first: **(1) The storylet headings** -- whether each Masque's open heading is exactly *The Roof Below*, *The Wreck of the
   St Elmo*, *The Pavilion of Butterflies* and *Saint Dunstan's Sacristy* (a different title draws nothing). **(2) The option titles** -- whether
@@ -5489,7 +5491,8 @@ Current tests:
     failure figures. Since 1.98: the maximums off a real Myself tab (never the first number, which has
     gear in it), the base levels off an `/api/character/myself` reply, one ask when the storylet opens and
     none with automatic loading off or within the hour, the base ahead of the maximums, and the badge
-    exact, "<=", or the capped formula.
+    exact, "<=", or bounded by 576. Since 1.99: the eight `uses` rows, ▼ and the bonus leading the
+    badge, and "Uses up:" / "Needs:" in the tooltip.
   - `tests/choice-cheery-man-constable.test.mjs` — 18 rows, one per DISPLAY text: the wiki's numbered page
     titles ("Just chat 1/2", "She's not alone 1-3", ...) are merged into variants with the numbered titles
     as aliases, since `carouselLookup` cannot tell two same-named rows apart.

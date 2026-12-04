@@ -6,7 +6,7 @@ domain: fallenlondon.com
 status: in-progress
 updated: 2026-12-04
 wiki_checked: 2026-12-04
-code: FallenLondon/choice-helper.js 1.98 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+code: FallenLondon/choice-helper.js 1.99 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,25 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-04 (later) — Festive Fir badge layout (Choice Helper 1.99, loader 1.23)
+
+- **Seen in game** (the user, 2026-12-04): the API read of the base stats
+  works; the badge loses its "<=" once the storylet has been opened.
+- The badge now leads with the bonus over your base Gratitude, and with "▼"
+  before it when the option uses up items, as the user asked: *Plant
+  peppercaps in the root system* reads "▼ +500 Gratitude 1060
+  (Heartiness/-Beauty)". Without your stats the total is "<=" 576 plus the
+  bonus ("<=1076"), replacing "<=576+500".
+- Which options use up their items, **verified** against the twelve item
+  options' pages (re-read 2026-12-04): eight carry a {{Loss}} (Whispered
+  Hint, Knob of Scintillack, Nightsoil, Phosphorescent Scarab, Hand-picked
+  Peppercaps, Parabolan Orange-apple, Nodule of Warm Amber, Foxfire Candle
+  Stub); the Mirrorcatch Box, the Fungal 'Tree' and both Rooftop
+  Horticulture options only require theirs. `uses: true` on those eight rows.
+- Fixed: the tooltip called the requirement "Also gives: Whispered Hint
+  x500"; it now says "Uses up:" or "Needs:".
+- Tests: `choice-festive-fir.test.mjs` 31 → 37 checks.
 
 ### 2026-12-04 — fourth wiki pass, and your own Gratitude on the Festive Fir (Choice Helper 1.96, loader 1.20)
 

@@ -5,8 +5,8 @@
 // userscript's IIFE against a stub DOM and pulls out the internals.
 //
 // What's worth pinning here: all 16 rows with their exact Airs window, trade-off direction, and
-// Gratitude formula/bonus (never a guessed flat number -- every reward is stated as a formula,
-// "<=576 (highway-stat-capped) + a flat bonus"), that the 4 real-failure rows carry the literal
+// Gratitude bonus (never a guessed flat number -- without your stats every reward is a bound,
+// "<=" the top base 576 plus the bonus), that the 4 real-failure rows carry the literal
 // 7/12 fraction, and that the storylet tooltip states both the shared/global nature of the tree
 // and that a trade-off direction always applies. No panel, seasonal (8 days every December).
 //
@@ -14,7 +14,8 @@
 // comments ("Gratitude Gain", 24 Dec 2025) is pinned against all 20 stat sets players posted there
 // in December 2025. Since 1.98 the base stats come from GET /api/character/myself (`level`), asked
 // for while the storylet is open, and until then the stats' maximums off the Myself tab give an
-// upper bound ("<="): Myself shows the level with gear and the maximum, never the base.
+// upper bound ("<="): Myself shows the level with gear and the maximum, never the base. Since 1.99
+// the badge leads with the bonus over your base ("+500") and, before it, ▼ when items are used up.
 //
 // Numbers come from Up Close with a Festive Fir on fallenlondon.wiki, fetched through the API on
 // 2026-09-27 -- see docs/superpowers/research/2026-09-27-airs-of-london-group-a.md section 4.
@@ -166,8 +167,28 @@ function allNames() {
 
 check('16 rows', api.FFIR_OPTIONS.length, 16);
 
-check('every badge shows the Gratitude formula, never a guessed flat number',
-  api.festiveFirSpec(row('Whisper secrets to the tree')).text.includes('<=576'), true);
+check('without your stats every badge is a bound from the top base 576, never a guessed flat number',
+  api.FFIR_OPTIONS.every((e) => api.festiveFirSpec(e).text.includes('Gratitude <=' + (576 + e.bonus))), true);
+
+// Since 1.99: the bonus over your base Gratitude leads the badge, and ▼ before it when items are used up.
+const USES = ['Whisper secrets to the tree', 'Hang baubles of scintillack', 'Fertilise the soil',
+  'Release a cloud of scarabs', 'Plant peppercaps in the root system', 'Impale a Parabolan Orange-Apple',
+  'Treat the bark with amber', 'Adorn the boughs with candles'];
+check('the eight options whose pages {{Loss}} their items are the ones marked as using them',
+  api.FFIR_OPTIONS.filter((e) => e.uses).map((e) => e.name), USES);
+check('...and only they lead with ▼',
+  api.FFIR_OPTIONS.filter((e) => api.festiveFirSpec(e).text.startsWith('▼ ')).map((e) => e.name), USES);
+check('Plant peppercaps: ▼, then +500, then the total',
+  api.festiveFirSpec(row('Plant peppercaps in the root system')).text, '▼ +500 Gratitude <=1076 (Heartiness/-Beauty)');
+check('an option that only needs its item: the bonus leads, no ▼',
+  api.festiveFirSpec(row('Ferry some state-sanctioned sunlight')).text, '+100 Gratitude <=676 (Heartiness/-Beauty)');
+check('a challenge row has no bonus to lead with',
+  api.festiveFirSpec(row('Haul well water to the roots')).text, 'Gratitude <=576? (Heartiness/-Beauty)');
+check('the tooltip says "Uses up" for a used item and "Needs" for a kept one (it used to say "Also gives")',
+  [api.festiveFirSpec(row('Plant peppercaps in the root system')).title.includes('Uses up: Hand-picked Peppercaps x10.'),
+    api.festiveFirSpec(row('Take inspiration from the very best')).title.includes("Needs: Murgatroyd's Patented Fungal Christmas 'Tree'."),
+    api.FFIR_OPTIONS.some((e) => api.festiveFirSpec(e).title.includes('Also gives'))],
+  [true, true, false]);
 
 check('a spot-checked row: trade-off direction, bonus, and challenge shape',
   (() => { const e = row('Adjust the sentiment balance of the soil');
@@ -268,7 +289,7 @@ check('...a scan with them is banked and read back as maximums, not live',
   const held = { kind: 'max', live: false, at: Date.now() - 5 * 60000, stats: [212, 224, 200, 200] };
   const whisper = api.festiveFirSpec(row('Whisper secrets to the tree'), held);
   check('with the maximums, the badge is an upper bound: <= 463 + the 500 bonus',
-    whisper.text, 'Gratitude <=963 (Heartiness/-Beauty)');
+    whisper.text, '▼ +500 Gratitude <=963 (Heartiness/-Beauty)');
   check('...and the tooltip says they are maximums, their age, and that the exact figure comes from the game',
     ['maximums', '212/224/200/200', '5 minutes ago', 'does not show the base', 'at most 963', 'not Failbetter']
       .filter((t) => !whisper.title.includes(t)), []);
@@ -276,12 +297,12 @@ check('...a scan with them is banked and read back as maximums, not live',
   const exact = api.festiveFirSpec(row('Whisper secrets to the tree'), base);
   check('with the base from the game, the badge is exact: 560 + 500',
     [exact.text, exact.title.includes('1060 (560 for your base stats + 500)'), exact.title.includes('from the game 2 minutes ago')],
-    ['Gratitude 1060 (Heartiness/-Beauty)', true, true]);
+    ['▼ +500 Gratitude 1060 (Heartiness/-Beauty)', true, true]);
   const haul = api.festiveFirSpec(row('Haul well water to the roots'), base);
   check('a challenge row keeps its ? and gives the failure figure',
     [haul.text, haul.title.includes('7/12 of the success value (327)')], ['Gratitude 560? (Heartiness/-Beauty)', true]);
-  check('without stats the badge stays the capped formula',
-    api.festiveFirSpec(row('Whisper secrets to the tree'), null).text, 'Gratitude <=576+500 (Heartiness/-Beauty)');
+  check('without stats the badge is bounded by the top base 576',
+    api.festiveFirSpec(row('Whisper secrets to the tree'), null).text, '▼ +500 Gratitude <=1076 (Heartiness/-Beauty)');
   check('a failed request is named in the tooltip while there is no base',
     api.festiveFirSpec(row('Whisper secrets to the tree'), held, 'Not signed in.').title.includes('Could not read your base stats from the game: Not signed in.'),
     true);

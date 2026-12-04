@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.98
+// @version      1.99
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -42875,8 +42875,9 @@
   // base stats plus a flat per-option bonus, by the players' formula
   // (`ffirGratitude`, below). With your base stats from the game's API it is
   // your exact total; with only the Myself tab read (shared tab reader) it is
-  // "<=" your total from the stats' maximums; with neither, "<=576+bonus",
-  // never a guessed flat number. Every
+  // "<=" your total from the stats' maximums; with neither, "<=" 576 plus
+  // the bonus, never a guessed flat number. The bonus itself leads ("+500"),
+  // and a "▼" before it marks the eight options that use up items. Every
   // badge states its trade-off direction (which of Heartiness/Beauty goes
   // up, which goes down) since a player cannot otherwise tell which of the
   // 16 pushes which way. Four rows have a REAL
@@ -42901,23 +42902,27 @@
       bonus: bonus, unlock: unlock, ch: ch }, more);
   }
 
+  // `uses`: the option uses up what `unlock` names (a {{Loss}} on its page,
+  // re-read 2026-12-04); without it `unlock` is only required. The other four
+  // keep theirs: the Mirrorcatch Box, the Fungal 'Tree', and Engaged in
+  // Rooftop Horticulture twice.
   const FFIR_OPTIONS = [
     firRow('Adjust the sentiment balance of the soil', [0, 25], 'Heartiness', 0, null,
       { stat: 'Kataleptic Toxicology', narrow: true }, { realFailFraction: true }),
-    firRow('Whisper secrets to the tree', [1, 25], 'Heartiness', 500, 'Whispered Hint x500', null),
-    firRow('Hang baubles of scintillack', [1, 25], 'Beauty', 500, 'Knob of Scintillack x2', null),
-    firRow('Fertilise the soil', [76, 100], 'Heartiness', 1250, 'Nightsoil of the Bazaar x25', null),
-    firRow('Release a cloud of scarabs', [26, 50], 'Beauty', 500, 'Phosphorescent Scarab x50', null),
-    firRow('Plant peppercaps in the root system', [26, 50], 'Heartiness', 500, 'Hand-picked Peppercaps x10', null),
+    firRow('Whisper secrets to the tree', [1, 25], 'Heartiness', 500, 'Whispered Hint x500', null, { uses: true }),
+    firRow('Hang baubles of scintillack', [1, 25], 'Beauty', 500, 'Knob of Scintillack x2', null, { uses: true }),
+    firRow('Fertilise the soil', [76, 100], 'Heartiness', 1250, 'Nightsoil of the Bazaar x25', null, { uses: true }),
+    firRow('Release a cloud of scarabs', [26, 50], 'Beauty', 500, 'Phosphorescent Scarab x50', null, { uses: true }),
+    firRow('Plant peppercaps in the root system', [26, 50], 'Heartiness', 500, 'Hand-picked Peppercaps x10', null, { uses: true }),
     firRow('Ferry some state-sanctioned sunlight', [41, 45], 'Heartiness', 100, 'Mirrorcatch Box x1 (not consumed)', null),
     firRow("Take inspiration from the very best", [46, 50], 'Beauty', 100, "Murgatroyd's Patented Fungal Christmas 'Tree'", null),
     firRow('Place blossoms on the boughs with the Wizened Botanist', [56, 60], 'Beauty', 50, 'Engaged in Rooftop Horticulture 2', null),
     firRow("Call upon the Sneering Horticulturalist's knowledge", [51, 55], 'Heartiness', 50, 'Engaged in Rooftop Horticulture 2', null),
-    firRow('Impale a Parabolan Orange-Apple', [51, 75], 'Beauty', 1250, 'Parabolan Orange-apple x1', null),
-    firRow('Treat the bark with amber', [51, 75], 'Heartiness', 1000, 'Nodule of Warm Amber x100', null),
+    firRow('Impale a Parabolan Orange-Apple', [51, 75], 'Beauty', 1250, 'Parabolan Orange-apple x1', null, { uses: true }),
+    firRow('Treat the bark with amber', [51, 75], 'Heartiness', 1000, 'Nodule of Warm Amber x100', null, { uses: true }),
     firRow('Haul well water to the roots', [51, 100], 'Heartiness', 0, null,
       { stat: 'Dangerous', narrow: false }, { realFailFraction: true }),
-    firRow('Adorn the boughs with candles', [76, 100], 'Beauty', 1000, 'Foxfire Candle Stub x1000', null),
+    firRow('Adorn the boughs with candles', [76, 100], 'Beauty', 1000, 'Foxfire Candle Stub x1000', null, { uses: true }),
     firRow('Rearrange existing decorations', [76, 100], 'Beauty', 0, null,
       { stat: 'Mithridacy', narrow: true }, { realFailFraction: true }),
     firRow('Sneak up on thieving urchins', [0, 50], 'Beauty', 0, null,
@@ -43056,10 +43061,16 @@
     return rec && ffirValid(rec.stats) ? { kind: 'max', live: false, at: rec.at, stats: rec.stats } : null;
   }
 
+  // "▼ +500 Gratitude 1060 (Heartiness/-Beauty)": ▼ first when the option
+  // uses up items, then what it pays over your base Gratitude, then the
+  // total (exact, "<=" from the stats' maximums, or "<=" the top base 576).
+  const FFIR_TOP = 576;
+
   function festiveFirBadgeText(e, mine, upTo) {
     const mark = e.ch ? CAROUSEL_MARK_CHALLENGE : '';
-    const amount = mine ? (upTo ? '<=' : '') + (mine.gain + e.bonus) : '<=576+' + e.bonus;
-    return 'Gratitude ' + amount + mark + ' (' + e.gain + '/-' + e.loss + ')';
+    const lead = (e.uses ? CAROUSEL_MARK_USES + ' ' : '') + (e.bonus ? '+' + e.bonus + ' ' : '');
+    const amount = mine ? (upTo ? '<=' : '') + (mine.gain + e.bonus) : '<=' + (FFIR_TOP + e.bonus);
+    return lead + 'Gratitude ' + amount + mark + ' (' + e.gain + '/-' + e.loss + ')';
   }
 
   function festiveFirSpec(e, held, askError) {
@@ -43089,7 +43100,7 @@
         : 'No challenge (checkless).',
       'Trade-off: ' + e.gain + ' up, ' + e.loss + ' down.',
     ].concat(gives, [
-      e.unlock ? 'Also gives: ' + e.unlock + '.' : null,
+      e.unlock ? (e.uses ? 'Uses up: ' : 'Needs: ') + e.unlock + '.' : null,
       e.realFailFraction ? 'Failure still pays 7/12 of the success value'
         + (mine ? ' (' + le + ffirFailGratitude(mine.gain + e.bonus) + ')' : '') + ' -- not the usual "less or nothing" shape.' : null,
       'Arborist\'s Gratitude is personal (what you can cash in); Heartiness/Beauty are a SHARED, '
