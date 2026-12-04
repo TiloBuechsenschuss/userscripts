@@ -4502,12 +4502,16 @@ Confirmed live by the author:
   badge shows the unread maximum and the panel a dash). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
   **(6) The new 2026 storylets** -- the Parks and Game tree (is it still *Up Close with a Festive Fir*?) and Silas the Showman's
   bag of tricks: their titles and options, to add.
-- **Festive Fir's own Gratitude** (`festive-fir`, since Choice Helper 1.96). Verified (a real Myself tab, 2026-12-04): the four
-  stats are ordinary `li.quality-item`s with two numbers, "Dangerous 205/200 - Shattering", "Shadowy 220/224 - Invisible".
-  Report first: **(1) which of the two is the base level.** `ffirStatsFrom` takes the second (`cap` in the shared parser) as
-  the base, because the other reading puts Dangerous and Persuasive above a 200 cap. Compare with Small Mercies' split
-  sidebar or the API's `level` (1.96 read the first number; 1.97 the second). **(2) Whether a stat without any gear bonus shows one number or two** (both are handled).
-  **(3) Whether the badge's figure matches** the Gratitude the game pays.
+- **Festive Fir's own Gratitude** (`festive-fir`, since Choice Helper 1.96; the stats' source settled in 1.98). The Myself tab
+  does **not** show a main stat's base: its rows read "Shadowy 220/224 - Invisible", the level WITH gear (300/224 in a Shadowy
+  outfit) and the stat's maximum (verified by the user against FL Small Mercies' sidebar, Shadowy 221 + 11 from gear, 2026-12-04).
+  So the base comes from `GET /api/character/myself` (`level` of the `BasicAbility` possessions, through `flApi`;
+  `ffirBaseFromApi`, `ffirAskGame`), asked for only while *Up Close with a Festive Fir* is open and automatic loading is on,
+  at most once an hour, not again within ten minutes of a failure, and banked under `fl-ux-festive-fir-base`. Until then
+  the maximums off Myself (shared tab reader, `bankFirStats`, `fl-ux-festive-fir` v2) give an upper bound and the badge
+  says "<=". (1.96 read the first number and 1.97 called the second the base; both wrong.) Report first: **(1) whether
+  the badge's figure matches** the Gratitude the game pays, and **(2) whether the storylet's opening asks the game once**
+  and the badge loses its "<=".
 - **Hallowmas Masques** (`hallowmas-masques`, added 2026-10-13, prepared from 2025's pages before the festival opened). Nothing has been seen
   in game. Report first: **(1) The storylet headings** -- whether each Masque's open heading is exactly *The Roof Below*, *The Wreck of the
   St Elmo*, *The Pavilion of Butterflies* and *Saint Dunstan's Sacristy* (a different title draws nothing). **(2) The option titles** -- whether
@@ -5481,9 +5485,11 @@ Current tests:
   - `tests/choice-feast-of-the-rose.test.mjs` — the 16 redirects and their leaf rows.
   - `tests/choice-festive-fir.test.mjs` — 16 rows, the shared server-wide tree, and the four rows
     with the 7/12 real-failure fraction (the guide's prose said three). Since 1.96: the players' Gratitude
-    formula (`ffirGratitude`) against all 20 stat sets posted under the storylet's wiki page, the 7/12
-    failure figures, banking the four stats through the shared Myself reader (`bankFirStats`), and the
-    badge with and without them.
+    formula (`ffirGratitude`) against all 20 stat sets posted under the storylet's wiki page and the 7/12
+    failure figures. Since 1.98: the maximums off a real Myself tab (never the first number, which has
+    gear in it), the base levels off an `/api/character/myself` reply, one ask when the storylet opens and
+    none with automatic loading off or within the hour, the base ahead of the maximums, and the badge
+    exact, "<=", or the capped formula.
   - `tests/choice-cheery-man-constable.test.mjs` — 18 rows, one per DISPLAY text: the wiki's numbered page
     titles ("Just chat 1/2", "She's not alone 1-3", ...) are merged into variants with the numbered titles
     as aliases, since `carouselLookup` cannot tell two same-named rows apart.

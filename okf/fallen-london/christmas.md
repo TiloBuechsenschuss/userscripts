@@ -6,7 +6,7 @@ domain: fallenlondon.com
 status: in-progress
 updated: 2026-12-04
 wiki_checked: 2026-12-04
-code: FallenLondon/choice-helper.js 1.97 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+code: FallenLondon/choice-helper.js 1.98 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -55,29 +55,37 @@ and the version it shipped in.
     is rounded **down**: 228/228/230/228 got 565, the figure for 228.
     Failures pay 7/12 of it, rounded (6 of 6 reports). This is the players'
     fit, not Failbetter's, and it was checked against 2025's tree only.
-  - The four stats come off the Myself tab through the shared tab reader
-    (`wantTab('myself', bankFirStats)`), banked under `fl-ux-festive-fir`
-    and labelled with their age. A stat above 230 is refused as not a base
-    level. Without them the badge keeps "<=576+bonus".
-  - **Verified** (a real Myself tab the user pasted, 2026-12-04): Myself
-    lists the four stats as ordinary quality items with two numbers,
-    "Dangerous 205/200 - Shattering", "Persuasive 207/200 - Legendary",
-    "Shadowy 220/224 - Invisible", "Watchful 224/212 - Extraordinary". The
-    1.96 read the first number; 1.97 reads the second as the base (the
-    shared parser's `cap`), or the only one if there is one.
-    **Assumed:** that the second is the base: read the other way, Dangerous
-    and Persuasive would sit above a 200 cap. For that tab: 212/224/200/200
-    → 463 Gratitude, against 490 from the first numbers. See
-    [open-questions.md](open-questions.md#christmas).
+  - **Verified** (a real Myself tab the user pasted, and their checks,
+    2026-12-04): Myself lists the four stats as ordinary quality items with
+    two numbers, "Dangerous 205/200 - Shattering", "Persuasive 207/200 -
+    Legendary", "Shadowy 220/224 - Invisible", "Watchful 224/212 -
+    Extraordinary". The first is the level **with gear** (the same row reads
+    "Shadowy 300/224" in their Shadowy outfit), the second the stat's
+    **maximum**. Their FL Small Mercies sidebar split Shadowy as 221 + 11
+    from gear, maximum 224. **The base is not on Myself.**
+  - So (the user's choice) the base comes from the game's API: `GET
+    /api/character/myself`, the `level` of each `BasicAbility` possession
+    (read-only, through `flApi`; `level` = base was verified 2026-09-26,
+    see [equipment.md](equipment.md)). Asked for only while the storylet is
+    open and automatic loading is on, at most once an hour, not again within
+    ten minutes of a failure; banked under `fl-ux-festive-fir-base`.
+  - Until then the maximums off Myself, through the shared tab reader
+    (`wantTab('myself', bankFirStats)`, `fl-ux-festive-fir` v2), give an
+    upper bound: the badge says "<=". For that tab: maximums 212/224/200/200
+    → at most 463 Gratitude. Without either, "<=576+bonus".
+  - Wrong turns, for the record: 1.96 read the first number (with gear);
+    1.97 called the second the base. Neither was released.
   - Badge: "Gratitude 1060 (Heartiness/-Beauty)" = 560 + the option's 500
-    bonus; a challenge row gives its failure figure in the tooltip.
+    bonus with the base; "Gratitude <=963" with the maximums; a challenge
+    row gives its failure figure in the tooltip.
 - Side note, not changed: the Law-Furnace's Actus Reus formula (`lawBase`)
   is this one divided by 1.2 at every piece, but rounds the average to the
   nearest. If both come from the same game formula, its rounding may be off.
-- Code: `festive-fir` (`ffirGratitude`, `ffirFailGratitude`, `ffirStatsFrom`,
-  `bankFirStats`, `readFirStats`), `XM_SEASONS[2026].checked` → 2026-12-04;
-  `@version` 1.95 → 1.96 → 1.97 (the Myself fix), loader 1.19 → 1.20 → 1.21. Tests:
-  `choice-festive-fir.test.mjs` (+17 checks, 25 in all), `fl-tab-reading.test.mjs`
+- Code: `festive-fir` (`ffirGratitude`, `ffirFailGratitude`, `ffirBaseFromApi`,
+  `ffirAskGame`, `ffirMaxFrom`, `bankFirStats`, `readFirStats`),
+  `XM_SEASONS[2026].checked` → 2026-12-04; `@version` 1.95 → 1.98 (through
+  1.96 and 1.97 on this branch), loader 1.19 → 1.22. Tests:
+  `choice-festive-fir.test.mjs` (31 checks, was 8), `fl-tab-reading.test.mjs`
   (nine Myself readers).
 
 ### 2026-12-03 — third wiki pass (Choice Helper 1.95, loader 1.19)

@@ -10,10 +10,11 @@
 // 7/12 fraction, and that the storylet tooltip states both the shared/global nature of the tree
 // and that a trade-off direction always applies. No panel, seasonal (8 days every December).
 //
-// Since 1.96 the badge shows your own Gratitude once the Myself tab has been read: the players'
-// formula from the storylet's wiki comments ("Gratitude Gain", 24 Dec 2025) is pinned against all
-// 20 stat sets players posted there in December 2025, and the stats are banked through the shared
-// tab reader.
+// Since 1.96 the badge shows your own Gratitude: the players' formula from the storylet's wiki
+// comments ("Gratitude Gain", 24 Dec 2025) is pinned against all 20 stat sets players posted there
+// in December 2025. Since 1.98 the base stats come from GET /api/character/myself (`level`), asked
+// for while the storylet is open, and until then the stats' maximums off the Myself tab give an
+// upper bound ("<="): Myself shows the level with gear and the maximum, never the base.
 //
 // Numbers come from Up Close with a Festive Fir on fallenlondon.wiki, fetched through the API on
 // 2026-09-27 -- see docs/superpowers/research/2026-09-27-airs-of-london-group-a.md section 4.
@@ -93,7 +94,22 @@ const fakeDoc = {
   addEventListener() {},
 };
 class FakeObserver { observe() {} }
-const store = new Map();
+const store = new Map([['access_token', '"test-token"']]);
+// The game's API, answering /api/character/myself with four stats (and one item that must be ignored).
+const API_REPLY = { possessions: [
+  { name: 'Hat', possessions: [{ name: 'Shadowy', category: 'Hat', equippable: true, level: 1, effectiveLevel: 1 }] },
+  { name: 'Basic', possessions: [
+    { name: 'Watchful', category: 'BasicAbility', equippable: false, level: 212, effectiveLevel: 224 },
+    { name: 'Shadowy', category: 'BasicAbility', equippable: false, level: 221, effectiveLevel: 232 },
+    { name: 'Dangerous', category: 'BasicAbility', equippable: false, level: 200, effectiveLevel: 205 },
+    { name: 'Persuasive', category: 'BasicAbility', equippable: false, level: 200, effectiveLevel: 207 },
+  ] },
+] };
+const fetched = [];
+globalThis.fetch = (url, init) => {
+  fetched.push([url, init.method, init.headers.Authorization]);
+  return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve(API_REPLY) });
+};
 globalThis.localStorage = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),
   setItem: (k, v) => { store.set(k, String(v)); },
@@ -104,7 +120,8 @@ const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
     'return { FFIR_OPTIONS, festiveFirSpec, festiveFirRatings, FFIR_CLASS, FFIR_BRANCH_CLASS,'
-    + ' ffirGratitude, ffirFailGratitude, ffirStatsFrom, bankFirStats, readFirStats, FFIR_CACHE_KEY, tabById,'
+    + ' ffirGratitude, ffirFailGratitude, ffirMaxFrom, ffirBaseFromApi, bankFirStats, readFirStats, FFIR_CACHE_KEY,'
+    + ' FFIR_BASE_KEY, tabById,'
     + ' FEAST_OPTIONS, TOWER_OF_EYES_OPTIONS, RATTUS_FABER_OPTIONS, AOL_OPTIONS, ECDYSIS_OPTIONS,'
     + ' MIDNIGHT_TRADE_OPTIONS, ZEE_CARDS, SPITE_CARDS, FOTZ_CARDS, LAB_CARDS, HIGH_SANCTA_CARDS,'
     + ' MOON_MISER_RISKY, MOON_MISER_GOLD, SOUS_BONES, RED_STAGE_MAIN, RED_STAGE_FINALE,'
@@ -167,6 +184,17 @@ check('every row states its trade-off direction on the badge itself, not just th
   api.FFIR_OPTIONS.every((e) => api.festiveFirSpec(e).text.includes(e.gain) || api.festiveFirSpec(e).text.includes('/')),
   true);
 
+check('with automatic loading off, an open storylet does not ask the game',
+  (() => {
+    store.set('fl-ux-auto-refresh', '0');
+    branches = [];
+    roots = [makeHeading('Up Close with a Festive Fir')];
+    api.festiveFirRatings();
+    roots = [];
+    store.delete('fl-ux-auto-refresh');
+    return fetched.length;
+  })(), 0);
+
 check('the storylet tooltip states the shared/global nature of the tree',
   (() => {
     branches = [];
@@ -207,49 +235,71 @@ check('a failure pays 7/12, rounded, as reported (576→336, 279→163, 387→22
 const scanOf = (pairs, filtered) => ({
   values: new Map(pairs.map(([q, level, cap]) => [q, { quality: q, level, cap: cap == null ? null : cap }])),
   filtered: !!filtered });
-const STATS = [['Watchful', 224], ['Shadowy', 227], ['Dangerous', 228], ['Persuasive', 230]];
-check('the four stats are read off a Myself scan, in Watchful/Shadowy/Dangerous/Persuasive order',
-  api.ffirStatsFrom(scanOf([['Renown: Bohemians', 27], ...STATS])), [224, 227, 228, 230]);
 // The four rows of a real character's Myself tab (2026-12-04): "Dangerous 205/200 - Shattering",
-// "Persuasive 207/200", "Shadowy 220/224", "Watchful 224/212". The parser reads level/cap.
+// "Persuasive 207/200", "Shadowy 220/224", "Watchful 224/212". The parser reads level/cap. The first
+// number is the level WITH gear (the same Shadowy reads 300/224 in that player's Shadowy outfit), the
+// second the stat's maximum; their Small Mercies sidebar split Shadowy as 221 + 11 gear, maximum 224.
 const REAL = [['Dangerous', 205, 200], ['Persuasive', 207, 200], ['Shadowy', 220, 224], ['Watchful', 224, 212]];
-check('with two numbers (with gear / base), the second is used: the real tab gives 212/224/200/200',
-  api.ffirStatsFrom(scanOf(REAL)), [212, 224, 200, 200]);
-check('...which pays 463, not the 490 the first numbers would give',
-  [api.ffirGratitude([212, 224, 200, 200]).gain, api.ffirGratitude([224, 220, 205, 207]).gain], [463, 490]);
-check('...not when one is missing (a search in the Myself box, or not shown)',
-  api.ffirStatsFrom(scanOf(STATS.slice(1))), null);
-check('...and not when a base is above 230, which the reports put as the cap',
-  api.ffirStatsFrom(scanOf([['Watchful', 280], ...STATS.slice(1)])), null);
-check('...but a level above 230 with gear is fine when the base beside it is not',
-  api.ffirStatsFrom(scanOf([['Watchful', 280, 224], ...STATS.slice(1)])), [224, 227, 228, 230]);
+check('Myself gives the maximums, in Watchful/Shadowy/Dangerous/Persuasive order: the real tab, 212/224/200/200',
+  api.ffirMaxFrom(scanOf([['Renown: Bohemians', 27], ...REAL])), [212, 224, 200, 200]);
+check('...never the first number, which includes gear (Shadowy 300/224 in a Shadowy outfit)',
+  api.ffirMaxFrom(scanOf([['Shadowy', 300, 224], ...REAL.filter(([n]) => n !== 'Shadowy')])), [212, 224, 200, 200]);
+check('...nothing when a stat shows no maximum, or one is missing, or above 230',
+  [api.ffirMaxFrom(scanOf(REAL.map(([n, l]) => [n, l]))), api.ffirMaxFrom(scanOf(REAL.slice(1))),
+    api.ffirMaxFrom(scanOf([['Watchful', 240, 240], ...REAL.slice(0, 3)]))], [null, null, null]);
 
-check('the stats are banked through the shared Myself reader',
+check('the API reply gives the base levels, not the levels with gear, and ignores items',
+  api.ffirBaseFromApi(API_REPLY), [212, 221, 200, 200]);
+check('...nothing from a reply without them', api.ffirBaseFromApi({ possessions: [] }), null);
+check('the maximums are an upper bound: 463 for the real tab against 457 for the base from the API',
+  [api.ffirGratitude([212, 224, 200, 200]).gain, api.ffirGratitude([212, 221, 200, 200]).gain], [463, 457]);
+
+check('the maximums are banked through the shared Myself reader',
   api.tabById('myself').wants.some((w) => w.bank === api.bankFirStats), true);
 check('...a scan without them banks nothing', api.bankFirStats(scanOf([['Renown: Bohemians', 27]])), false);
-check('...a scan with them is banked and read back, labelled as not live',
+check('...a scan with them is banked and read back as maximums, not live',
   (() => {
-    const kept = api.bankFirStats(scanOf(STATS));
+    const kept = api.bankFirStats(scanOf(REAL));
     const got = api.readFirStats();
-    return [kept, got && got.live, got && got.stats];
-  })(), [true, false, [224, 227, 228, 230]]);
+    return [kept, got && got.kind, got && got.live, got && got.stats];
+  })(), [true, 'max', false, [212, 224, 200, 200]]);
 
 {
-  const held = { live: false, at: Date.now() - 5 * 60000, stats: [224, 227, 228, 230] };
+  const held = { kind: 'max', live: false, at: Date.now() - 5 * 60000, stats: [212, 224, 200, 200] };
   const whisper = api.festiveFirSpec(row('Whisper secrets to the tree'), held);
-  check('with stats, the badge shows your total: 560 base + the 500 bonus',
-    whisper.text, 'Gratitude 1060 (Heartiness/-Beauty)');
-  check('...and the tooltip names the stats, their age, the average, and where the formula comes from',
-    ['224/227/228/230', '5 minutes ago', 'rounded down, is 227', '1060 (560 for your base stats + 500)', 'not Failbetter']
+  check('with the maximums, the badge is an upper bound: <= 463 + the 500 bonus',
+    whisper.text, 'Gratitude <=963 (Heartiness/-Beauty)');
+  check('...and the tooltip says they are maximums, their age, and that the exact figure comes from the game',
+    ['maximums', '212/224/200/200', '5 minutes ago', 'does not show the base', 'at most 963', 'not Failbetter']
       .filter((t) => !whisper.title.includes(t)), []);
-  const haul = api.festiveFirSpec(row('Haul well water to the roots'), held);
+  const base = { kind: 'base', live: false, at: Date.now() - 2 * 60000, stats: [224, 227, 228, 230] };
+  const exact = api.festiveFirSpec(row('Whisper secrets to the tree'), base);
+  check('with the base from the game, the badge is exact: 560 + 500',
+    [exact.text, exact.title.includes('1060 (560 for your base stats + 500)'), exact.title.includes('from the game 2 minutes ago')],
+    ['Gratitude 1060 (Heartiness/-Beauty)', true, true]);
+  const haul = api.festiveFirSpec(row('Haul well water to the roots'), base);
   check('a challenge row keeps its ? and gives the failure figure',
     [haul.text, haul.title.includes('7/12 of the success value (327)')], ['Gratitude 560? (Heartiness/-Beauty)', true]);
-  check('without stats the badge stays the capped formula and says how to get your own',
-    (() => { const sp = api.festiveFirSpec(row('Whisper secrets to the tree'), null);
-      return [sp.text, sp.title.includes('Open the Myself tab')]; })(),
-    ['Gratitude <=576+500 (Heartiness/-Beauty)', true]);
+  check('without stats the badge stays the capped formula',
+    api.festiveFirSpec(row('Whisper secrets to the tree'), null).text, 'Gratitude <=576+500 (Heartiness/-Beauty)');
+  check('a failed request is named in the tooltip while there is no base',
+    api.festiveFirSpec(row('Whisper secrets to the tree'), held, 'Not signed in.').title.includes('Could not read your base stats from the game: Not signed in.'),
+    true);
 }
+
+// The storylet-tooltip check above opened the storylet, which asked the game once.
+await new Promise((r) => setTimeout(r, 0));
+check('opening the storylet asked the game for /api/character/myself once, with the page token',
+  fetched, [['https://api.fallenlondon.com/api/character/myself', 'GET', 'Bearer test-token']]);
+check('...and the base from the reply is what the badges use now, ahead of the Myself maximums',
+  (() => { const got = api.readFirStats(); return got && [got.kind, got.stats]; })(), ['base', [212, 221, 200, 200]]);
+check('...and it is not asked again within the hour',
+  (() => {
+    roots = [makeHeading('Up Close with a Festive Fir')];
+    api.festiveFirRatings();
+    roots = [];
+    return fetched.length;
+  })(), 1);
 
 console.log(failures ? '\n' + failures + ' FAILED' : '\nall good');
 process.exit(failures ? 1 : 0);
