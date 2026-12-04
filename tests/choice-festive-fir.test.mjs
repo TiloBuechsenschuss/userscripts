@@ -10,6 +10,11 @@
 // 7/12 fraction, and that the storylet tooltip states both the shared/global nature of the tree
 // and that a trade-off direction always applies. No panel, seasonal (8 days every December).
 //
+// Since 1.96 the badge shows your own Gratitude once the Myself tab has been read: the players'
+// formula from the storylet's wiki comments ("Gratitude Gain", 24 Dec 2025) is pinned against all
+// 20 stat sets players posted there in December 2025, and the stats are banked through the shared
+// tab reader.
+//
 // Numbers come from Up Close with a Festive Fir on fallenlondon.wiki, fetched through the API on
 // 2026-09-27 -- see docs/superpowers/research/2026-09-27-airs-of-london-group-a.md section 4.
 //
@@ -88,11 +93,18 @@ const fakeDoc = {
   addEventListener() {},
 };
 class FakeObserver { observe() {} }
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => { store.set(k, String(v)); },
+  removeItem: (k) => { store.delete(k); },
+};
 
 const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
     'return { FFIR_OPTIONS, festiveFirSpec, festiveFirRatings, FFIR_CLASS, FFIR_BRANCH_CLASS,'
+    + ' ffirGratitude, ffirFailGratitude, ffirStatsFrom, bankFirStats, readFirStats, FFIR_CACHE_KEY, tabById,'
     + ' FEAST_OPTIONS, TOWER_OF_EYES_OPTIONS, RATTUS_FABER_OPTIONS, AOL_OPTIONS, ECDYSIS_OPTIONS,'
     + ' MIDNIGHT_TRADE_OPTIONS, ZEE_CARDS, SPITE_CARDS, FOTZ_CARDS, LAB_CARDS, HIGH_SANCTA_CARDS,'
     + ' MOON_MISER_RISKY, MOON_MISER_GOLD, SOUS_BONES, RED_STAGE_MAIN, RED_STAGE_FINALE,'
@@ -170,6 +182,64 @@ check('no Festive Fir name is in another feature\'s table',
     return api.FFIR_OPTIONS.map((e) => e.name).filter((n) => others.includes(key(n))); })(), []);
 
 check('the feature is registered', api.FEATURES.some((f) => f.name === 'festive-fir'), true);
+
+// --- your own Gratitude, from your base stats ---------------------------------------------
+
+// Every stat set and figure players posted under the storylet's wiki page, December 2025.
+const REPORTS = [
+  [[230, 230, 230, 230], 576], [[229, 229, 229, 229], 571], [[215, 200, 200, 224], 463],
+  [[139, 137, 165, 200], 270], [[72, 99, 62, 91], 97], [[51, 80, 55, 82], 80],
+  [[200, 203, 200, 177], 387], [[150, 118, 200, 138], 243], [[125, 116, 200, 115], 214],
+  [[98, 98, 200, 133], 197], [[224, 227, 228, 230], 560], [[122, 110, 122, 133], 170],
+  [[117, 98, 104, 105], 134], [[120, 100, 104, 106], 137], [[152, 140, 149, 151], 235],
+  [[203, 159, 200, 170], 339], [[203, 159, 200, 174], 342], [[228, 228, 228, 228], 565],
+  [[228, 228, 230, 228], 565], [[230, 228, 230, 228], 571],
+];
+check('the formula gives every reported figure (20 stat sets)',
+  REPORTS.filter(([st, want]) => api.ffirGratitude(st).gain !== want).map(([st]) => st.join('/')), []);
+check('...rounding the average down: 228/228/230/228 averages 228.5 and got 228\'s 565',
+  api.ffirGratitude([228, 228, 230, 228]), { average: 228, gain: 565 });
+check('the pieces meet at 100, 150 and 190',
+  [100, 150, 190].map((s) => api.ffirGratitude([s, s, s, s]).gain), [120, 240, 360]);
+check('a failure pays 7/12, rounded, as reported (576→336, 279→163, 387→226, 243→142, 197→115, 137→80)',
+  [576, 279, 387, 243, 197, 137].map(api.ffirFailGratitude), [336, 163, 226, 142, 115, 80]);
+
+const scanOf = (pairs, filtered) => ({
+  values: new Map(pairs.map(([q, level]) => [q, { quality: q, level, cap: null }])), filtered: !!filtered });
+const STATS = [['Watchful', 224], ['Shadowy', 227], ['Dangerous', 228], ['Persuasive', 230]];
+check('the four stats are read off a Myself scan, in Watchful/Shadowy/Dangerous/Persuasive order',
+  api.ffirStatsFrom(scanOf([['Renown: Bohemians', 27], ...STATS])), [224, 227, 228, 230]);
+check('...not when one is missing (a search in the Myself box, or not shown)',
+  api.ffirStatsFrom(scanOf(STATS.slice(1))), null);
+check('...and not when one is above 230, which no base level is (an effective level with gear)',
+  api.ffirStatsFrom(scanOf([['Watchful', 280], ...STATS.slice(1)])), null);
+
+check('the stats are banked through the shared Myself reader',
+  api.tabById('myself').wants.some((w) => w.bank === api.bankFirStats), true);
+check('...a scan without them banks nothing', api.bankFirStats(scanOf([['Renown: Bohemians', 27]])), false);
+check('...a scan with them is banked and read back, labelled as not live',
+  (() => {
+    const kept = api.bankFirStats(scanOf(STATS));
+    const got = api.readFirStats();
+    return [kept, got && got.live, got && got.stats];
+  })(), [true, false, [224, 227, 228, 230]]);
+
+{
+  const held = { live: false, at: Date.now() - 5 * 60000, stats: [224, 227, 228, 230] };
+  const whisper = api.festiveFirSpec(row('Whisper secrets to the tree'), held);
+  check('with stats, the badge shows your total: 560 base + the 500 bonus',
+    whisper.text, 'Gratitude 1060 (Heartiness/-Beauty)');
+  check('...and the tooltip names the stats, their age, the average, and where the formula comes from',
+    ['224/227/228/230', '5 minutes ago', 'rounded down, is 227', '1060 (560 for your base stats + 500)', 'not Failbetter']
+      .filter((t) => !whisper.title.includes(t)), []);
+  const haul = api.festiveFirSpec(row('Haul well water to the roots'), held);
+  check('a challenge row keeps its ? and gives the failure figure',
+    [haul.text, haul.title.includes('7/12 of the success value (327)')], ['Gratitude 560? (Heartiness/-Beauty)', true]);
+  check('without stats the badge stays the capped formula and says how to get your own',
+    (() => { const sp = api.festiveFirSpec(row('Whisper secrets to the tree'), null);
+      return [sp.text, sp.title.includes('Open the Myself tab')]; })(),
+    ['Gratitude <=576+500 (Heartiness/-Beauty)', true]);
+}
 
 console.log(failures ? '\n' + failures + ' FAILED' : '\nall good');
 process.exit(failures ? 1 : 0);

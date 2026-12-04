@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.95
+// @version      1.96
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -42871,11 +42871,14 @@
   // which the cash-out options convert into the actual Heartiness/Beauty
   // world-quality changes (everyone's actions move those together).
   //
-  // **What the badge says.** Every reward is a FORMULA -- "<=576
-  // (highway-stat-capped) + a flat per-option bonus" -- never a guessed
-  // flat number. Every badge states its trade-off direction (which of
-  // Heartiness/Beauty goes up, which goes down) since a player cannot
-  // otherwise tell which of the 16 pushes which way. Four rows have a REAL
+  // **What the badge says.** Every reward is base Gratitude from your four
+  // base stats plus a flat per-option bonus. Once the Myself tab has been
+  // read (through the shared tab reader, `wantTab('myself', ...)`), the badge
+  // shows your own total from the players' formula (`ffirGratitude`, below);
+  // until then it says "<=576+bonus", never a guessed flat number. Every
+  // badge states its trade-off direction (which of Heartiness/Beauty goes
+  // up, which goes down) since a player cannot otherwise tell which of the
+  // 16 pushes which way. Four rows have a REAL
   // failure branch that still pays 7/12 of the success value (not the usual
   // "less or nothing" shape) -- carried as the literal fraction.
   //
@@ -42927,25 +42930,97 @@
   const FFIR_BRANCH_CLASS = 'fl-ux-festive-fir-branch';
   const FFIR_BRANCH_FLAG = 'flUxFestiveFirBranch';
 
-  function festiveFirBadgeText(e) {
-    const mark = e.ch ? CAROUSEL_MARK_CHALLENGE : '';
-    return 'Gratitude <=576+' + e.bonus + mark + ' (' + e.gain + '/-' + e.loss + ')';
+  // Your base Gratitude, from your four base stats. Players fitted it to
+  // their own results; it is not from Failbetter. The formula is a comment on
+  // the storylet's wiki page ("Gratitude Gain", 24 December 2025, from hBart's
+  // data on the Discord). Take s, the average of your four base stats rounded
+  // down; Gratitude is 1.2s below 100, 120 + 2.4(s-100) to 150, 240 + 3(s-150)
+  // to 190, 360 + 5.4(s-190) to 230, and that is rounded. It matches all 20
+  // stat sets players posted under that page in December 2025 (230s give 576,
+  // 224/227/228/230 give 560, 117/98/104/105 give 134), and their failures pay
+  // 7/12 of it, rounded. Rounding the average down rather than to the nearest
+  // is what those reports show: 228/228/230/228 got 565, the figure for 228.
+  // Equipment does not count; the reports say so and the wiki says "base".
+  const FFIR_STATS = ['Watchful', 'Shadowy', 'Dangerous', 'Persuasive'];
+  const FFIR_STAT_MAX = 230;
+  const FFIR_CACHE_KEY = 'fl-ux-festive-fir';
+
+  function ffirGratitude(stats) {
+    const s = Math.floor(stats.reduce(function (a, b) { return a + b; }, 0) / stats.length);
+    const raw = s < 100 ? 1.2 * s
+      : s < 150 ? 120 + 2.4 * (s - 100)
+        : s < 190 ? 240 + 3 * (s - 150)
+          : 360 + 5.4 * (s - 190);
+    return { average: s, gain: Math.round(raw) };
   }
 
-  function festiveFirSpec(e) {
+  function ffirFailGratitude(gain) {
+    return Math.round(gain * 7 / 12);
+  }
+
+  // The four stats off a Myself reading, or null. All four have to be there,
+  // and each a base level. The reports put the base cap at 230, so a stat
+  // above 230 is taken to be an effective level (with equipment) and the
+  // reading is not used. Assumed, not seen: that Myself shows these four
+  // stats as quality items, by name, with the base level.
+  function ffirStatsFrom(scan) {
+    const out = [];
+    for (const name of FFIR_STATS) {
+      const q = scan.values.get(name);
+      if (!q || !(q.level >= 1 && q.level <= FFIR_STAT_MAX)) return null;
+      out.push(q.level);
+    }
+    return out;
+  }
+
+  function bankFirStats(scan) {
+    if (!scan) return false;
+    const stats = ffirStatsFrom(scan);
+    if (!stats) return false;
+    saveCache(FFIR_CACHE_KEY, { v: 1, at: Date.now(), character: characterName() || null, stats: stats });
+    return true;
+  }
+  wantTab('myself', bankFirStats);
+
+  function readFirStats() {
+    const scan = readQualities();
+    const live = scan ? ffirStatsFrom(scan) : null;
+    if (live) return { live: true, at: Date.now(), stats: live };
+    const rec = loadCache(FFIR_CACHE_KEY, 1);
+    return rec && Array.isArray(rec.stats) && rec.stats.length === FFIR_STATS.length
+      ? { live: false, at: rec.at, stats: rec.stats } : null;
+  }
+
+  function festiveFirBadgeText(e, mine) {
+    const mark = e.ch ? CAROUSEL_MARK_CHALLENGE : '';
+    const amount = mine ? String(mine.gain + e.bonus) : '<=576+' + e.bonus;
+    return 'Gratitude ' + amount + mark + ' (' + e.gain + '/-' + e.loss + ')';
+  }
+
+  function festiveFirSpec(e, held) {
+    const mine = held ? ffirGratitude(held.stats) : null;
+    const gives = mine
+      ? ['Gives: Arborist\'s Gratitude ' + (mine.gain + e.bonus) + (e.bonus ? ' (' + mine.gain + ' for your base stats + '
+          + e.bonus + ')' : ', for your base stats') + '.',
+        'Your base stats (Watchful/Shadowy/Dangerous/Persuasive): ' + held.stats.join('/') + ', read off Myself '
+          + (held.live ? 'just now' : ageText(held.at)) + '. Their average, rounded down, is ' + mine.average + '.',
+        'The formula is the players\' fit from the wiki\'s comments on this storylet (December 2025), not Failbetter\'s.']
+      : ['Gives: Arborist\'s Gratitude <=576 (capped, scaled by your own base stats) + ' + e.bonus + '.',
+        'Open the Myself tab once and the badge shows your own figure.'];
     const lines = [
       e.name, FFIR_STORYLET, '',
       'Airs of London ' + e.airs[0] + '-' + e.airs[1] + '.',
       e.ch ? 'Challenge: ' + (e.ch.narrow ? 'Narrow ' : 'Broad ') + e.ch.stat + ' (scales with your highway stats).'
         : 'No challenge (checkless).',
       'Trade-off: ' + e.gain + ' up, ' + e.loss + ' down.',
-      'Gives: Arborist\'s Gratitude <=576 (capped, scaled by your own highway stats) + ' + e.bonus + '.',
+    ].concat(gives, [
       e.unlock ? 'Also gives: ' + e.unlock + '.' : null,
-      e.realFailFraction ? 'Failure still pays 7/12 of the success value -- not the usual "less or nothing" shape.' : null,
+      e.realFailFraction ? 'Failure still pays 7/12 of the success value'
+        + (mine ? ' (' + ffirFailGratitude(mine.gain + e.bonus) + ')' : '') + ' -- not the usual "less or nothing" shape.' : null,
       'Arborist\'s Gratitude is personal (what you can cash in); Heartiness/Beauty are a SHARED, '
         + 'GLOBAL tree state everyone\'s actions move together, not your own tree\'s stats.',
-    ].filter(Boolean).join('\n');
-    return { text: festiveFirBadgeText(e), color: CAROUSEL_COLOR_PROGRESS, title: lines };
+    ]).filter(Boolean).join('\n');
+    return { text: festiveFirBadgeText(e, mine), color: CAROUSEL_COLOR_PROGRESS, title: lines };
   }
 
   function festiveFirStoryletSpec(key) {
@@ -42961,9 +43036,13 @@
   }
 
   function festiveFirRatings() {
+    const held = readFirStats();
     carouselRatings({
-      storylets: [FFIR_STORYLET], index: FFIR_INDEX, storyletSpec: festiveFirStoryletSpec, optionSpec: festiveFirSpec,
+      storylets: [FFIR_STORYLET], index: FFIR_INDEX, storyletSpec: festiveFirStoryletSpec,
+      optionSpec: function (e) { return festiveFirSpec(e, held); },
       cls: FFIR_CLASS, flag: FFIR_FLAG, branchCls: FFIR_BRANCH_CLASS, branchFlag: FFIR_BRANCH_FLAG,
+      // Your stats are part of every badge, and the age of the reading of every tooltip.
+      salt: '|' + (held ? held.stats.join('/') + '|' + (held.live ? 'live' : ageText(held.at)) : '-'),
     });
   }
 
@@ -45943,7 +46022,7 @@
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-03',
+    { year: 2026, checked: '2026-12-04',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
