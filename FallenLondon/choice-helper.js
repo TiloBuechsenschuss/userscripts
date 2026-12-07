@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.100
+// @version      1.101
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -46299,7 +46299,7 @@
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-04',
+    { year: 2026, checked: '2026-12-07',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '

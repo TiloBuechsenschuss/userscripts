@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-04
+updated: 2026-12-07
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -162,9 +162,9 @@ in game. Each answer goes into christmas.md's status log and its tables.
   Silas the Showman's bag of tricks (15–22 December), Mr Treats' 2026
   commission, the two new Frosted Debenture items, *The Undercrofts Ancillary*.
   **Capture:** storylet and option titles, and what each gives.
-- **Unknown:** which Advent door gives the *Kraken Clock* (a Home Comfort the
-  wiki files under "Advent Calendar", page created 2026-12-02); doors 1–3 do
-  not. **Matters:** only for the panel, if the doors are ever listed there.
+- **Unknown:** what moved *Balance of the Snowball Fight* from 66,397 (since
+  June) to 66,314 on 2026-12-06, weeks before the fight (29 December).
+  **Matters:** only if the 2026 fight runs differently from 2025's.
 - **Unknown:** whether the 2026 tree pays Gratitude by the same formula as
   2025's (it was fitted to 2025's reports). **Capture:** one Festive Fir
   action's Gratitude next to the badge.
