@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-04
-wiki_checked: 2026-12-04
-code: FallenLondon/choice-helper.js 1.99 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+updated: 2026-12-07
+wiki_checked: 2026-12-07
+code: FallenLondon/choice-helper.js 1.101 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,42 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-07 — fifth wiki pass (Choice Helper 1.101, loader 1.25)
+
+- Listed every wiki change from 2026-12-04 02:37 UTC up to the latest edit,
+  2026-12-07 03:11 UTC (135 edits on 102 pages, nearly all unrelated link
+  fixes after the 2026-12-04 patch notes).
+- **Unchanged:** every page a badge is built from, *Christmas (Guide)*, *Up
+  Close with a Festive Fir*, *Frosted Debenture*, the Mr Sacks and Mr Treats
+  guides. No badge figure changed. *A Festive Fir (Guide)* only corrected
+  "Whispered Secret" to "Whispered Hint" in its table (`FFIR_OPTIONS` already
+  says Whispered Hint).
+- **Still missing:** *Silas the Showman*, *Department of Parks and Game*,
+  *The Undercrofts Ancillary*, *Advent: A Calendar of Encounters/2026*, and
+  this year's two Debenture items. Nothing yet for the snowfall that starts
+  today (*SNOWBOUND!* and the hub unchanged since 2023 and 2025).
+- **Advent:** doors 4–6 recorded; each needs the door before it and pays a
+  little extra only on its own day:
+  - Door 4, *Participate in a bidding war* (280304): a Kraken Clock; 5
+    Withered Tentacles on the 4th. That answers the open question: the
+    **Kraken Clock** (Home Comfort, Watchful +3, Bizarre +2) is door 4's.
+  - Door 5, *Tolerate your Aunt (2026)* (280282): a Plate of Scandalously
+    Buttered Scones; a Vienna Opening on the 5th.
+  - Door 6, *Rouse yourself to search the house* (280307): an Unearthly
+    Fossil and a Crate of Expedition Supplies; 25 Nodules of Warm Amber on
+    the 6th.
+- **The tree:** *The Fir's Heartiness* 1,241,112 → 2,427,420 and *The Fir's
+  Beauty* 954,847 → 2,148,259 (2026-12-04 02:35 → 2026-12-07 03:09 UTC). It
+  closes at noon on the 8th.
+- **Snowballs:** *Balance of the Snowball Fight* moved for the first time
+  since June, 66,397 → 66,314 (2026-12-06 12:35 UTC). The 2026 fight is due
+  29 December; what moved it is **unknown**. Nothing changed in the code.
+- **Christmas cards (Fate):** the 100- and 50-Fate card options got their
+  game instructions filled in (wording only; the cards clear the friend's
+  menaces, raise Notability by 1 and send wine). No feature badges them.
+- Code: `XM_SEASONS[2026].checked` → 2026-12-07; `@version` 1.100 → 1.101,
+  loader 1.24 → 1.25.
 
 ### 2026-12-04 (later) — Festive Fir badge layout (Choice Helper 1.99, loader 1.23)
 
@@ -350,7 +386,7 @@ Cross-checks against the guide's own totals (pinned in the suite):
 ## Sources
 
 Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
-and re-checked on 2026-12-02, 2026-12-03 and 2026-12-04. The revision ID is what was last read, so a
+and re-checked on 2026-12-02, 2026-12-03, 2026-12-04 and 2026-12-07. The revision ID is what was last read, so a
 later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
@@ -364,14 +400,18 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | Snowballs on the Green | 1774822 | 2026-01-07 |
 | 'MR TREATS' RATWORK EMPORIUM!' | 1763262 | 2025-12-13 |
 | Explore the Festive Season | 1763018 | 2025-12-09 |
-| Advent: A Calendar of Encounters | 1826290 (was 1826130 on 2026-12-01) | 2026-12-03 |
+| Advent: A Calendar of Encounters | 1826442 (was 1826130 on 2026-12-01) | 2026-12-07 |
+| Participate in a bidding war (door 4) | 1826325 | 2026-12-07 |
+| Tolerate your Aunt (2026) (door 5) | 1826381 | 2026-12-07 |
+| Rouse yourself to search the house (door 6) | 1826443 | 2026-12-07 |
+| Balance of the Snowball Fight/History | 1826446 | 2026-12-07 |
 | Attend a disturbance (door 2) | 1826298 (was 1826238) | 2026-12-04 |
 | Up Close with a Festive Fir: comment "Gratitude Gain" (CommentStreams page 125777) | — | 2026-12-04 |
 | Catch a flying tin (2026) (door 3) | 1826292 | 2026-12-03 |
-| Kraken Clock | 1826252 | 2026-12-02 |
+| Kraken Clock | 1826327 (was 1826252) | 2026-12-07 |
 | Hinterland Scrip-Making | 1826245 | 2026-12-02 |
-| The Fir's Heartiness/History | 1826321 | 2026-12-04 |
-| The Fir's Beauty/History | 1826320 | 2026-12-04 |
+| The Fir's Heartiness/History | 1826524 | 2026-12-07 |
+| The Fir's Beauty/History | 1826525 | 2026-12-07 |
 | Frosted Debenture | 1762971 | 2025-12-08 |
 | Mr Treats (Guide) | 1804825 | 2026-08-05 |
 | A Festive Fir (Guide) | 1774254 | 2025-12-29 |
@@ -392,7 +432,7 @@ Snowballs options, the Mr Treats options, the hub's Fate options, the twelve
 *Days of Advent*, *A Tree in Hastings Place*, *A Snowball in Spite!*,
 *Incarnadine Fur Robe*, *Putting the Pieces Together: the Taste of Lacre*.
 
-Not on the wiki on 2026-12-01, 2026-12-02 or 2026-12-03: *Silas the Showman*,
+Not on the wiki on 2026-12-01, 2026-12-02, 2026-12-03 or 2026-12-07: *Silas the Showman*,
 *Department of Parks and Game*, *The Undercrofts Ancillary*,
 *Advent: A Calendar of Encounters/2026*.
 
