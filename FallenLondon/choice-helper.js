@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.101
+// @version      1.102
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -444,8 +444,8 @@
  *     In the Bone Market every bone shows the pennies and attributes it adds, from a failure to a
  *     success, and every buyer what they pay, what it scales with, and whether they fall to Bone
  *     Market Exhaustion.
- *     Every professional job shows the Invoices it pays and the Services Rendered it earns, every
- *     payout what it costs; and every Hearts’ Game accomplice card shows the Progress or
+ *     Every professional job shows the Invoices it pays, the menace a failure adds ("fail Scandal
+ *     +2") and the Services Rendered it earns, every payout what it costs; and every Hearts’ Game accomplice card shows the Progress or
  *     Preparation each action makes and the Preparation the advanced one needs, with the rewards
  *     from the Page priced in Exploits. Each recruit card in the draft shows the accomplice's
  *     class, the stat their checks test and the most Progress they can make, and each Counterplay
@@ -26299,10 +26299,13 @@
   // faction. Payment for Services Rendered spends Invoices, and five Services of
   // one faction, on goods.
   //
-  // **What the badge says.** On a job, the Invoices a success and a failure pay
-  // and the Services it earns ("Invoices +410? / +200 · Services: Hell +1"): the
-  // Services are what decide which payout you can take at all, so they are on
-  // the badge, after the pay. Every job has TWO challenges, a broad one on a
+  // **What the badge says.** On a job, the Invoices a success and a failure pay,
+  // the menace a failure adds, and the Services it earns ("Invoices +410? / +200
+  // · fail Scandal +2 · Services: Hell +1"): the Services are what decide which
+  // payout you can take at all, so they are on the badge, after the pay. A
+  // failure's menace is on it too, in the file's usual "fail" wording, because
+  // twenty-three jobs cost a menace on a failure and the rest cost nothing, and a
+  // badge showing only the 200 would read the two the same. Every job has TWO challenges, a broad one on a
   // primary stat and a narrow one on the profession's skill; both are in the
   // tooltip. A payout shows its cost and what it pays.
   //
@@ -26312,8 +26315,11 @@
   // row's `guide` says what the guide has: the twelve specialist jobs whose
   // narrow challenge the pages give as 12 and the guide as 13, a Monster-Hunter
   // job at Dangerous 180 where the guide has 140, and a Licentiate job paying 450
-  // where the guide has 410. Corrections go in PROF_JOBS and PROF_PAYMENTS and
-  // nowhere else.
+  // where the guide has 410. The failure menaces were checked again against every
+  // job page on 2026-12-09: all matched but Deal with Peach Brandy pirates, whose
+  // Suspicion had been left out (the page gives it as "+2? CP", amount
+  // unconfirmed; the tooltip says so). Corrections go in PROF_JOBS and
+  // PROF_PAYMENTS and nowhere else.
 
   const PROF_FAIL_INVOICES = 200;
 
@@ -26371,7 +26377,7 @@
     ['Midnighter', 'Infiltrate Scottish politics', [40, 60], 'Shadowy', 180, 'A Player of Chess', 4, 410, 200, null, 'Scandal +2 CP', 'Discovered: the Balmoral Dumbwaiter', null],
     ['Midnighter', 'Destablise the Khanate', [50, 70], 'Shadowy', 140, 'A Player of Chess', 10, 410, 200, null, 'Suspicion +2 CP', 'Khaganian Safe-Conduct', null],
     ['Midnighter', 'Exploit God’s Editors', [60, 100], 'Shadowy', 90, 'A Player of Chess', 0, 320, 200, null, null, null, null],
-    ['Midnighter', 'Deal with Peach Brandy pirates', [80, 100], 'Shadowy', 140, 'A Player of Chess', 10, 410, 200, 'The Gracious Widow', null, 'Notability 5', null],
+    ['Midnighter', 'Deal with Peach Brandy pirates', [80, 100], 'Shadowy', 140, 'A Player of Chess', 10, 410, 200, 'The Gracious Widow', 'Suspicion +2 CP (the page marks the 2 as unconfirmed)', 'Notability 5', null],
     ['Midnighter', 'Corrupt a rival network', [1, 50], 'Shadowy', 200, 'A Player of Chess', 12, 450, 200, null, null, 'the Iniquitor specialisation', 'broad 200, narrow 13, 450 pennies'],
     ['Midnighter', 'Manipulate a European power', [70, 100], 'Shadowy', 180, 'A Player of Chess', 4, 410, 200, 'The Great Game', null, 'the Iniquitor specialisation', null],
     ['Midnighter', 'Take confession from a Bohemian Intelligencer', [10, 40], 'Watchful', 140, 'A Player of Chess', 10, 410, 200, 'Bohemians', null, 'the Letheologist specialisation', null],
@@ -26392,7 +26398,8 @@
     const name = r[0] === 'Licentiate' && /^The /.test(r[1]) ? '‘' + r[1] + '’' : r[1];
     return { storylet: 'The Business of a ' + r[0], profession: r[0], name: name, airs: r[2],
       ch: { stat: r[3], diff: r[4] }, narrow: { stat: r[5], diff: r[6], narrow: true }, win: r[7], lose: r[8],
-      services: r[9], failGives: r[10], needs: r[11], guide: r[12], kind: 'job' };
+      services: r[9], failGives: r[10], failTag: r[10] && r[10].replace(/ CP\b.*$/, ''),
+      needs: r[11], guide: r[12], kind: 'job' };
   });
 
   //   cost      Invoices it spends; `services` the faction whose five Services it spends.
@@ -26451,6 +26458,7 @@
       return e.cost + (e.services ? ' + ' + e.services + ' ×5' : '') + ' → ' + e.tag;
     }
     return 'Invoices +' + e.win + CAROUSEL_MARK_CHALLENGE + ' / +' + e.lose
+      + (e.failTag ? ' · fail ' + e.failTag : '')
       + (e.services ? ' · Services: ' + e.services + ' +1' : '');
   }
 

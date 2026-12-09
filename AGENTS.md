@@ -2370,7 +2370,11 @@ navigation. Two consequences:
   /Bones table, with every option page parsed for the pennies as the cross-check; four rows follow the
   page. **Professional Activities** (`professional-activities`, `PROF_JOBS`, `PROF_PAYMENTS`): 66 jobs
   GENERATED from the six *The Business of a …* storylets and their option pages, checked against the
-  guide's per-profession tables; the fourteen disagreements carry `guide`. **Hearts' Game**
+  guide's per-profession tables; the fourteen disagreements carry `guide`. A job's badge also names the
+  menace a failure adds (`· fail Scandal +2`, from `failTag`, the row's `failGives` cut at " CP"),
+  between the pay and the Services; the 23 failure menaces were re-checked against every job page on
+  2026-12-09 and *Deal with Peach Brandy pirates* gained its Suspicion +2 (the page writes "+2?").
+  **Hearts' Game**
   (`hearts-game`, `HG_ACTIONS`, `HG_REWARDS`): the 50 accomplice cards' basic and advanced actions
   (Progress, Prep gained, Prep needed, Counterplay, the Tolerance rule) from the option pages, the hand
   ranked by Progress with a formula counting as nothing; the Page of Quills rewards with the guide's
@@ -4089,7 +4093,8 @@ Confirmed live by the author:
   the Counterplay cards are titled *Counterplay: Evasion* (no number) in the game, and whether *Answer
   the door* is the Sanction option's title as shown.
   **(4) Professional Activities.** Which of page and guide is right on the fourteen jobs that disagree,
-  and whether the Licentiate's quoted titles match.
+  and whether the Licentiate's quoted titles match; and whether *Deal with Peach Brandy pirates* really
+  adds Suspicion +2 on a failure (the page has "+2?").
 
 - The **Hunter's Keep, Mutton Island and Venderbight badges** (added 2026-09-17). Nothing seen in the
   game. Report first, in order:
