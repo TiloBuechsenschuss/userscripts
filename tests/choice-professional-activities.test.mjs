@@ -165,9 +165,32 @@ check('two specialist jobs per specialisation',
     c[e.needs] = (c[e.needs] || 0) + 1; return c;
   }, {})).every((n) => n === 2), true);
 
-check('badges', ['Officiate a Wedding', 'Recover an infernal artifact', 'In souls', 'In Rostygold']
+check('badges', ['Officiate a Wedding', 'Recover an infernal artifact', 'Bring balance to a fragile ecosystem',
+  'Deal with Peach Brandy pirates', 'In souls', 'In Rostygold']
   .map((n) => api.profSpec(row(n)).text),
-['Invoices +410? / +200', 'Invoices +410? / +200 · Services: Hell +1', '1600 + Hell ×5 → Portfolio + Souls ×175', '500 → Rostygold']);
+['Invoices +410? / +200 · fail Nightmares +2', 'Invoices +410? / +200 · Services: Hell +1',
+  'Invoices +410? / +200 · fail Wounds +2 · Services: Hell +1',
+  'Invoices +410? / +200 · fail Suspicion +2 · Services: The Gracious Widow +1',
+  '1600 + Hell ×5 → Portfolio + Souls ×175', '500 → Rostygold']);
+
+// Re-checked against every job page on 2026-12-09: 23 jobs add a menace on a
+// failure, always +2 CP of one of four.
+check('the jobs whose failure adds a menace, by menace',
+  jobs.filter((e) => e.failGives).reduce((c, e) => { const m = e.failTag.split(' ')[0]; c[m] = (c[m] || 0) + 1; return c; }, {}),
+  { Nightmares: 6, Scandal: 7, Wounds: 7, Suspicion: 3 });
+
+check('every failure menace is one of four, at +2 CP, and its badge says so',
+  jobs.filter((e) => e.failGives).filter((e) => !/^(Scandal|Wounds|Nightmares|Suspicion) \+2 CP\b/.test(e.failGives)
+    || !api.profSpec(e).text.includes(' · fail ' + e.failTag)).map((e) => e.name), []);
+
+check('a job with no failure menace says nothing of one',
+  jobs.filter((e) => !e.failGives && / fail /.test(api.profSpec(e).text)).map((e) => e.name), []);
+
+check('the failure menace sits between the pay and the Services',
+  api.profSpec(row('Repair a Memory Palace')).text, 'Invoices +410? / +200 · fail Nightmares +2 · Services: The Great Game +1');
+
+check('the tooltip carries the failure menace in full',
+  api.profSpec(row('Deal with Peach Brandy pirates')).title.includes('Failure: Invoices +200, Suspicion +2 CP (the page marks the 2 as unconfirmed).'), true);
 
 check('the tooltip names both challenges, the Airs and the guide\'s disagreement',
   (() => { const t = api.profSpec(row('Engineer a fortification')).title;
