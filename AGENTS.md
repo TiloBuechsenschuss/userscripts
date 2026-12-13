@@ -2988,6 +2988,18 @@ navigation. Two consequences:
   the other item Refines assumed the same). Left out: the
   Virtue pick, the Finish, and the five one-action options (stage 4 of the plan).
 
+  **Flute Street** (`flute-street`, `FS_OPTIONS`, added 2026-12-13; filed under London; badges only, no panel). The Fate-locked
+  Rubbery quarter: Time Passing in Flute Street (TP) rises by 2 CP a success and 1 CP a failure; options at TP 0–6 do nothing else,
+  at 7–8 they also pay, at 9 one pays and resets TP. **The badge** is what a success gives, in short words (`FS_SHORT`): `+2 TP?`
+  at 0–6, then the payout (`Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP`), then what it spends as `−` parts,
+  a Favour last. No ranking: the guide prices none of them. The +2 TP of the 7–8 options is in the tooltip only. **Matching** reuses
+  `phfCardImage` / `phfBranches`: an untitled row needs the open storylet's picture AND the option's, because option pictures repeat
+  inside Flute Street (`whispered_secret`, `magnifyingglass`); a titled row goes by title alone. **The gate** is the greeting,
+  `FS_AREAS` = *Flute Street*, the wiki's name and **not captured**. **Traps:** a failure is three claims (a menace, +1 TP alone, or
+  the guide's `?`, `failUnknown`); the Direful Reflection needs two Appalling Secrets and takes one; the Underground Organ takes
+  all Rubbery Favours (7, the cap) and is the one TP 9 option that does not reset TP. Left out: the trip in and out, and the
+  historical Horticultural Show option. 23 options. Research: `docs/superpowers/research/2026-09-29-fate-locked-guides.md` §8.
+
   **Candlefinder Canvassing** (`candlefinder-canvassing`, `CANDLEFINDER_CANVASSING_OPTIONS`, and `candlefinder-flit`,
   `CANDLEFINDER_FLIT_OPTIONS`; replaced `candlefinder-clay-men` on 2026-11-24; both filed under Airs of London; no panel, by the
   user's decision). Canvassing is the step a Candlefinder case sends you to between scenes: raise Detecting... to 8, then the closer
@@ -4496,6 +4508,11 @@ Confirmed live by the author:
   Refine), the greeting, all nine Refine titles, Generate options hidden at 100+ MP, Refine options hidden at 20+ Balance. Still to report: **(1) A failed item Refine** other than Extraordinary Implication -- does it still take the items
   (assumed; seen for Implications and for the MP Refines). The panel's quality reading is confirmed (2026-11-14): all five `WW_QUALITIES` names read off the Myself tab.
 
+- **Flute Street** (`flute-street`, added 2026-12-13). Nothing seen in game. Report first: **(1) The greeting** -- `FS_AREAS` says
+  *Flute Street*; if the sidebar says anything else, nothing is badged. **(2) The pictures** -- an option with no badge, with its
+  storylet's and its own picture file name. **(3) The titles** -- each tooltip quotes the one the game shows, to copy into
+  `FS_OPTIONS`. **(4) What a failure at TP 9 does** -- the guide has only `?`.
+
 - **Candlefinder Canvassing** (`candlefinder-canvassing`, `candlefinder-flit`, added 2026-11-24). **Seen in game 2026-11-24:** the
   Clay Men heading and the badges on *Patch up an injured Clay Man*; Patch up's Dangerous 150 (from an 86% chance at 217); the Flit
   greeting; locked options are hidden, not greyed. Report first: **(1) The Servants and Dockers headings and option titles** --
@@ -5464,6 +5481,9 @@ Current tests:
   game, matched by title alone; the badge texts and that the word alone carries the quality; tooltip certain levels, odds, caps,
   net; the gate in all greeting states, by the captured storylet heading with no greeting, one match not enough, an unlisted option
   no veto, leaving clears; and the Wisp-Ways / Whisker-Ways separation from Philosofruits on the shared crowd2.
+- `tests/choice-flute-street.test.mjs` — 5 / 6 / 12 options by TP stage, no picture pair twice; every badge text; `?` exactly on the
+  challenges; the three failure claims; the Reflection's two Secrets needed and one taken; the gate in all three greeting states;
+  one option picture on two storylets giving two rows; and a filled-in title winning over the pictures.
 - `tests/choice-christmas.test.mjs` — `christmas` and `mr-sacks`: rows per storylet and per day; every pail option uses the pail;
   no two rows in one storylet share a title once punctuation is gone (aliases included); the ToL arithmetic (caps, the Monocle's
   "only at 5 or below", Eat it's expected value at three levels, Mix it's failure branch, the Boar's window, the Tears' one in five,

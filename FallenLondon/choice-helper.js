@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.102
+// @version      1.103
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -714,6 +714,10 @@
  *     and pails they give, the Day 4 investigations with their Fate and final reward. A Christmas panel behind ⚙ UX has
  *     this year's dates, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
  *     your level, what the Sea sells, the twelve days and the investigations, and what is not on the wiki yet.
+ *     (28) Flute Street, the Fate-locked Rubbery quarter. Each option shows what a success gives: "+2 TP?" while it only
+ *     raises Time Passing in Flute Street (0 to 6), then its payout ("Rubbery Skull ×1? · Secret ×5 · …"), with what it
+ *     spends as a "−" part. The tooltip has the full names, the challenge, the failure and what the option needs. The wiki
+ *     records only pictures, so an option is matched by its own and its storylet's, under the Flute Street greeting.
  * Everything the panels and badges know about you off the Myself, Possessions and Agents tabs goes through one reader:
  *   each feature registers what it wants off which tab, one Refresh (or one automatic refresh) loads each tab once and
  *   hands it to every feature, so every panel is as fresh as the one whose Refresh was pressed, and walking onto Myself
@@ -49664,6 +49668,220 @@
     ]);
   }
 
+  // === Flute Street (Fate: The key to Flute Street) ========================
+  //
+  // The Rubbery Men's quarter under London. Every action raises Time Passing in
+  // Flute Street (TP): +2 CP on a success, +1 CP on a failure. At TP 0–6 that is
+  // all an option does, at 7–8 it also pays, and at 9 one option pays and ends
+  // the cycle, setting TP back to 0.
+  //
+  // **What the badge says.** What a success gives, in short, as the guide's
+  // Reward column has it: "+2 TP?" at TP 0–6, where nothing else is paid, and
+  // the payout after that ("Rubbery Skull ×1? · Secret ×5 · …"; the +2 TP every
+  // 7–8 option also gives is left to the tooltip). "?" is a challenge, a "−" part
+  // is what the option spends, and a Favour comes last. No ranking: the guide
+  // prices none of these, and the one it singles out (the Rubbery Skull) is
+  // capped at one held. Colour is the kind of row (FS_COLOR); the words carry
+  // it without the colour.
+  //
+  // **Matching.** Like Philosofruits: the content is Fate-locked and the wiki
+  // has no storylet or option pages, only the guide's two PICTURES per option.
+  // Pictures are reused even inside Flute Street (magnifyingglass on two
+  // storylets, whispered_secret on two more), so an untitled row needs both the
+  // opened storylet's picture and the option's own. A titled row goes by its
+  // title alone; the tooltip of an untitled one quotes what the game shows.
+  //
+  // **The gate is the greeting, for every row.** FS_AREAS is the place's wiki
+  // name, NOT a captured greeting: if it is wrong nothing is badged at all, and
+  // FS_AREAS is the one place to fix it.
+  //
+  // Transcribed from Flute Street (Guide), "Choices", fetched through the API on
+  // 2026-12-13. Left out: the trip there and back (the guide pictures none of
+  // its options) and the Horticultural Show's one-off (historical).
+  // Corrections -- and titles, once read off the game -- go in FS_OPTIONS and
+  // nowhere else.
+
+  // UNCONFIRMED: the wiki's name for the area, not a capture.
+  const FS_AREAS = ['Flute Street'];
+  const FS_TP = 'Time Passing in Flute Street';
+
+  // Badge words for names too long for a badge.
+  const FS_SHORT = {
+    'Whispered Hint': 'Hint', 'Appalling Secret': 'Secret', 'Cryptic Clue': 'Clue',
+    'Extraordinary Implication': 'Implication', 'Foxfire Candle Stub': 'Foxfire',
+    'Relic of the Second City': '2nd City Relic', 'Relic of the Third City': '3rd City Relic',
+    'Relic of the Fourth City': '4th City Relic', 'Nodule of Deep Amber': 'Deep Amber',
+    'Nodule of Warm Amber': 'Warm Amber', 'Whisper-Satin Scrap': 'Whisper-Satin',
+    'Location of an Underground Organ': 'Underground Organ',
+    'In Possession of a Peculiar Personal Enhancement': 'Peculiar Enhancement',
+  };
+
+  // A row: storylet picture, option picture, TP stage, the Watchful difficulty
+  // (null: no challenge) and the items a success gives ([name, count]). In `o`:
+  // `cp`, [[quality, CP]] it raises; `spends`, [[name, count]]; `factions`;
+  // `clears`, a quality it removes; `needs`, requirements in words; `fail`, the
+  // menace a failure raises by 1 CP. `fail: null` is "the guide records only the
+  // +1 TP", `failUnknown` is its "?": different claims. `kind` picks the colour,
+  // `keepsTp` is the one ending that does not reset TP, `note` a line of advice
+  // from the guide, `title` the option's name once read off the game.
+  function fsOpt(storylet, image, stage, watchful, gives, o) {
+    return Object.assign({
+      storylet: storylet, image: image, title: null, stage: stage, watchful: watchful, gives: gives,
+      cp: [], spends: [], factions: [], clears: null, needs: [], fail: null,
+      failUnknown: stage === '9' && watchful != null, kind: stage === '0–6' ? 'time' : 'pay', keepsTp: false, note: null,
+    }, o);
+  }
+
+  const FS_OPTIONS = [
+    fsOpt('door', 'amberhouse', '0–6', 110, [], { fail: 'Nightmares' }),
+    fsOpt('amber', 'magnifyingglass', '0–6', 110, [], { fail: 'Nightmares' }),
+    fsOpt('flutestreet', 'coral', '0–6', 110, [], { fail: 'Nightmares' }),
+    fsOpt('waves3', 'fluke', '0–6', 110, [],
+      { note: 'The only option at this stage for which the guide records no Nightmares on a failure.' }),
+    fsOpt('rubberyman3', 'magnifyingglass', '0–6', 110, [], { fail: 'Nightmares' }),
+
+    fsOpt('amberhouse', 'empresschild', '7–8', 115, [['Whispered Hint', 145]], { fail: 'Wounds' }),
+    fsOpt('amber', 'rubberdog', '7–8', 115, [['Rubbery Skull', 1], ['Appalling Secret', 5], ['Cryptic Clue', 35]], {
+      cp: [['Shapeling Arts', 1]], fail: 'Nightmares',
+      note: 'You can hold only one Rubbery Skull. It trades for 125 Nightsoil of the Bazaar in the Bone Market, '
+        + 'which the guide calls the profitable part of Flute Street. Also the one option here that raises Shapeling Arts.',
+    }),
+    fsOpt('amber', 'bone13', '7–8', 220, [['Helical Thighbone', 1], ['Appalling Secret', 5]],
+      { needs: ['Route: The Bone Market'], fail: 'Nightmares', note: 'The thighbone is for rubbery skeletons.' }),
+    fsOpt('flutestreet', 'rubberskull', '7–8', 110,
+      [['Relic of the Second City', 2], ['Relic of the Third City', 4], ['Relic of the Fourth City', 10]],
+      { fail: 'Nightmares' }),
+    fsOpt('fluke', 'rubberyman3', '7–8', 110, [['Cryptic Clue', 70]]),
+    fsOpt('rubberyman3', 'whispered_secret', '7–8', 110, [['Whispered Hint', 140]]),
+
+    fsOpt('amberhouse', 'clayman3', '9', null, [['Cryptic Clue', 300]]),
+    fsOpt('amberhouse', 'succubus', '9', null, [['Nodule of Deep Amber', 600], ['Nodule of Warm Amber', 1]],
+      { needs: ['no Your very own Infernal Contract'] }),
+    fsOpt('flutestreet', 'fossil', '9', 117, [['Unearthly Fossil', 1], ['Appalling Secret', 5], ['Cryptic Clue', 7],
+      ['Extraordinary Implication', 2]], { note: 'The guide lists the fossil as “up to 1”.' }),
+    fsOpt('fluke', 'whispered_secret', '9', 117, [['Appalling Secret', 5], ['Extraordinary Implication', 2]]),
+    fsOpt('rubberyman3', 'flutestreet', '9', 117, [['Cryptic Clue', 61], ['Extraordinary Implication', 2]]),
+    fsOpt('rubberyman3', 'lipsblack', '9', null, [['Nodule of Deep Amber', 200], ['Whisper-Satin Scrap', 4]],
+      { factions: [['Favours: Rubbery Men', 1]], needs: ['Favours: Rubbery Men below 7'] }),
+    fsOpt('rubberdog', 'demeter', '9', 110, [['Rubbery Hound', 1]], {
+      spends: [['Foxfire Candle Stub', 100]], kind: 'once',
+      needs: ['Foxfire Candle Stub ×100', 'Making Progress in the Labyrinth of Tigers 16'],
+      note: 'The hound is a Companion, Watchful +2.',
+    }),
+    // It needs two Secrets but takes one: the guide states both.
+    fsOpt('rubberdog', 'declaim', '9', 120, [['Direful Reflection', 1]], {
+      spends: [['Extraordinary Implication', 2], ['Appalling Secret', 1], ['Sudden Insight', 1]],
+      needs: ['Extraordinary Implication ×2', 'Appalling Secret ×2', 'Sudden Insight ×1'],
+    }),
+    fsOpt('device', 'eyebrow', '9', 117, [['Appalling Secret', 7], ['Extraordinary Implication', 2]]),
+    fsOpt('device', 'device', '9', null, [],
+      { cp: [['In Possession of a Peculiar Personal Enhancement', 10]], spends: [['Fate', 100]], kind: 'fate' }),
+    fsOpt('device', 'bloodstain', '9', null, [],
+      { clears: 'Weeping Scar', spends: [['Fate', 10]], needs: ['a Weeping Scar', 'no Seeking Mr Eaten’s Name'], kind: 'fate' }),
+    // "Costs all Rubbery favours", and it needs 7, the most you can hold.
+    fsOpt('flukes', 'cavelake', '9', null, [['Location of an Underground Organ', 1]], {
+      factions: [['Favours: Rubbery Men', -7]], keepsTp: true, kind: 'once',
+      needs: ['Favours: Rubbery Men 7', 'Renown: Rubbery Men 40', 'no Location of an Underground Organ'],
+      note: 'The organ is a Weapon, Persuasive +10 and Bizarre +1.',
+    }),
+  ];
+
+  // Time only, a payout, a one-off, Fate. Never the only carrier: the badge text
+  // names TP, the item or the Fate.
+  const FS_COLOR = { time: '#4a5560', pay: '#1b6f5c', once: '#7a5a14', fate: '#5f4b8b' };
+  const FS_CLASS = 'fl-ux-flute-street';
+  const FS_FLAG = 'flUxFluteStreet';
+
+  function fsHere() {
+    const strip = function (n) { return normalizeName(n).replace(/^the /, ''); };
+    const area = strip(currentArea());
+    return !!area && FS_AREAS.some(function (a) { return strip(a) === area; });
+  }
+
+  function fsName(name, short) {
+    return (short && FS_SHORT[name]) || name;
+  }
+
+  function fsCount(p, short) {
+    return fsName(p[0], short) + ' ×' + p[1];
+  }
+
+  // What a success gives, in the order the badge prints it.
+  function fsGains(row, short) {
+    const out = row.gives.map(function (p) { return fsCount(p, short); });
+    row.cp.forEach(function (p) { out.push(fsName(p[0], short) + ' +' + p[1] + ' CP'); });
+    if (row.clears) out.push((short ? 'clears ' : 'removes every ') + row.clears);
+    if (row.stage !== '9' && (!short || !out.length)) out.push(short ? '+2 TP' : FS_TP + ' +2 CP');
+    return out;
+  }
+
+  function fsOptionText(row) {
+    const parts = fsGains(row, true);
+    if (row.watchful != null) parts[0] += CAROUSEL_MARK_CHALLENGE;
+    row.spends.forEach(function (p) {
+      parts.push(p[0] === 'Fate' ? '−' + p[1] + ' Fate' : '−' + fsCount(p, true));
+    });
+    row.factions.forEach(function (f) { parts.push(f[0] + ' ' + carouselSigned(f[1])); });
+    return parts.join(' · ');
+  }
+
+  function fsOptionSpec(row, seen) {
+    const gains = fsGains(row, false).concat(row.factions.filter(function (f) { return f[1] > 0; })
+      .map(function (f) { return f[0] + ' +' + f[1]; }));
+    const lines = [row.title || seen || 'The option pictured ' + row.image,
+      'Flute Street · ' + FS_TP + ' (TP) ' + row.stage, '',
+      (row.watchful != null ? 'Success: ' : 'Gives: ') + gains.join(', ') + '.'];
+    const costs = row.spends.map(function (p) { return p[0] === 'Fate' ? p[1] + ' Fate' : fsCount(p, false); })
+      .concat(row.factions.filter(function (f) { return f[1] < 0; }).map(function (f) { return 'all your ' + f[0]; }));
+    if (costs.length) lines.push('Costs: ' + costs.join(', ') + '.');
+    if (row.needs.length) lines.push('Needs: ' + row.needs.join(', ') + '.');
+    if (row.watchful != null) {
+      lines.push('Challenge: Broad Watchful ' + row.watchful + ', certain at ' + broadCertainAt(row.watchful) + '.');
+      lines.push('Failure: ' + (row.failUnknown ? 'not recorded by the guide.'
+        : FS_TP + ' +1 CP' + (row.fail ? ', ' + row.fail + ' +1 CP' : '') + '.'));
+    } else {
+      lines.push('No challenge.');
+    }
+    if (row.note) lines.push('', row.note);
+    lines.push('');
+    if (row.stage === '0–6') {
+      lines.push('All five options at this stage pay the same: they only pass the time. Payouts start at TP 7.');
+    } else if (row.stage === '7–8') {
+      lines.push('Every option at this stage also gives +2 CP TP. At TP 9 you take one last option, then start over or leave.');
+    } else {
+      lines.push(row.keepsTp ? 'The guide says this one does not reset TP.'
+        : 'Ends the cycle: TP goes back to 0. A full cycle is at least 24 actions; leaving takes 5, coming back 10.');
+    }
+    if (!row.title) {
+      lines.push('', 'Matched by its picture (' + row.image + ', on the storylet pictured ' + row.storylet
+        + '); the option’s title is not recorded yet.'
+        + (seen ? ' The game shows “' + seen + '”: that is the title to copy into FS_OPTIONS.' : ''));
+    }
+    return { text: fsOptionText(row), color: FS_COLOR[row.kind], title: lines.join('\n') };
+  }
+
+  // A row by its title, else (untitled rows only) by both pictures.
+  function fsFindRow(name, storyletKey, key) {
+    const n = normalizeName(name);
+    const titled = n ? FS_OPTIONS.find(function (r) { return r.title && normalizeName(r.title) === n; }) : null;
+    if (titled) return titled;
+    if (!storyletKey || !key) return null;
+    return FS_OPTIONS.find(function (r) { return !r.title && r.storylet === storyletKey && r.image === key; }) || null;
+  }
+
+  function fluteStreetRatings() {
+    const here = fsHere();
+    const root = here ? document.querySelector('.storylet-root__heading') : null;
+    const storyletKey = root ? phfCardImage(root, 'after') : null;
+    phfBranches().forEach(function (b) {
+      const row = root ? fsFindRow(b.name, storyletKey, b.key) : null;
+      attachBadge(b.head, {
+        cls: FS_CLASS, flag: FS_FLAG, value: b.name + '|' + (b.key || '-') + '@' + (here ? storyletKey || '-' : 'away'),
+        spec: row ? fsOptionSpec(row, b.name) : null, place: 'after',
+      });
+    });
+  }
+
   // === The Whisker-Ways (Fate: A Dream of a Thousand Tails) ===============
   //
   // A dream-myth activity: pick a Ratty Virtue (Cunning, Invention or
@@ -50505,6 +50723,8 @@
     // Matched by picture too (the wiki has no option pages), and gated by a count:
     // at least two options on screen must be the activity's own.
     { name: 'whisker-ways', run: wwRatings },
+    // Matched by picture as well: the open storylet's and the option's, under the Flute Street greeting.
+    { name: 'flute-street', run: fluteStreetRatings },
   ];
 
   // === switches (tm-fl-ui-settings) ======================================
@@ -50526,7 +50746,7 @@
       'publishing-newspaper', 'war-of-assassins', 'wars-of-illusion', 'foreign-posting',
       'temple-club', 'attending-party', 'missing-woman', 'wilmots-business', 'brawling-dockers',
       'assembling-skeleton', 'professional-activities', 'hearts-game', 'relickers', 'the-stacks',
-      'the-marrow', 'spending-secrets', 'philosofruits',
+      'the-marrow', 'spending-secrets', 'philosofruits', 'flute-street',
     ],
     'Airs of London': [
       'airs-of-london', 'the-hunt-is-on', 'running-battle', 'casing', 'fascinating', 'inspired',

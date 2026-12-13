@@ -112,3 +112,12 @@ rows by comparing the card art with the wiki files: *A Philosophy Close to Home*
 `Argument.png`, *The Deeper Wisp-Ways* = `Jungle.png`. The screenshot shows no greeting, so `PHF_AREAS` is still unconfirmed,
 though a card named *The Deeper Wisp-Ways* makes the Wisp-Ways likely.
 
+## 8. Flute Street reopened (2026-12-13)
+
+Built at the user's request (`flute-street`, `FS_OPTIONS`), since matching by picture has been confirmed in game for
+Philosofruits. The user's decisions: match by picture; take *Flute Street* as the greeting for now, unconfirmed; the badge is
+`+2 TP` at Time Passing 0–6 and a short summary of what the option gives after that. Badges only, no panel.
+
+The guide gives two pictures per option, the storylet's and the option's. Option pictures repeat between storylets, the pair
+never does, so an untitled row needs both. Correction to §1: the guide's table is 23 storylet options, not cards (it says
+Flute Street has no opportunity deck).
