@@ -20,7 +20,7 @@ Work in this order. Items marked **TRAP** are the ones that get skipped.
 
 1. **Pick the host by whose URL survives.** The host keeps its path and `@downloadURL`;
    the other file is deleted and its installers are stranded. Prefer the host that other
-   files already name (in `AGENTS.md`, in another script's comments) and the one with more
+   files already name (in `AGENTS.md` or `docs/dev/`, in another script's comments) and the one with more
    tests — repointing one test file beats repointing three.
 2. **List top-level declarations in both** and resolve every collision before splicing:
    ```sh
@@ -67,7 +67,7 @@ Work in this order. Items marked **TRAP** are the ones that get skipped.
     `@version` by hand** — `bump-loaders.mjs` deliberately skips a loader you already
     edited. Check whether the `@match` union still needs the absorbed script's pages (it
     usually does — the host inherited them).
-12. **TRAP — update `AGENTS.md`, not just `README.md`.** `AGENTS.md` documents invariants
+12. **TRAP — update `AGENTS.md` and `docs/dev/<game>/`, not just `README.md`.** They document invariants
     by filename and will now describe something that no longer exists. `README.md` needs
     the table row removed *and* a row added to **"Merged / removed scripts"** naming the
     host and the version that first carried the feature.
@@ -89,7 +89,7 @@ Work in this order. Items marked **TRAP** are the ones that get skipped.
 3. **Re-add the `@require`** in its original position in the loader.
 4. **Do not roll the loader `@version` back** if other changes still ride on it.
 5. **Drop that row from README's "Merged / removed scripts" table** — the file exists
-   again — and restore whatever `AGENTS.md` invariant the merge had rewritten.
+   again — and restore whatever `AGENTS.md` or `docs/dev/` invariant the merge had rewritten.
 6. **Re-verify the invariant the split restores.** If two files are meant to hold
    byte-identical copies of a function, diff them and prove it.
 

@@ -15,8 +15,8 @@ Advice lives in `choice-helper.js`; `ux-enhancers.js` keeps the quality-of-life 
 the "⚙ UX" launcher and the Factions panel. The two were one file until UX Enhancers 3.0.
 A panel added here reaches the launcher's menu through `window.__flUxPanels`, and a helper
 both files carry (the Myself/Possessions scrapes, the cache, `h`, `UI`, `TH`/`TD`) must be
-changed in **both** — `fl-shared-helpers.test.mjs` fails otherwise. AGENTS.md's Fallen
-London section has the whole contract between them.
+changed in **both** — `fl-shared-helpers.test.mjs` fails otherwise.
+`docs/dev/fallen-london/architecture.md` has the whole contract between them.
 
 Fallen London is a React SPA with one URL. Nothing you inject survives a re-render, so
 the whole script is a `FEATURES` registry re-run by a `requestAnimationFrame`-debounced
@@ -59,7 +59,7 @@ banks state needs a `keep`. `check.mjs` and `tests/fl-ui-settings.test.mjs` fail
 A feature that needs a figure off Myself, Possessions or Agents does **not** read or refresh the
 tab itself. Write its bank function (scan in, `saveCache`, return whether it kept anything) and
 register it right below with `wantTab('myself' | 'possessions' | 'agents', bankX)`. The tab reader
-(AGENTS.md, "The tab reader") then hands it every reading, from the tab on screen, a hidden frame or
+(`docs/dev/fallen-london/architecture.md`, "The tab reader") then hands it every reading, from the tab on screen, a hidden frame or
 the other script's frame, and one refresh serves every feature. A panel that shows such a figure
 calls `const busy = autoRefreshTabs(ctx, stale, ['myself', ...])` in its render, naming the tabs it
 shows (that also gets it redrawn when a tab goes by, and `busy` is true only while one of those is loading) and `refreshTabsNow()` from its Refresh button. A badge that needs a fresh reading calls
@@ -250,9 +250,10 @@ Work in this order. **TRAP** marks the ones that get skipped.
     loader's `@version` in `all-in-one/fallen-london.js` by hand (`bump-loaders.mjs` skips a
     loader you already edited). Extend the feature write-up in the block comment right after `// ==/UserScript==` (keep the
     `@description` tag itself one short line — never grow it), the
-    `choice-helper.js` row in `README.md`, and `AGENTS.md` — the feature's own section, an
-    entry in the test-file list, and a line in the **"Not verified in-game"** list saying
-    exactly what a player should report back. Leave `@downloadURL` alone; the path did not
+    `choice-helper.js` row in `README.md`, and `docs/dev/fallen-london/` — the feature's own
+    section in the file of its group (`london.md`, `zailing.md`, …), an entry in `tests.md`, and a
+    line in the **"Not verified in-game"** list in `in-game-status.md` saying exactly what a player
+    should report back. Nothing about a single feature goes into `AGENTS.md`. Leave `@downloadURL` alone; the path did not
     change.
 
 ## Verify
@@ -271,7 +272,7 @@ false failures.
 `check.mjs` loads the script against a stub DOM and audits the wiring the tests do not:
 every `run` and `render` is callable, every panel actually builds, no two features share a
 badge class or dataset flag, every roster suite lists exactly the registered features and
-panels, a new feature has a suite and an `AGENTS.md` write-up, no `GM_*` under
+panels, a new feature has a suite and a `docs/dev/fallen-london/` write-up, `AGENTS.md` stays short and names every `docs/dev/` file, no `GM_*` under
 `@grant none`, and `@version` bumped on both the script and the loader. Pass
 `--feature <name>` to scope the coverage check.
 

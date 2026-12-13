@@ -59,7 +59,7 @@ loaded first. `tests/kol-ui-settings.test.mjs` fails if they differ.
 | `kolUiSettingsGear()` | in the menu: add the gear once |
 
 The block calls `getButtonRow()`, which is **not** inside it. Every script that carries the block
-also needs the shared menu-row helper (see `AGENTS.md`, "The shared menu button row"); the three
+also needs the shared menu-row helper (see `docs/dev/kingdom-of-loathing/architecture.md`, "The shared menu button row"); the three
 copies of `getButtonRow()` (iotm, daily-checklist, quest-helper) must be byte-identical too, and
 the test checks that as well.
 

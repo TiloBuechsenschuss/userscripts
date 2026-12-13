@@ -57,10 +57,27 @@ That first recorder was not kept. Its successor is
 (written 2026-11-24), which does the same and also records markup. Capture
 guides for specific questions sit beside it.
 
+## Third-party sources
+
+**Third-party sources.** These are snapshots of someone else's project: each says the date it
+was read and the commit, and **a live check against that repository is recommended** before
+relying on it, since it may have changed since.
+
+- **FL Small Mercies** (<https://github.com/lensvol/fl-small-mercies>, a Fallen London browser
+  extension, MIT; read 2026-11-24 at commit `0ca935a`, committed 2026-11-06, version 3.5.0;
+  check the live repo before relying on it). It makes no API calls of its own: it wraps the
+  page's `XMLHttpRequest` and reads, and sometimes rewrites, the game's own API replies,
+  catching the boot-time `/api/character/myself` with a `document-start` script. What it does,
+  feature by feature, and what that could mean for faster data loading here:
+  `docs/fl-small-mercies/reference.md`. What its source implies about the game (extra
+  endpoints, `choosebranch` reply messages, page facts): `okf/fallen-london/fl-small-mercies.md`,
+  all *assumed* until a capture of ours confirms it. Analysis only so far (2026-11-24): no script
+  uses any of it.
+
 ## Related code
 
 - `FallenLondon/ux-enhancers.js`: the `equipment-optimizer` feature reads all of
-  this (see the section in `AGENTS.md`).
+  this (see the section in `docs/dev/fallen-london/ux-enhancers.md`).
 - `tests/ux-equipment-optimizer.test.mjs`: pins the numbers in
   [challenges.md](challenges.md) and [equipment.md](equipment.md) with values
   from the capture.

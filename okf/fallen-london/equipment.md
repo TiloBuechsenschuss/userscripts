@@ -72,7 +72,7 @@ ToolOfTheTrade, Adornment, Luggage, Crew.
 - The `myself` reply does **not** say what is worn. Its `isOutfit` flag is not
   it: 56 items were flagged, against 16 worn.
 - The Possessions page marks the worn item `.equipped-item` (see the
-  `equipment-helper` section of `AGENTS.md`); the API is the way to read it
+  `equipment-helper` section of `docs/dev/fallen-london/ux-enhancers.md`); the API is the way to read it
   without opening that page.
 
 ## Equipping

@@ -257,20 +257,40 @@ if (head != null) {
 
 // --- 7. a NEW feature has to be written up ----------------------------------
 //
-// Only new ones. AGENTS.md documents the features that carry judgement, and
+// Only new ones. docs/dev/fallen-london/ documents the features that carry judgement, and
 // some of the older background jobs are described without being named; going
 // back and renaming them is not this check's business.
 if (registries && head != null) {
   const before = new Set(
     [...head.matchAll(/\{\s*name:\s*'([^']+)',\s*run:/g)].map((m) => m[1]));
   const fresh = registries.FEATURES.map((f) => f.name).filter((n) => !before.has(n));
-  const agents = readFileSync(join(repo, 'AGENTS.md'), 'utf8');
+  const writeUps = readdirSync(join(repo, 'docs', 'dev', 'fallen-london'))
+    .filter((f) => f.endsWith('.md') && f !== 'tests.md' && f !== 'in-game-status.md')
+    .map((f) => readFileSync(join(repo, 'docs', 'dev', 'fallen-london', f), 'utf8')).join('\n');
   for (const name of fresh) {
-    if (!agents.includes(name)) {
-      fail('AGENTS.md', 'the new feature "' + name + '" is not written up there');
+    if (!writeUps.includes('`' + name + '`')) {
+      fail('docs/dev/fallen-london/', 'the new feature "' + name + '" is not written up there');
     }
   }
   if (fresh.length) note('new since HEAD: ' + fresh.join(', '));
+}
+
+// --- 8. AGENTS.md stays a short entry point ---------------------------------
+//
+// It was half a megabyte until 2026-12-13, when the notes moved to docs/dev/.
+// A file there that AGENTS.md does not name is a file nobody will read.
+const AGENTS_MAX = 25 * 1024;
+const agentsText = readFileSync(join(repo, 'AGENTS.md'), 'utf8');
+if (Buffer.byteLength(agentsText) > AGENTS_MAX) {
+  fail('AGENTS.md', 'is ' + Buffer.byteLength(agentsText) + ' bytes, over ' + AGENTS_MAX
+    + ': move the notes to docs/dev/');
+}
+for (const game of readdirSync(join(repo, 'docs', 'dev'))) {
+  for (const f of readdirSync(join(repo, 'docs', 'dev', game))) {
+    if (!agentsText.includes('docs/dev/' + game + '/' + f)) {
+      fail('AGENTS.md', 'does not name docs/dev/' + game + '/' + f);
+    }
+  }
 }
 
 // --- report -----------------------------------------------------------------
