@@ -47,6 +47,7 @@ bearer token, every endpoint seen and its reply shapes), `challenges.md` (broad 
 chances, the 10% floor and 100% cap, how to infer what the game does not send),
 `equipment.md` (slots, item bonuses, effective versus base level, equipping),
 `agents-tab.md` (the `/agents` tab's markup and how Choice Helper reads it),
+`choice-helper-size.md` (the script's size and speed: measurements, and a parked plan for a minified build),
 `christmas.md` (the Christmas features' coverage, sources with wiki revision IDs, and a dated status log),
 `fl-small-mercies.md` (API facts read out of a third-party extension's source; all *assumed*,
 see below) and `open-questions.md` (what has not been captured).
