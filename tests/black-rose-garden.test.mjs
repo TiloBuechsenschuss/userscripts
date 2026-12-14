@@ -184,6 +184,13 @@ const kinds = { 1: { k: 'chest' }, 2: { k: 'monster' }, 3: { k: 'fountain' }, 4:
 check('poi order: free items, fights, fountains, chests, unknown last',
   api.roseSortedForms([1, 2, 3, 4, 5, 6, 7, 8].map(poiForm), kinds).map((f) => f.i),
   [4, 6, 7, 2, 5, 3, 1, 8]);
+const named = { 1: { k: 'monster', label: 'Fight rose golem' },
+  2: { k: 'monster', label: 'Fight giant flamingo statue' }, 3: { k: 'food', label: 'Take the bowl' },
+  4: { k: 'monster', label: 'Fight rose golem' }, 5: { k: 'monster', label: 'Fight rose garden gnome' },
+  6: { k: 'monster', label: 'Fight giant flamingo statue' }, 7: { k: 'monster' } };
+check('poi order: same monsters sit together, groups in page order',
+  api.roseSortedForms([1, 2, 3, 4, 5, 6, 7].map(poiForm), named).map((f) => f.i),
+  [3, 1, 4, 2, 6, 5, 7]);
 
 // --- the copy in iotm.js: the two files must not drift apart ---------
 check('map section found in both files', iotmMap.length > 1000 && standaloneMap.length > 1000, true);
