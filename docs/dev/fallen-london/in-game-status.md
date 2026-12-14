@@ -771,10 +771,13 @@ Confirmed live by the author:
   Refine), the greeting, all nine Refine titles, Generate options hidden at 100+ MP, Refine options hidden at 20+ Balance. Still to report: **(1) A failed item Refine** other than Extraordinary Implication -- does it still take the items
   (assumed; seen for Implications and for the MP Refines). The panel's quality reading is confirmed (2026-11-14): all five `WW_QUALITIES` names read off the Myself tab.
 
-- **Flute Street** (`flute-street`, added 2026-12-13). Nothing seen in game. Report first: **(1) The greeting** -- `FS_AREAS` says
-  *Flute Street*; if the sidebar says anything else, nothing is badged. **(2) The pictures** -- an option with no badge, with its
-  storylet's and its own picture file name. **(3) The titles** -- each tooltip quotes the one the game shows, to copy into
-  `FS_OPTIONS`. **(4) What a failure at TP 9 does** -- the guide has only `?`.
+- **Flute Street** (`flute-street`, added 2026-12-13). **Confirmed in game 2026-12-14** (before the EPA was added): the feature
+  works -- the greeting gate (`FS_AREAS` = *Flute Street*) and matching options by their storylet's and their own picture, so
+  badges appear. Still to report: **(2) The pictures** -- any option that shows no badge, with its storylet's and its own picture
+  file name. **(3) The titles** -- each tooltip quotes the one the game shows, to copy into
+  `FS_OPTIONS`. **(4) What a failure at TP 9 does** -- the guide has only `?`. **(5) The EPA (added 2026-12-14)** -- whether
+  holding a Rubbery Skull really stops the option giving another (the tooltip's "already holding" figure assumes so), what the
+  fossil's "up to 1" depends on, and whether the Tentacled Servant still pays 125 Nightsoil for a skull.
 
 - **Candlefinder Canvassing** (`candlefinder-canvassing`, `candlefinder-flit`, added 2026-11-24). **Seen in game 2026-11-24:** the
   Clay Men heading and the badges on *Patch up an injured Clay Man*; Patch up's Dangerous 150 (from an 86% chance at 217); the Flit

@@ -590,7 +590,10 @@ What each suite pins, and when to extend it.
   no veto, leaving clears; and the Wisp-Ways / Whisker-Ways separation from Philosofruits on the shared crowd2.
 - `tests/choice-flute-street.test.mjs` — 5 / 6 / 12 options by TP stage, no picture pair twice; every badge text; `?` exactly on the
   challenges; the three failure claims; the Reflection's two Secrets needed and one taken; the gate in all three greeting states;
-  one option picture on two storylets giving two rows; and a filled-in title winning over the pictures.
+  one option picture on two storylets giving two rows; and a filled-in title winning over the pictures. EPA: every item has a
+  price entry making exactly one claim; the skull's 125 Scrip against the wiki's stated 62.5 Echoes; Bazaar prices agree with
+  `AOL_PRICE` and `LAB_INV_PRICES`; an EPA on exactly the rows giving only priced items, before the Favour; `≈` and `≤` on
+  exactly the right rows; the tooltip's breakdown and its reason where there is no EPA.
 - `tests/choice-christmas.test.mjs` — `christmas` and `mr-sacks`: rows per storylet and per day; every pail option uses the pail;
   no two rows in one storylet share a title once punctuation is gone (aliases included); the ToL arithmetic (caps, the Monocle's
   "only at 5 or below", Eat it's expected value at three levels, Mix it's failure branch, the Boar's window, the Tears' one in five,
