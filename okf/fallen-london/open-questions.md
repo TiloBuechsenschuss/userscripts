@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-07
+updated: 2026-12-14
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -155,19 +155,21 @@ in game. Each answer goes into christmas.md's status log and its tables.
 - **Unknown:** whether a ToL gain's cap behaves as the wiki's `cap = N` says
   (the gain stops at N, partial gains allowed). **Capture:** a pail option
   taken one below its cap with a two-level gain (Eat it at 4).
-- **Unknown:** the 2026 content with no wiki page: the Department of Parks and
-  Game's tree (1–8 December; probably still *Up Close with a Festive Fir*,
-  since the Fir's world qualities have been live and climbing since
-  2026-12-01, but are its options 2025's?),
-  Silas the Showman's bag of tricks (15–22 December), Mr Treats' 2026
-  commission, the two new Frosted Debenture items, *The Undercrofts Ancillary*.
-  **Capture:** storylet and option titles, and what each gives.
+- **Unknown:** the 2026 content with no wiki page (as of 2026-12-14): Silas
+  the Showman's bag of tricks (15–22 December), *The Undercrofts Ancillary*.
+  **Capture:** storylet and option titles, and what each gives. (The tree was
+  *Up Close with a Festive Fir*; Mr Treats' gloves and the Debenture items are
+  now on the wiki and in the code.)
+- **Unknown:** the Looking-Glass Gloves' bonuses (Mr Treats, 2026): the wiki
+  names Glasswork, Dangerous and Watchful but not the amounts. **Capture:**
+  the item's tooltip once it arrives, around 25 December.
 - **Unknown:** what moved *Balance of the Snowball Fight* from 66,397 (since
   June) to 66,314 on 2026-12-06, weeks before the fight (29 December).
   **Matters:** only if the 2026 fight runs differently from 2025's.
 - **Unknown:** whether the 2026 tree pays Gratitude by the same formula as
   2025's (it was fitted to 2025's reports). **Capture:** one Festive Fir
-  action's Gratitude next to the badge.
+  action's Gratitude next to the badge. The 2026 tree closed on 8 December,
+  so unless one was noted then, this waits for the next tree.
 - **Unknown:** Snowballs on the Green's 2026 figures (the rows are 2025's).
 - **Unknown:** the Noman's ToL price by date in 2027. **Meanwhile:** the wiki's
   formula (0.8 × day − 0.25, at most 15, changing 09:00 UTC).

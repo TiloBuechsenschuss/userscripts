@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-07
-wiki_checked: 2026-12-07
-code: FallenLondon/choice-helper.js 1.101 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+updated: 2026-12-14
+wiki_checked: 2026-12-14
+code: FallenLondon/choice-helper.js 1.105 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,53 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-14 — sixth wiki pass (Choice Helper 1.105, loader 1.29)
+
+- Listed every wiki change from 2026-12-07 03:11 UTC up to 2026-12-14 (324
+  edits on 238 pages). The user asked for a "Hallowmas" pass; it was read as
+  Christmas. The only Hallowmas edits were a new *Hallowmas (Highlight)* page
+  and a link fix on the Hallowmas item comparison, nothing the code uses.
+- **Mr Treats' 2026 commission:** *Place an order for a pair of sparkling
+  gloves (12 FATE)* (option 280202, page 1826986) on *'MR TREATS' RATWORK
+  EMPORIUM!'* (1826969). It starts a short story (*Seven Years' Bad Luck*
+  = 1) that "will progress across the festive season and conclude around
+  Christmas" with **Looking-Glass Gloves** (Gloves, 1826979), which raise
+  Glasswork, Dangerous and Watchful; the amounts are commented out on the
+  wiki. Locked once you have the story quality or the gloves. **Badged**
+  `Fate 12: Looking-Glass Gloves (Gloves)`, with and without "(12 FATE)".
+- **Frosted Debenture 2026 items** (1826565): *Chilly Chesterfield* (Home
+  Comfort; Persuasive +2, Respectable +1, Insubstantial +1; 1826557) and
+  *Parasitic Devotees* (Crew; Dangerous +1, Bizarre +1, Chthonosophy +1,
+  Nightmares +1; 1826556). Added to the panel's Fate equipment.
+- **The tree is settled:** the hub (*Explore the Festive Season*, 1826555)
+  gained *Read a dispatch from the Gazette* (1826608), free, Advent days 1–7
+  only, which sent players to "A Festive Fir" until 12:00 UTC on 8 December.
+  So 2026's Parks and Game tree was *Up Close with a Festive Fir*, as
+  assumed, and the user saw the `festive-fir` badges work. The dispatch is
+  gone, so it is not badged. The Fir histories got their final values on
+  2026-12-08.
+- **Advent** (1826966): doors 7–13 recorded; each needs the door before and
+  pays extra only on its own day: 7 Rat of Glory (+Mourning Candle), 8
+  *Scoop up a pail of lacre* an Unusual Pail of So-Called Snow (+Aeolian
+  Scream), 9 Darkdrop Coffee (+25 Inkling of Identity), 10 Devilbone Die
+  (+Queer Soul), 11 Cellar of Wine (+25 Bottle of Morelways 1872), 12 Mr
+  Sacks' Surplus Sack (+5 Tale of Terror!!), 13 Fragment of the Tragedy
+  Procedures (+5 Dubious Testimony). Still not badged.
+- **Other:** new 5-Fate cameo frames in *Mementos of London in the Snow*
+  (cosmetic); new sale options for an Evergreen Bough (Unsanctioned Relicker,
+  20 Secluded Addresses) and Mr Sacks' surplus sacks; *London's Season:
+  Christmas* went to 3 on 2026-12-07. *Christmas (Guide)* (1826978) and *Mr
+  Treats (Guide)* (1826974) added the gloves.
+- **Unchanged:** the pail, Sea, Wicket, *SNOWBOUND!*, Snowballs pages and the
+  Mr Sacks guide; *Balance of the Snowball Fight* has no edit since 1826446.
+  No existing badge figure changed.
+- **Still missing:** *Silas the Showman* (from 15 Dec), *Department of Parks
+  and Game*, *The Undercrofts Ancillary*, *Advent: A Calendar of
+  Encounters/2026*, and the gloves' bonus amounts.
+- Code: the Mr Treats row (rows on that storylet 4 → 5), its storylet note,
+  the panel's Debenture and Mr Treats lines, `XM_SEASONS[2026]` (`checked`
+  2026-12-14; `unknown` now Silas, the Undercrofts and the gloves' amounts).
 
 ### 2026-12-07 — fifth wiki pass (Choice Helper 1.101, loader 1.25)
 
@@ -302,7 +349,7 @@ option reads `Fate: …`. Storylet headings get a label (`Mr Sacks · Day 2`,
 | *Penstock's Wicket* | 4 | 5 Jan – 29 Jan | badged |
 | *A Sundered Sea* | 14 | 5 Jan – 29 Jan | badged |
 | *Snowballs on the Green* (Spite) | 4 | 29 Dec – 5 Jan | badged with **2025's** figures |
-| *'MR TREATS' RATWORK EMPORIUM!'* | 4 (proprietor + 3 older commissions) | 13 – 25 Dec | badged; the 2026 commission is not |
+| *'MR TREATS' RATWORK EMPORIUM!'* | 5 (proprietor + 4 commissions, 2026's gloves included) | 13 – 25 Dec | badged |
 | *Explore the Festive Season* (the hub) | 5 | 7 Dec – 29 Jan | badged |
 | *Advent: A Calendar of Encounters* | 0 (heading label only) | 1 Dec – 1 Jan | doors not badged (one a day, nothing to choose) |
 
@@ -370,11 +417,9 @@ Cross-checks against the guide's own totals (pinned in the suite):
 
 | Content | Window (2026) | Why not | What it would take |
 |---|---|---|---|
-| Advent doors | 1 Dec – 1 Jan | one door a day, so no choice to rank; the wiki records them as they open (doors 1–3 by 2026-12-03) | a badge naming the door's gift, if wanted |
-| Department of Parks and Game's tree in Hastings Place | 1 – 8 Dec | no 2026 storylet page; the Fir world qualities are live and climbing (2026-12-03), so probably *Up Close with a Festive Fir*, which `festive-fir` badges with 2025's options | confirm the heading and whether the options changed |
+| Advent doors | 1 Dec – 1 Jan | one door a day, so no choice to rank; the wiki records them as they open (doors 1–13 by 2026-12-13) | a badge naming the door's gift, if wanted |
 | Silas the Showman's bag of tricks | 15 – 22 Dec | new in 2026; no wiki page | storylet and option titles and rewards |
-| Mr Treats' 2026 commission | 13 – 25 Dec | not on the wiki | its option title and item |
-| The two new Frosted Debenture items | from 7 Dec | not on the wiki | item names (the panel lists 2024's and 2025's) |
+| Looking-Glass Gloves' bonus amounts | from 25 Dec | the wiki names the three qualities, not the amounts | the amounts, for the badge tooltip |
 | *The Undercrofts Ancillary* (claiming a Debenture) | from 7 Dec | no wiki page | its options |
 | The Oracle of the Lintel: Reprise (25 FATE) | season | wiki records no effects | its effects, and whether its title differs from the free one |
 | *Noman's Progress* card (18 options) | January | out of scope for the first version | transcribe from its option pages |
@@ -386,12 +431,12 @@ Cross-checks against the guide's own totals (pinned in the suite):
 ## Sources
 
 Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
-and re-checked on 2026-12-02, 2026-12-03, 2026-12-04 and 2026-12-07. The revision ID is what was last read, so a
+and re-checked on 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07 and 2026-12-14. The revision ID is what was last read, so a
 later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
 |---|---|---|
-| Christmas (Guide) | 1826203 (was 1786778 on 2026-12-01) | 2026-12-01 |
+| Christmas (Guide) | 1826978 (1826203 on 2026-12-07) | 2026-12-13 |
 | 12 Days of Mr Sacks (Guide) | 1819280 | 2026-10-12 |
 | Unusual Pail of So-Called Snow (the pail's option list) | 1774670 | 2026-01-05 |
 | A Sundered Sea | 1774686 | 2026-01-05 |
@@ -400,7 +445,7 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | Snowballs on the Green | 1774822 | 2026-01-07 |
 | 'MR TREATS' RATWORK EMPORIUM!' | 1763262 | 2025-12-13 |
 | Explore the Festive Season | 1763018 | 2025-12-09 |
-| Advent: A Calendar of Encounters | 1826442 (was 1826130 on 2026-12-01) | 2026-12-07 |
+| Advent: A Calendar of Encounters | 1826966 (1826442 on 2026-12-07) | 2026-12-13 |
 | Participate in a bidding war (door 4) | 1826325 | 2026-12-07 |
 | Tolerate your Aunt (2026) (door 5) | 1826381 | 2026-12-07 |
 | Rouse yourself to search the house (door 6) | 1826443 | 2026-12-07 |
@@ -412,8 +457,15 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | Hinterland Scrip-Making | 1826245 | 2026-12-02 |
 | The Fir's Heartiness/History | 1826524 | 2026-12-07 |
 | The Fir's Beauty/History | 1826525 | 2026-12-07 |
-| Frosted Debenture | 1762971 | 2025-12-08 |
-| Mr Treats (Guide) | 1804825 | 2026-08-05 |
+| Frosted Debenture | 1826565 (1762971 on 2026-12-07) | 2026-12-07 |
+| Chilly Chesterfield | 1826557 | 2026-12-07 |
+| Parasitic Devotees | 1826556 | 2026-12-07 |
+| Mr Treats (Guide) | 1826974 (1804825 on 2026-12-07) | 2026-12-13 |
+| 'MR TREATS' RATWORK EMPORIUM!' | 1826969 | 2026-12-13 |
+| Place an order for a pair of sparkling gloves (12 FATE) | 1826986 | 2026-12-13 |
+| Looking-Glass Gloves | 1826979 | 2026-12-13 |
+| Explore the Festive Season | 1826555 | 2026-12-07 |
+| Read a dispatch from the Gazette | 1826608 | 2026-12-08 |
 | A Festive Fir (Guide) | 1774254 | 2025-12-29 |
 | The Noman | 1401924 | 2024-11-11 |
 | Eat it | 1401951 | 2024-11-11 |
@@ -432,7 +484,7 @@ Snowballs options, the Mr Treats options, the hub's Fate options, the twelve
 *Days of Advent*, *A Tree in Hastings Place*, *A Snowball in Spite!*,
 *Incarnadine Fur Robe*, *Putting the Pieces Together: the Taste of Lacre*.
 
-Not on the wiki on 2026-12-01, 2026-12-02, 2026-12-03 or 2026-12-07: *Silas the Showman*,
+Not on the wiki on 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-07 or 2026-12-14: *Silas the Showman*,
 *Department of Parks and Game*, *The Undercrofts Ancillary*,
 *Advent: A Calendar of Encounters/2026*.
 
@@ -480,9 +532,8 @@ each is in [open-questions.md](open-questions.md#christmas).
 - Read the in-game answers to the [open questions](open-questions.md#christmas)
   and fix titles or names in `XMAS_OPTIONS` / `SACKS_OPTIONS` /
   `XM_QUALITIES`.
-- Re-check the wiki as the season goes: the Parks and Game tree
-  (by 8 Dec), Mr Treats' 2026 commission (13 Dec), Silas (15 Dec), Debenture
-  items, Snowballs 2026 (29 Dec). Record each re-check here with revision IDs.
+- Re-check the wiki as the season goes: Silas (15 Dec), the Looking-Glass
+  Gloves' amounts (around 25 Dec), Snowballs 2026 (29 Dec). Record each re-check here with revision IDs.
 - Possibly: Noman's Progress, the urchins' pail purchase, the Advent doors.
 
 ## Next Christmas

@@ -198,7 +198,7 @@ const perStorylet = (rows) => {
 check('Christmas rows per storylet',
   perStorylet(api.XMAS_OPTIONS),
   { 'A Pail of So-Called Snow': 14, 'Use your Tears of the Bazaar': 1, 'SNOWBOUND!': 4, "Penstock's Wicket": 4,
-    'A Sundered Sea': 14, 'Snowballs on the Green': 4, "'MR TREATS' RATWORK EMPORIUM!'": 4,
+    'A Sundered Sea': 14, 'Snowballs on the Green': 4, "'MR TREATS' RATWORK EMPORIUM!'": 5,
     'Explore the Festive Season': 5 });
 
 check('Mr Sacks rows per day', api.SACKS_DAYS.map((d, i) => api.SACKS_OPTIONS.filter((e) => e.day === i + 1).length),
@@ -301,8 +301,9 @@ check('Sea badges say what the Taste of Lacre buys; the Noman\'s is today\'s pri
     'ToL −8 → a Noman']);
 check('Mr Treats and the hub carry the Fate price',
   [badge("'MR TREATS' RATWORK EMPORIUM!'", 'Enquire about the dancing shoes', null),
+    badge("'MR TREATS' RATWORK EMPORIUM!'", 'Place an order for a pair of sparkling gloves', null),
     badge('Explore the Festive Season', 'Accept a house call from Penstock', null)],
-  ['Fate 12: Metronomic Pumps (Boots)', 'Fate 30: Frosted Debenture']);
+  ['Fate 12: Metronomic Pumps (Boots)', 'Fate 12: Looking-Glass Gloves (Gloves)', 'Fate 30: Frosted Debenture']);
 
 const sk = (day, name) => api.sacksSpec(sacks(day, name)).text;
 check('Mr Sacks badges: Taste of Lacre, Masters CP and pails first, then the faction tail',

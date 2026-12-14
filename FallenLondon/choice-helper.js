@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.104
+// @version      1.105
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -45566,14 +45566,15 @@
   // Not badged, and why:
   //   * The 2026 Advent doors: each day has one door, the day's only new
   //     option, so there is nothing to choose between. The wiki records them
-  //     as they open (doors 1-3 by 3 December).
-  //   * The two 2026 events the announcement adds -- the Department of Parks
-  //     and Game's tree in Hastings Place (1-8 December) and Silas the
-  //     Showman's bag of tricks (15-22 December): no wiki page exists for
-  //     either. If the tree reuses "Up Close with a Festive Fir", the
-  //     festive-fir feature badges it already.
-  //   * Mr Treats' 2026 commission and the two new Frosted Debenture items:
-  //     not on the wiki yet. The three older commissions are badged.
+  //     as they open (doors 1-13 by 13 December).
+  //   * Silas the Showman's bag of tricks (15-22 December), new in 2026: no
+  //     wiki page yet. (The announcement's other new event, the Department
+  //     of Parks and Game's tree, was "Up Close with a Festive Fir", which
+  //     the festive-fir feature badges: the hub's Gazette dispatch sent
+  //     players to "A Festive Fir" until 12:00 UTC on 8 December.)
+  //   * The 2026 Frosted Debenture items (Chilly Chesterfield, Parasitic
+  //     Devotees) are traded at The Undercrofts Ancillary, which has no wiki
+  //     page; the panel lists them.
   //   * The Oracle of the Lintel: Reprise (25 FATE): no recorded effects; if
   //     the game shows it under the same title as the free Reprise, both
   //     carry the free one's badge, and its tooltip says so.
@@ -45759,7 +45760,7 @@
       needs: 'A Direful Reflection (used up)',
       gives: 'Blackmail Material, 0–4 Intriguing Snippets and about 26–36 Stolen Correspondence; one step to the '
         + 'Fisher-Kings.' }),
-    // --- Mr Treats (12 Fate each; the 2026 commission is not on the wiki) ---
+    // --- Mr Treats (12 Fate each) ---
     xmRow(XM_TREATS, 'Seek out the proprietor', { badge: 'meet Mr Treats', gives: 'Tracking Mister Treats: the '
       + 'shop’s wares open.' }),
     xmRow(XM_TREATS, 'Express an interest in the equine automaton', { fate: 12, badge: 'Amber Automaton (Transport)',
@@ -45771,6 +45772,12 @@
     xmRow(XM_TREATS, 'Enquire about the dancing shoes', { fate: 12, badge: 'Metronomic Pumps (Boots)',
       aliases: ['Enquire about the dancing shoes (12 FATE)'],
       gives: 'Starts a short story that ends on Christmas Day with Metronomic Pumps (Boots).' }),
+    // 2026's commission (option page fetched 2026-12-14): its page says the
+    // story concludes "around Christmas"; the gloves' bonuses are not recorded.
+    xmRow(XM_TREATS, 'Place an order for a pair of sparkling gloves', { fate: 12, badge: 'Looking-Glass Gloves (Gloves)',
+      aliases: ['Place an order for a pair of sparkling gloves (12 FATE)'],
+      gives: 'Starts a short story (Seven Years’ Bad Luck) that ends around Christmas with Looking-Glass Gloves '
+        + '(Gloves: Glasswork, Dangerous and Watchful; the amounts are not on the wiki yet). New in 2026.' }),
     // --- Explore the Festive Season (the hub) -------------------------------
     xmRow(XM_FESTIVE, 'Your path is blocked!', { badge: 'Pail +1 (snowdrift)', pail: 1,
       gives: 'Opens SNOWBOUND!: clear the drift for a pail. It falls again every week with Time, the Healer.' }),
@@ -45917,8 +45924,8 @@
   XMAS_STORYLET_NOTES[XM_SNOWBALLS] = ['Snowballs', 'The urchins’ lacre war. Payouts scale with your base Persuasive '
     + 'and are better for the side that is losing; the winning side’s supporters get a bonus at the end. The '
     + 'figures are 2025’s.'];
-  XMAS_STORYLET_NOTES[XM_TREATS] = ['Mr Treats', 'Open 13–25 December. Each commission is 12 Fate and ends on '
-    + 'Christmas Day with a piece of equipment. This year’s new one is not on the wiki yet.'];
+  XMAS_STORYLET_NOTES[XM_TREATS] = ['Mr Treats', 'Open 13–25 December. Each commission is 12 Fate and ends around '
+    + 'Christmas Day with a piece of equipment. This year’s new one is the Looking-Glass Gloves.'];
   XMAS_STORYLET_NOTES[XM_FESTIVE] = ['Christmas', 'The season’s hub. The Christmas panel behind ⚙ UX has the 2026 dates.'];
   XMAS_STORYLET_NOTES[XM_ADVENT] = ['Advent', 'One door a day at noon UTC until the 25th. A door can be claimed '
     + 'until the end of the year, but opening it on its own day gives a little extra. Doors open in order: each needs the one '
@@ -46313,7 +46320,7 @@
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-07',
+    { year: 2026, checked: '2026-12-14',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
@@ -46332,11 +46339,10 @@
         ['29 January', 'Explore the Festive Season, the Days of Mr Sacks and Penstock’s Wicket close. Pails melt.'],
       ],
       unknown: [
-        'The Department of Parks and Game’s tree: no 2026 page yet. Last year’s tree qualities (A Tree in Hastings '
-          + 'Place, the Fir’s Heartiness and Beauty) are live again and climbing fast, so it is probably the old “Up '
-          + 'Close with a Festive Fir”, which the Festive Fir badges cover; its options may have changed.',
         'Silas the Showman’s bag of tricks (15–22 December): no wiki page yet, so nothing is badged.',
-        'Mr Treats’ new commission and the two new Frosted Debenture items: not on the wiki yet.',
+        'The Undercrofts Ancillary, where a Frosted Debenture is traded: no wiki page yet.',
+        'The Looking-Glass Gloves’ bonuses (Mr Treats, 2026): the wiki names Glasswork, Dangerous and Watchful '
+          + 'but not the amounts.',
       ] },
   ];
 
@@ -46510,14 +46516,17 @@
       section('Fate equipment', h('div', { css: 'font-size:12px;color:' + UI.text + ';line-height:1.6;' }, [
         h('div', null, ['Frosted Debenture (30 Fate, from 7 December): ', wikiLink('Vitiating Mantle'), ', ',
           wikiLink("Sapphir'd Funeral Barge"), ' (2024), ', wikiLink('Bronzewood Pillory'), ', ',
-          wikiLink('Senatorial Gauze'), ' (2025), and two new ones in 2026.']),
+          wikiLink('Senatorial Gauze'), ' (2025), ', wikiLink('Chilly Chesterfield'),
+          ' (Home Comfort: Persuasive +2, Respectable +1, Insubstantial +1) and ', wikiLink('Parasitic Devotees'),
+          ' (Crew: Dangerous +1, Bizarre +1, Chthonosophy +1, Nightmares +1), new in 2026.']),
         h('div', null, ['Mr Treats (12 Fate each, 13–25 December): ', wikiLink('Almost-Obedient Amber Automaton'),
-          ', ', wikiLink('Toxinbane Brooch'), ', ', wikiLink('Metronomic Pumps'), ', and one new commission in 2026.']),
+          ', ', wikiLink('Toxinbane Brooch'), ', ', wikiLink('Metronomic Pumps'), ' and, new in 2026, ',
+          wikiLink('Looking-Glass Gloves'), ' (Glasswork, Dangerous, Watchful).']),
         h('div', null, ['Paying Fate to clear the snowdrift gives an ', wikiLink('Incarnadine Fur Robe'),
           ' instead of a pail.']),
       ])),
       note(['Sources: ', wikiLink('Christmas (Guide)'), ', ', wikiLink('12 Days of Mr Sacks (Guide)'),
-        ' and the option pages, fetched 2026-12-01.']),
+        ' and the option pages, fetched 2026-12-01 and re-checked up to 2026-12-14.']),
     ]);
   }
 
