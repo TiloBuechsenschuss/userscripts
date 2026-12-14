@@ -612,10 +612,15 @@ Feature notes for the London group, plus the Economy panel.
   Rubbery quarter: Time Passing in Flute Street (TP) rises by 2 CP a success and 1 CP a failure; options at TP 0–6 do nothing else,
   at 7–8 they also pay, at 9 one pays and resets TP. **The badge** is what a success gives, in short words (`FS_SHORT`): `+2 TP?`
   at 0–6, then the payout (`Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP`), then what it spends as `−` parts,
-  a Favour last. No ranking: the guide prices none of them. The +2 TP of the 7–8 options is in the tooltip only. **Matching** reuses
+  then the **EPA** (added 2026-12-14, `FS_PRICE`, `fsEpa`), a Favour last. The EPA is what that one action's items fetch, success
+  only -- every option at a stage advances TP alike, so it compares like with like; it is not the activity's EPA (the guide's Raw
+  2.45, in the tooltip). Prices are the item pages' Bazaar sale, else Scrip (Thighbone, and the Rubbery Skull via 125 Nightsoil from
+  the Tentacled Servant, a second action) or Stuivers (Warm Amber) at the Economy panel's ratio, marked `≈`; `≤` where an unpriced
+  item is spent (the Reflection's Sudden Insight); a range for the guide's "up to 1" fossil (`upTo`); none where an item gained
+  has no price (Hound, organ). No ranking. The +2 TP of the 7–8 options is in the tooltip only. **Matching** reuses
   `phfCardImage` / `phfBranches`: an untitled row needs the open storylet's picture AND the option's, because option pictures repeat
   inside Flute Street (`whispered_secret`, `magnifyingglass`); a titled row goes by title alone. **The gate** is the greeting,
-  `FS_AREAS` = *Flute Street*, the wiki's name and **not captured**. **Traps:** a failure is three claims (a menace, +1 TP alone, or
+  `FS_AREAS` = *Flute Street*, the wiki's name, **confirmed in game 2026-12-14**. **Traps:** a failure is three claims (a menace, +1 TP alone, or
   the guide's `?`, `failUnknown`); the Direful Reflection needs two Appalling Secrets and takes one; the Underground Organ takes
   all Rubbery Favours (7, the cap) and is the one TP 9 option that does not reset TP. Left out: the trip in and out, and the
   historical Horticultural Show option. 23 options. Research: `docs/superpowers/research/2026-09-29-fate-locked-guides.md` §8.

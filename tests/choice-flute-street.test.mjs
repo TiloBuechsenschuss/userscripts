@@ -134,7 +134,7 @@ const noTimer = () => 0;
 const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { FS_OPTIONS, FS_COLOR, FS_CLASS, fsOptionText, fsOptionSpec, fsFindRow, fluteStreetRatings,'
+    'return { FS_OPTIONS, FS_COLOR, FS_CLASS, FS_PRICE, FS_GUIDE_EPA, AOL_PRICE, LAB_INV_PRICES, fsEpa, fsOptionText, fsOptionSpec, fsFindRow, fluteStreetRatings,'
     + ' phfImageKey, FEATURES, FEATURE_GROUPS, PANELS }; })();');
 const fn = new Function(
   'document', 'MutationObserver', 'requestAnimationFrame', 'getComputedStyle', 'console',
@@ -171,18 +171,55 @@ check('every row pays something past TP 6, and nothing before',
 
 check('TP 0–6: every option says +2 TP and nothing else',
   rows.filter((r) => r.stage === '0–6').map(api.fsOptionText), Array(5).fill('+2 TP?'));
-check('TP 7–8: what it gives', rows.filter((r) => r.stage === '7–8').map(api.fsOptionText), [
-  'Hint ×145?', 'Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP', 'Helical Thighbone ×1? · Secret ×5',
-  '2nd City Relic ×2? · 3rd City Relic ×4 · 4th City Relic ×10', 'Clue ×70?', 'Hint ×140?']);
-check('TP 9: what it gives, then what it spends, a Favour last', rows.filter((r) => r.stage === '9').map(api.fsOptionText), [
-  'Clue ×300', 'Deep Amber ×600 · Warm Amber ×1', 'Unearthly Fossil ×1? · Secret ×5 · Clue ×7 · Implication ×2',
-  'Secret ×5? · Implication ×2', 'Clue ×61? · Implication ×2',
-  'Deep Amber ×200 · Whisper-Satin ×4 · Favours: Rubbery Men +1', 'Rubbery Hound ×1? · −Foxfire ×100',
-  'Direful Reflection ×1? · −Implication ×2 · −Secret ×1 · −Sudden Insight ×1', 'Secret ×7? · Implication ×2',
+check('TP 7–8: what it gives, then its EPA', rows.filter((r) => r.stage === '7–8').map(api.fsOptionText), [
+  'Hint ×145? · 1.45 EPA', 'Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP · ≈32.0 EPA',
+  'Helical Thighbone ×1? · Secret ×5 · ≈1.75 EPA',
+  '2nd City Relic ×2? · 3rd City Relic ×4 · 4th City Relic ×10 · 1.20 EPA', 'Clue ×70? · 1.40 EPA', 'Hint ×140? · 1.40 EPA']);
+check('TP 9: what it gives, what it spends, its EPA, a Favour last', rows.filter((r) => r.stage === '9').map(api.fsOptionText), [
+  'Clue ×300 · 6.00 EPA', 'Deep Amber ×600 · Warm Amber ×1 · ≈6.05 EPA',
+  'Unearthly Fossil ×1? · Secret ×5 · Clue ×7 · Implication ×2 · 5.89–8.39 EPA',
+  'Secret ×5? · Implication ×2 · 5.75 EPA', 'Clue ×61? · Implication ×2 · 6.22 EPA',
+  'Deep Amber ×200 · Whisper-Satin ×4 · 4.00 EPA · Favours: Rubbery Men +1', 'Rubbery Hound ×1? · −Foxfire ×100',
+  'Direful Reflection ×1? · −Implication ×2 · −Secret ×1 · −Sudden Insight ×1 · ≤7.35 EPA',
+  'Secret ×7? · Implication ×2 · 6.05 EPA',
   'Peculiar Enhancement +10 CP · −100 Fate', 'clears Weeping Scar · −10 Fate',
   'Underground Organ ×1 · Favours: Rubbery Men −7']);
 check('"?" exactly on the challenges',
   rows.filter((r) => api.fsOptionText(r).includes('?') !== (r.watchful != null)), []);
+
+// --- EPA ----------------------------------------------------------------------------
+
+const P = api.FS_PRICE;
+check('every item a row gives or spends has a price entry, priced or not',
+  [...new Set(rows.flatMap((r) => r.gives.concat(r.spends)).map((p) => p[0]))]
+    .filter((n) => n !== 'Fate' && !P[n]), []);
+check('every price entry is exactly one claim', Object.keys(P)
+  .filter((n) => ['e', 'scrip', 's', 'none'].filter((k) => P[n][k] != null).length !== 1), []);
+check('the skull: 125 Scrip at 0.5 is the 62.5 Echoes the wiki states',
+  [P['Rubbery Skull'].scrip * 0.5, P['Rubbery Skull'].stated, api.fsEpa(row('amber', 'rubberdog')).actions], [62.5, 62.5, 2]);
+check('Bazaar prices agree with the other tables that carry the same item', Object.keys(P).filter((n) => P[n].e != null)
+  .filter((n) => (api.AOL_PRICE[n] != null && api.AOL_PRICE[n] !== P[n].e)
+    || (api.LAB_INV_PRICES[n] && api.LAB_INV_PRICES[n].e != null && api.LAB_INV_PRICES[n].e !== P[n].e)), []);
+check('an EPA on exactly the rows that give only priced items',
+  rows.filter((r) => / EPA/.test(api.fsOptionText(r)) !== (r.gives.length > 0
+    && r.gives.every((p) => P[p[0]] && P[p[0]].none == null))).map((r) => r.image), []);
+check('the EPA sits before the Favour', rows.filter((r) => r.factions.length && / EPA/.test(api.fsOptionText(r)))
+  .map((r) => / EPA · Favours: /.test(api.fsOptionText(r))), [true]);
+check('"≈" on exactly the rows that go through Scrip or Stuivers',
+  rows.filter((r) => /≈/.test(api.fsOptionText(r))).map((r) => r.image), ['rubberdog', 'bone13', 'succubus']);
+check('"≤" only where an unpriced item is spent',
+  rows.filter((r) => /≤/.test(api.fsOptionText(r))).map((r) => r.image), ['declaim']);
+check('tooltip: the sum item by item, the skull without the skull, the guide\'s figure', [
+  tip('amber', 'rubberdog').includes('Rubbery Skull ×1: ≈62.5 Echoes: traded for 125 Nightsoil'),
+  tip('amber', 'rubberdog').includes('÷ 2 actions, the trade included.'),
+  tip('amber', 'rubberdog').includes('Already holding a Rubbery Skull (you can hold only one): 1.45 EPA.'),
+  tip('rubberdog', 'declaim').includes('−Sudden Insight ×1: no price (no sale price listed), not subtracted.'),
+  tip('amberhouse', 'empresschild').includes('Raw EPA for the activity as a whole: 2.45.'),
+], [true, true, true, true, true]);
+check('tooltip: no EPA says why', [
+  tip('rubberdog', 'demeter').includes('No EPA: Rubbery Hound has no Echo price (a Fate companion, not sold).'),
+  tip('door', 'amberhouse').includes('EPA'), tip('device', 'device').includes('EPA'),
+], [true, false, false]);
 
 function lum(hex) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -249,7 +286,7 @@ stage(storylet('S', 'Amber', [['A', 'rubberdogsmall'], ['B', 'bone13small'], ['L
 api.fluteStreetRatings();
 api.fluteStreetRatings();
 check('under the greeting: both options once each, an unlisted one nothing', badges(),
-  ['Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP', 'Helical Thighbone ×1? · Secret ×5']);
+  ['Rubbery Skull ×1? · Secret ×5 · Clue ×35 · Shapeling Arts +1 CP · ≈32.0 EPA', 'Helical Thighbone ×1? · Secret ×5 · ≈1.75 EPA']);
 greet('Wolfstack Docks');
 api.fluteStreetRatings();
 check('elsewhere: cleared', badges(), []);
@@ -264,7 +301,7 @@ const onFluke = badges();
 stage(storylet('S', 'rubberyman3', [['A', 'whispered_secret']]));
 api.fluteStreetRatings();
 check('one option picture on two storylets: each its own row', [onFluke, badges()],
-  [['Secret ×5? · Implication ×2'], ['Hint ×140?']]);
+  [['Secret ×5? · Implication ×2 · 5.75 EPA'], ['Hint ×140? · 1.40 EPA']]);
 stage(storylet('S', 'unknown', [['A', 'whispered_secret']]));
 api.fluteStreetRatings();
 check('an unknown storylet picture: nothing', badges(), []);

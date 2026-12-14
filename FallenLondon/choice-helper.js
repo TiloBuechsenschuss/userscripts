@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.103
+// @version      1.104
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -716,7 +716,9 @@
  *     your level, what the Sea sells, the twelve days and the investigations, and what is not on the wiki yet.
  *     (28) Flute Street, the Fate-locked Rubbery quarter. Each option shows what a success gives: "+2 TP?" while it only
  *     raises Time Passing in Flute Street (0 to 6), then its payout ("Rubbery Skull ×1? · Secret ×5 · …"), with what it
- *     spends as a "−" part. The tooltip has the full names, the challenge, the failure and what the option needs. The wiki
+ *     spends as a "−" part, and on every option that gives items what that action's items fetch ("1.45 EPA"; "≈" through
+ *     Scrip or Stuivers, "≤" where an unpriced item is spent, the skull's sale counted as a second action). The tooltip has
+ *     the full names, the challenge, the failure, what the option needs and the EPA item by item. The wiki
  *     records only pictures, so an option is matched by its own and its storylet's, under the Flute Street greeting.
  * Everything the panels and badges know about you off the Myself, Possessions and Agents tabs goes through one reader:
  *   each feature registers what it wants off which tab, one Refresh (or one automatic refresh) loads each tab once and
@@ -49692,8 +49694,8 @@
   // title alone; the tooltip of an untitled one quotes what the game shows.
   //
   // **The gate is the greeting, for every row.** FS_AREAS is the place's wiki
-  // name, NOT a captured greeting: if it is wrong nothing is badged at all, and
-  // FS_AREAS is the one place to fix it.
+  // name; badges appeared under it in game (2026-12-14), so it matches the
+  // greeting. FS_AREAS is the one place to fix it should that change.
   //
   // Transcribed from Flute Street (Guide), "Choices", fetched through the API on
   // 2026-12-13. Left out: the trip there and back (the guide pictures none of
@@ -49701,7 +49703,7 @@
   // Corrections -- and titles, once read off the game -- go in FS_OPTIONS and
   // nowhere else.
 
-  // UNCONFIRMED: the wiki's name for the area, not a capture.
+  // Confirmed in game 2026-12-14: badges appear under this greeting.
   const FS_AREAS = ['Flute Street'];
   const FS_TP = 'Time Passing in Flute Street';
 
@@ -49716,6 +49718,98 @@
     'In Possession of a Peculiar Personal Enhancement': 'Peculiar Enhancement',
   };
 
+  // **EPA** (added 2026-12-14). On every option that gives items: what that one
+  // action's items fetch, in Echoes, success only (a failure gives none). Every
+  // option at a stage advances TP alike, so within a stage this compares like
+  // with like; it is NOT the activity's EPA, which also pays for the trips and
+  // the TP 0–6 actions (the guide's Raw EPA, 2.45, FS_GUIDE_EPA, is in the
+  // tooltip). Marks: "≈" where a figure
+  // goes through Scrip or Stuivers at the guide's ratio (ECON_*), "≤" where an
+  // item spent has no price and is not subtracted, a range for the guide's "up
+  // to 1" fossil. No EPA where an item gained has no price (the Hound, the
+  // organ) or no item is gained (TP 0–6, the Fate rows). The Rubbery Skull
+  // counts its sale as a second action; the guide's plan sells it every cycle,
+  // so you hold none when you get here -- the tooltip has the figure without it.
+  //
+  // What each item fetches, from its own wiki page (fetched 2026-12-14):
+  //   { e }        the London Bazaar's sale price, in Echoes.
+  //   { scrip }    Hinterland Scrip, at the Upper River Exchange.
+  //   { s }        Stuivers, at `where`.
+  //   { none }     no price anywhere the wiki lists -- why, in words.
+  //   `via`/`actions`: a trade first (the skull: "Sell him a Rubbery Skull", A
+  //   Tentacled Servant, 125 Nightsoil of the Bazaar), and the actions it costs.
+  //   `stated`: an Echo figure the wiki states for the same thing (The London
+  //   Horticultural Show (historical): "62.5 worth of Nightsoil"), the cross-check.
+  // Corrections go in FS_PRICE and nowhere else.
+  const FS_GUIDE_EPA = 2.45;
+  const FS_E_PER_SCRIP = ECON_S_PER_SCRIP / ECON_S_PER_E;
+  const FS_E_PER_STUIVER = 1 / ECON_S_PER_E;
+  const FS_PRICE = {
+    'Whispered Hint': { e: 0.01 }, 'Appalling Secret': { e: 0.15 }, 'Cryptic Clue': { e: 0.02 },
+    'Relic of the Second City': { e: 0.15 }, 'Relic of the Third City': { e: 0.10 },
+    'Relic of the Fourth City': { e: 0.05 }, 'Unearthly Fossil': { e: 2.5 }, 'Extraordinary Implication': { e: 2.5 },
+    'Nodule of Deep Amber': { e: 0.01 }, 'Whisper-Satin Scrap': { e: 0.5 }, 'Direful Reflection': { e: 12.5 },
+    'Foxfire Candle Stub': { e: 0.01 },
+    'Nodule of Warm Amber': { s: 1, where: 'Hallow’s Exchange' },
+    'Helical Thighbone': { scrip: 2 },
+    'Rubbery Skull': { scrip: 125, actions: 1, stated: 62.5,
+      via: 'traded for 125 Nightsoil of the Bazaar to the Tentacled Servant at the Bone Market, one action; '
+        + 'Nightsoil sells for 1 Scrip at the Upper River Exchange' },
+    'Sudden Insight': { none: 'no sale price listed' },
+    'Rubbery Hound': { none: 'a Fate companion, not sold' },
+    'Location of an Underground Organ': { none: 'a Renown item, not sold' },
+  };
+
+  function fsEchoes(p) {
+    if (p.e != null) return p.e;
+    if (p.scrip != null) return p.scrip * FS_E_PER_SCRIP;
+    if (p.s != null) return p.s * FS_E_PER_STUIVER;
+    return null;
+  }
+
+  // The EPA of a row, or null with the reason. `skip` leaves one gained item out
+  // (the skull you already hold). Parts are [label, Echoes] for the tooltip.
+  function fsEpa(row, skip) {
+    const gives = row.gives.filter(function (p) { return p[0] !== skip; });
+    if (!gives.length) return { none: 'it gives no item' };
+    const unpriced = gives.filter(function (p) { return !FS_PRICE[p[0]] || fsEchoes(FS_PRICE[p[0]]) == null; });
+    if (unpriced.length) {
+      return { none: unpriced.map(function (p) {
+        return p[0] + ' has no Echo price' + (FS_PRICE[p[0]] ? ' (' + FS_PRICE[p[0]].none + ')' : '');
+      }).join('; ') };
+    }
+    let lo = 0, hi = 0, approx = false, upper = false, actions = 1;
+    const parts = [];
+    gives.forEach(function (p) {
+      const price = FS_PRICE[p[0]];
+      const v = fsEchoes(price) * p[1];
+      hi += v;
+      if (row.upTo !== p[0]) lo += v;
+      if (price.e == null) approx = true;
+      actions += price.actions || 0;
+      parts.push([fsCount(p, false) + (row.upTo === p[0] ? ' (up to 1)' : ''), v, price]);
+    });
+    row.spends.forEach(function (p) {
+      if (p[0] === 'Fate') return;
+      const price = FS_PRICE[p[0]];
+      const each = price ? fsEchoes(price) : null;
+      if (each == null) { upper = true; parts.push(['−' + fsCount(p, false), null, price]); return; }
+      lo -= each * p[1];
+      hi -= each * p[1];
+      parts.push(['−' + fsCount(p, false), -each * p[1], price]);
+    });
+    return { lo: lo / actions, hi: hi / actions, approx: approx, upper: upper, actions: actions, parts: parts };
+  }
+
+  function fsFmt(x) {
+    return x.toFixed(Math.abs(x) >= 10 ? 1 : 2);
+  }
+
+  function fsEpaText(epa) {
+    return (epa.upper ? '≤' : epa.approx ? '≈' : '') + fsFmt(epa.lo)
+      + (epa.hi !== epa.lo ? '–' + fsFmt(epa.hi) : '') + ' EPA';
+  }
+
   // A row: storylet picture, option picture, TP stage, the Watchful difficulty
   // (null: no challenge) and the items a success gives ([name, count]). In `o`:
   // `cp`, [[quality, CP]] it raises; `spends`, [[name, count]]; `factions`;
@@ -49723,11 +49817,12 @@
   // menace a failure raises by 1 CP. `fail: null` is "the guide records only the
   // +1 TP", `failUnknown` is its "?": different claims. `kind` picks the colour,
   // `keepsTp` is the one ending that does not reset TP, `note` a line of advice
-  // from the guide, `title` the option's name once read off the game.
+  // from the guide, `title` the option's name once read off the game. `upTo`
+  // is the guide's "up to 1" item: the EPA gives a range, without it and with.
   function fsOpt(storylet, image, stage, watchful, gives, o) {
     return Object.assign({
       storylet: storylet, image: image, title: null, stage: stage, watchful: watchful, gives: gives,
-      cp: [], spends: [], factions: [], clears: null, needs: [], fail: null,
+      cp: [], spends: [], factions: [], clears: null, needs: [], fail: null, upTo: null,
       failUnknown: stage === '9' && watchful != null, kind: stage === '0–6' ? 'time' : 'pay', keepsTp: false, note: null,
     }, o);
   }
@@ -49758,7 +49853,7 @@
     fsOpt('amberhouse', 'succubus', '9', null, [['Nodule of Deep Amber', 600], ['Nodule of Warm Amber', 1]],
       { needs: ['no Your very own Infernal Contract'] }),
     fsOpt('flutestreet', 'fossil', '9', 117, [['Unearthly Fossil', 1], ['Appalling Secret', 5], ['Cryptic Clue', 7],
-      ['Extraordinary Implication', 2]], { note: 'The guide lists the fossil as “up to 1”.' }),
+      ['Extraordinary Implication', 2]], { upTo: 'Unearthly Fossil', note: 'The guide lists the fossil as “up to 1”.' }),
     fsOpt('fluke', 'whispered_secret', '9', 117, [['Appalling Secret', 5], ['Extraordinary Implication', 2]]),
     fsOpt('rubberyman3', 'flutestreet', '9', 117, [['Cryptic Clue', 61], ['Extraordinary Implication', 2]]),
     fsOpt('rubberyman3', 'lipsblack', '9', null, [['Nodule of Deep Amber', 200], ['Whisper-Satin Scrap', 4]],
@@ -49821,6 +49916,8 @@
     row.spends.forEach(function (p) {
       parts.push(p[0] === 'Fate' ? '−' + p[1] + ' Fate' : '−' + fsCount(p, true));
     });
+    const epa = fsEpa(row);
+    if (!epa.none) parts.push(fsEpaText(epa));
     row.factions.forEach(function (f) { parts.push(f[0] + ' ' + carouselSigned(f[1])); });
     return parts.join(' · ');
   }
@@ -49843,6 +49940,7 @@
       lines.push('No challenge.');
     }
     if (row.note) lines.push('', row.note);
+    if (row.gives.length) lines.push('', fsEpaLines(row));
     lines.push('');
     if (row.stage === '0–6') {
       lines.push('All five options at this stage pay the same: they only pass the time. Payouts start at TP 7.');
@@ -49858,6 +49956,34 @@
         + (seen ? ' The game shows “' + seen + '”: that is the title to copy into FS_OPTIONS.' : ''));
     }
     return { text: fsOptionText(row), color: FS_COLOR[row.kind], title: lines.join('\n') };
+  }
+
+  // The tooltip's EPA paragraph: the sum, item by item, or why there is none.
+  function fsEpaLines(row) {
+    const epa = fsEpa(row);
+    if (epa.none) return 'No EPA: ' + epa.none + '.';
+    const out = ['EPA ' + fsEpaText(epa).replace(/ EPA$/, '') + ': what this one action’s items fetch, success only.'];
+    epa.parts.forEach(function (q) {
+      const price = q[2];
+      let how = '';
+      if (price && price.via) how = ': ' + price.via;
+      else if (price && price.scrip != null) how = ' (' + price.scrip + ' Scrip each at the Upper River Exchange)';
+      else if (price && price.s != null) how = ' (' + price.s + ' Stuiver each at ' + price.where + ')';
+      out.push('  ' + q[0] + ': ' + (q[1] == null ? 'no price (' + (price ? price.none : 'not looked up')
+        + '), not subtracted' : (q[1] < 0 ? '−' : '') + (price.e == null ? '≈' : '') + fsFmt(Math.abs(q[1]))
+        + ' Echoes' + how) + '.');
+    });
+    if (epa.actions > 1) out.push('  ÷ ' + epa.actions + ' actions, the trade included.');
+    out.push('Bazaar sale prices from the item pages; 1 Scrip ≈ ' + FS_E_PER_SCRIP + ' Echoes and 1 Stuiver = '
+      + FS_E_PER_STUIVER + ', the guides’ ratio. Not priced: Favours, Shapeling Arts and other qualities.');
+    const traded = row.gives.find(function (p) { return FS_PRICE[p[0]] && FS_PRICE[p[0]].actions; });
+    if (traded) {
+      const without = fsEpa(row, traded[0]);
+      out.push('Already holding a ' + traded[0] + ' (you can hold only one): '
+        + (without.none ? 'no EPA' : fsEpaText(without)) + '.');
+    }
+    out.push('The guide’s Raw EPA for the activity as a whole: ' + FS_GUIDE_EPA + '.');
+    return out.join('\n');
   }
 
   // A row by its title, else (untitled rows only) by both pictures.
