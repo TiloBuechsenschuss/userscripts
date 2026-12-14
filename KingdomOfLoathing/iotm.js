@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/iotm.js
-// @version      1.43
+// @version      1.44
 // @description  Adds an "IotM" button to the icon menu with Item-of-the-Month actions.
 // @match        https://www.kingdomofloathing.com/awesomemenu.php*
 // @match        https://kingdomofloathing.com/awesomemenu.php*
@@ -2493,17 +2493,25 @@
 
   // The buttons in #rgpois come in the page's own order. Put them in the order a
   // player works through a garden: free items (food, booze, spleen) first, then
-  // fights, then fountains, then chests; anything else last. Within a kind the page's
-  // order holds. A form's data-i is its poi id, the key of map.pois.
+  // fights, then fountains, then chests; anything else last. Within a kind, things with
+  // the same label (e.g. every "Fight giant flamingo statue") sit together, the groups
+  // in the order their first one came on the page; otherwise the page's order holds.
+  // A form's data-i is its poi id, the key of map.pois.
   const ROSE_POI_ORDER = { food: 0, booze: 0, spleen: 0, monster: 1, fountain: 2, chest: 3 };
   function roseSortedForms(forms, pois) {
-    function rank(f) {
+    const firstOfLabel = {};
+    const items = forms.map(function (f, i) {
       const p = pois[f.getAttribute('data-i')];
       const r = p && ROSE_POI_ORDER[p.k];
-      return r === undefined ? 4 : r;
-    }
-    return forms.map(function (f, i) { return { f: f, r: rank(f), i: i }; })
-      .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
+      const label = p && p.label;
+      let g = i;
+      if (label) {
+        if (!(label in firstOfLabel)) firstOfLabel[label] = i;
+        g = firstOfLabel[label];
+      }
+      return { f: f, r: r === undefined ? 4 : r, g: g, i: i };
+    });
+    return items.sort(function (a, b) { return a.r - b.r || a.g - b.g || a.i - b.i; })
       .map(function (o) { return o.f; });
   }
   // Each sorted form takes the place of one of the old ones, so whatever else sits
