@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.107
+// @version      1.108
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -9334,12 +9334,14 @@
   }
 
   // A figure that rests on something that moves every few actions, read more
-  // than a minute ago.
+  // than a minute ago -- or on a skill, which moves with your gear (see
+  // LAB_SKILL_FRESH_MS).
   function labOptionStale(opt, state) {
     const f = opt.win;
     if (!f) return false;
     if (f.ideas) return state.itemsStale;
     if (f.draft) return state.stale || state.itemsStale;
+    if (f.curve && f.of !== 'el') return state.skillsStale;
     return false;
   }
 
@@ -9399,7 +9401,8 @@
     if (f.range) return formula + ' ' + labCurrency(opt);
     const plain = f.k != null && !LAB_LINEAR_KEYS.some(function (k) { return f[k]; })
       && f.team == null && !f.curve && !f.draft;
-    return labNumText(v) + ' ' + labCurrency(opt) + (plain ? '' : ' (' + formula
+    const skill = f.curve && f.of !== 'el' ? '; your ' + f.of + ': ' + state.q[f.of] + ', gear included' : '';
+    return labNumText(v) + ' ' + labCurrency(opt) + (plain ? '' : ' (' + formula + skill
       + (v.elUnknown ? '; your Equipment has not been read, so this covers Equipment 1–9' : '') + ')');
   }
 
@@ -9437,7 +9440,7 @@
     + ' a Luck option\'s expected value · ' + LAB_MARK_EPIPHANY + ' also gives an Unavoidable Epiphany · '
     + LAB_MARK_CONSUMES + ' uses something up · ' + LAB_MARK_HIDDEN
     + ' an option needing something special would pay more · ' + LAB_MARK_STALE
-    + ' from a reading over a minute old · PR Parabolan Research · a–b a range, where something '
+    + ' from an old reading, or a skill read before you last opened Possessions · PR Parabolan Research · a–b a range, where something '
     + 'it depends on has not been read.';
 
   function labOptionLines(opt, card, state) {
@@ -9503,7 +9506,8 @@
     const v = labOptionValue(opt, card, state);
     const stale = labOptionStale(opt, state);
     const lines = [opt.branch, 'On ' + card.name, labStateLine(state), ''].concat(labOptionLines(opt, card, state));
-    if (stale) lines.push(LAB_MARK_STALE + ' The Possessions or Myself reading behind this is over a minute old.');
+    if (stale) lines.push(LAB_MARK_STALE + ' The Possessions or Myself reading behind this is out of date'
+      + (opt.win && opt.win.curve ? ': you may have changed your gear since.' : ': over a minute old.'));
     lines.push('', LAB_LEGEND);
     const title = lines.join('\n');
     if (opt.label) {
@@ -9571,7 +9575,7 @@
           ? 'A range, because your Equipment has not been read.'
           : 'A range, because which of these options you are offered depends on something not read yet.');
       }
-      if (stale) lines.push(LAB_MARK_STALE + ' The reading behind this is over a minute old.');
+      if (stale) lines.push(LAB_MARK_STALE + ' The reading behind this is out of date.');
       if (hidden) lines.push(LAB_MARK_HIDDEN + ' An option needing something special could pay more.');
     } else {
       const label = rows.find(function (r) { return r.opt.label && takeable(r); });
@@ -9611,7 +9615,36 @@
 
   const LAB_CACHE_KEY = 'fl-ux-lab';
   const LAB_FRESH_MS = 60 * 1000;
+  // A skill on Myself is the level WITH gear, so it moves when you change what
+  // you wear -- and an S-curve option is exactly where you change it. A skill
+  // reading is stale once the Possessions tab has been on screen since
+  // (labGearAt), and after ten minutes anyway: an outfit can be changed on
+  // another device. Not after one minute, which would boot a hidden copy of
+  // the game every minute for as long as a focus card is in the hand. Up to
+  // 1.107 it was never stale at all, so a badge went on quoting the level of
+  // whatever was worn at the last reading (reported 2026-12-15: Glasswork and
+  // Red Science options paid more than they said).
+  const LAB_SKILL_FRESH_MS = 10 * 60 * 1000;
   let labGen = 0;
+  let labGearAt = 0;
+  let labGearOpen = false;
+
+  // Run on every scan. Leaving Possessions also makes Myself due again, or the
+  // one-a-minute throttle could hold back the very reading that is now wrong.
+  function labWatchGear() {
+    if (document.querySelector(OWNED_MARKER)) {
+      labGearOpen = true;
+      labGearAt = Date.now();
+      return;
+    }
+    if (!labGearOpen) return;
+    labGearOpen = false;
+    labGearAt = Date.now();
+    const rec = tabTimes();
+    rec.read.myself = 0;
+    rec.tried.myself = 0;
+    saveCache(TABS_KEY, rec);
+  }
 
   // Same rule as every other scrape here: FL does not render a quality you have
   // none of, so absent is 0 -- but only while the tab's search box is empty.
@@ -9674,7 +9707,7 @@
   }
 
   // A pure state from the two readings, so the tests can build one directly.
-  function labStateFrom(qualities, items, now) {
+  function labStateFrom(qualities, items, now, gearAt) {
     const t = now == null ? Date.now() : now;
     const q = {};
     for (const name of LAB_QUALITIES) {
@@ -9691,6 +9724,8 @@
       live: !!(qualities && qualities.live),
       at: qualities ? qualities.at : null,
       stale: !qualities || (!qualities.live && t - qualities.at > LAB_FRESH_MS),
+      skillsStale: !qualities || (!qualities.live
+        && (t - qualities.at > LAB_SKILL_FRESH_MS || qualities.at <= (gearAt || 0))),
       itemsRead: !!items,
       itemsStale: !items || (!items.live && t - items.at > LAB_FRESH_MS),
       q: q,
@@ -9705,11 +9740,11 @@
   // `labRatings` asks once per card per scan.
   let labStateMemo = null;
   function labState() {
-    const key = labGen + '/' + fotzGen + '@' + Math.floor(Date.now() / LAB_FRESH_MS);
+    const key = labGen + '/' + fotzGen + '/' + labGearAt + '@' + Math.floor(Date.now() / LAB_FRESH_MS);
     if (labStateMemo && labStateMemo.key === key) return labStateMemo.value;
     let value;
     try {
-      value = labStateFrom(readLabQualities(), readLabItems());
+      value = labStateFrom(readLabQualities(), readLabItems(), Date.now(), labGearAt);
     } catch (e) {
       value = labStateFrom(null, null);
     }
@@ -9794,6 +9829,7 @@
   }
 
   function labRatings() {
+    labWatchGear();
     const state = labState();
     const seen = [];
     eachCardName(function (host, name, place, style) {

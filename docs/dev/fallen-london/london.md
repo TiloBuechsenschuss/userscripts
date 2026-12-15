@@ -79,7 +79,11 @@ Feature notes for the London group, plus the Economy panel.
   (*Coordinate a plan of research*, the Numismatrix's three *special expertise* options) are told
   apart by Disgruntlement or Experimental Object, and answer only if every candidate would say the
   same thing. This is the **fourth** feature on `.branch__title`. A figure resting on items or
-  research done that is over a minute old is marked `~`, and a lab card on screen with no reading
+  research done that is over a minute old is marked `~`; one on a **skill** (the S-curves) is stale after
+  ten minutes or once Possessions has been on screen since the reading, because Myself gives a skill WITH
+  gear (`labWatchGear`, `skillsStale`; up to 1.107 a skill was never stale, and badges quoted the old
+  outfit's level -- reported 2026-12-15; the curves themselves match the option pages and players' reports).
+  A lab card on screen with no reading
   or a stale one books a throttled background refresh, off with the auto toggle.
   **Scope**: the core deck, all five students, the Numismatrix, Lettice, Gebrandt, the Urchin, the
   Struggling Artist and The Reflection of Research for those staff. **Extended 2026-11-12**, after a

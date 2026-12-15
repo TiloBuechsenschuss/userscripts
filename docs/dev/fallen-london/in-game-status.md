@@ -198,6 +198,9 @@ Confirmed live by the author:
   a success for Grunting Fen's *Follow the trail of history*, alone in all three carousels,
   and that is transcribed as the page has it rather than as confirmed.
 
+- **University Laboratory skill options** (fixed in Choice Helper 1.108, 2026-12-15). Glasswork and Red Science options paid
+  more than their badge; the cause found in the code is an old skill reading from before an outfit change, not the formula. Report:
+  whether the tooltip's "your Glasswork: N, gear included" is the level the game's challenge shows, and the research paid.
 - The **University Laboratory badges and panel** (added 2026-09-14). Nothing about it has been
   seen in the game beyond the greeting (*"Welcome to The University, delicious friend!"*, captured
   2026-09-14, which made `LAB_AREAS` exact) and a first look at a hand, reported as "badges look

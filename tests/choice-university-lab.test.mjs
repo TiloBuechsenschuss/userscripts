@@ -358,6 +358,23 @@ check('Parabolan Research says so on the badge, in its own colour',
 check('Unwise Ideas are counted off Possessions, and the cash-in uses them all up',
   cardText('The Intrusion of a Thought', state({ [Q.equipment]: 7 }, { 'Unwise Idea': 3 })), '60▼');
 
+const skillSpec = (readAt, gearAt) => {
+  const card = api.labCardFor('Unorthodox Methods');
+  const opt = card.opts.find((o) => o.branch === 'Perform an experiment in Parabola');
+  return api.labOptionSpec(opt, card, api.labStateFrom(reading({ Glasswork: 7 }, readAt), holding({}), NOW, gearAt));
+};
+check('a skill option: fresh for ten minutes, stale once Possessions was open after the reading (gear moves skills)',
+  [skillSpec(NOW - 5 * 60000, 0), skillSpec(NOW - 11 * 60000, 0), skillSpec(NOW - 5 * 60000, NOW - 60000),
+    skillSpec(NOW - 30000, NOW - 60000)].map((s) => [s.text, s.stale]),
+  [['20▼?', false], ['~20▼?', true], ['~20▼?', true], ['20▼?', false]]);
+check('...and its tooltip says which level it used',
+  skillSpec(NOW, 0).title.includes('your Glasswork: 7, gear included'), true);
+check('the success curve against what players were paid (wiki comments: levels 7, 8, 14, 16, 19)',
+  [7, 8, 14, 16, 19].map((n) => {
+    const card = api.labCardFor('Unorthodox Methods');
+    const opt = card.opts.find((o) => o.branch === 'Use what you know of the Red Science');
+    return parseInt(api.labOptionSpec(opt, card, api.labStateFrom(reading({ 'Artisan of the Red Science': n }), holding({}), NOW)).text, 10);
+  }), [20, 23, 32, 33, 34]);
 check('...and a stale Possessions reading is marked ~',
   cardText('The Intrusion of a Thought', state({ [Q.equipment]: 7 }, { 'Unwise Idea': 3 }, NOW, NOW - 5 * 60000)),
   '~60▼');
