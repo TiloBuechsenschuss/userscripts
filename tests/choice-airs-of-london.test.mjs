@@ -655,7 +655,7 @@ check('on the captured outcome screen the Airs line is badged and banked as 84-8
       line.textContent = text;
       body.appendChild(line);
       u.appendChild(body);
-      u.querySelector = (sel) => (sel === '[aria-label="The Airs of London"]' ? (label === 'The Airs of London' ? {} : null)
+      u.querySelector = (sel) => (sel === '[aria-label="The Airs of London" i]' ? (label === 'The Airs of London' ? {} : null)
         : sel === '.quality-update__body' ? body : null);
       Object.defineProperty(body, 'firstElementChild', { get: () => line });
       return { u, line };

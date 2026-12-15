@@ -308,6 +308,14 @@ navigation. Two consequences:
   A change to the key means the two item caches must be **version-bumped** (`ITEMS_KEY`,
   `COUNTS_KEY`, now `v: 2`), or a returning player reads a cache filed under keys nothing
   looks up any more.
+- **Never match game text by case.** The tables take names from the wiki, and the game's capitals differ: Myself says
+  *Putting the Pieces Together: The Taste of Lacre*, the wiki *the Taste of Lacre*, and an exact lookup read a level of 9
+  as 0 (reported 2026-12-15). Use `sameName(a, b)` for two names and `qualityIn(scan, name)` for a quality off a
+  `readQualities()` scan; both are shared helpers, carried in both scripts. A pass over all lookups that day moved the
+  remaining exact ones over: every Myself read, the cards of the High Sancta, Moon-Miser Herding, the Sous Catacombs and
+  Upon a Red Stage, the Agents filter and the Airs outcome line. **Left exact on purpose:** an outfit's name in the
+  equipment optimizer (the player's own words, compared with the game's own list), the API's enum values
+  (`BasicAbility`, `Unlocked`) and the wiki's page titles. `fl-name-matching.test.mjs` fails on a new `values.get`.
 - **Fallen London writes HTML into the names it hands you**, so `normalizeName` strips tags
   (`TAG_RE`) before it squashes anything. A festival ship's Possessions label italicises its
   class: the attribute holds `&lt;i&gt;Obstinate&lt;/i&gt;-class Cruiser`, the HTML parser

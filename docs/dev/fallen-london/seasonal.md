@@ -359,6 +359,6 @@ Feature notes for festivals: Fruits of the Zee, Hallowmas, Christmas.
   gets rid of it. Not the Twelve Days: those are `mr-sacks`. **The badge:** the three payments (1 Echo each) and the three
   recipients (12.50 Echoes each) are worth the same within their group, so nothing is ranked; a payment names its cost, a recipient
   its items and Favour, a card the holiday quality it raises (+10), the one it lowers (−5) and its item. Amounts the wiki marks "?"
-  keep the mark. The Christmas panel lists the three recipients,
-  not the cards (the user's choice). **Next Christmas:** check whether it returns
+  keep the mark. Badges only, no panel section (the user's
+  choice); the Christmas panel just has the event's dates. **Next Christmas:** check whether it returns
   and whether the dates in `SILAS_STORYLET_NOTES` still hold.

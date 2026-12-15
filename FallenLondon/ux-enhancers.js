@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/ux-enhancers.js
-// @version      3.13
+// @version      3.14
 // @description  Small quality-of-life tweaks for Fallen London, behind a docked "UX" button.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -603,7 +603,7 @@
     // zeroes otherwise.
     if (!got) return null;
     for (const key of got.values.keys()) {
-      if (/^(Renown|Favours|Connected):/.test(key)) return got;
+      if (/^(Renown|Favours|Connected):/i.test(key)) return got;
     }
     return null;
   }
@@ -846,7 +846,7 @@
     '.storylets__welcome-and-travel button',
     // Mobile: the compass. Both the `title` and the visually-hidden label say
     // "Map"; the icon is the `.fa-compass` inside it.
-    'button[title="Map"]',
+    'button[title="Map" i]',
     '.banner__button .fa-compass',
     '.fa-compass',
   ];
@@ -1858,7 +1858,7 @@
   // Fallback for an item with no usable alt. Anchored on the three prefixes we
   // care about so a quality whose NAME contains a number can't be mis-split.
   const FACTION_QUALITY_RE =
-    /^((?:Renown|Favours|Connected):\s*.+?)\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\s*\/\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:\s*[-–].*)?$/;
+    /^((?:Renown|Favours|Connected):\s*.+?)\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\s*\/\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:\s*[-–].*)?$/i;
 
   // A level of 1000 or more is shown with a thousands separator ("Spirit of
   // Hallowmas 1,036 - Your deeds..."); a bare \d+ stopped at the comma and read 1.
@@ -1907,6 +1907,28 @@
       if (q) values.set(q.quality, q);
     });
     return { values: values, filtered: !!(search && search.value && search.value.trim()) };
+  }
+
+  // Two names that mean the same thing: capitals, punctuation and tags aside.
+  function sameName(a, b) {
+    return normalizeName(a) === normalizeName(b);
+  }
+
+  // A quality off a readQualities() scan by its WIKI name. Always through here,
+  // never `scan.values.get(name)`: the game's capitals are not the wiki's
+  // ("... Together: The Taste of Lacre" against "the Taste of Lacre", reported
+  // 2026-12-15), and a name that misses reads as a level of 0.
+  const qualityIndexes = new WeakMap();
+  function qualityIn(scan, name) {
+    const exact = scan.values.get(name);
+    if (exact) return exact;
+    let index = qualityIndexes.get(scan.values);
+    if (!index) {
+      index = new Map();
+      scan.values.forEach(function (q, key) { index.set(normalizeName(key), q); });
+      qualityIndexes.set(scan.values, index);
+    }
+    return index.get(normalizeName(name));
   }
 
   // --- what you own ------------------------------------------------------
@@ -2065,13 +2087,13 @@
       const rec = {};
       if (faction.connectedNames) {
         const got = faction.connectedNames.map(function (n) {
-          const q = scan.values.get('Connected: ' + n);
+          const q = qualityIn(scan, 'Connected: ' + n);
           return q ? q.level : (zeroIsSafe ? 0 : null);
         });
         if (got.some(function (v) { return v != null; })) rec.connected = got;
       } else {
-        const renown = scan.values.get('Renown: ' + faction.name);
-        const favours = scan.values.get('Favours: ' + faction.name);
+        const renown = qualityIn(scan, 'Renown: ' + faction.name);
+        const favours = qualityIn(scan, 'Favours: ' + faction.name);
         if (renown) rec.renown = renown.level;
         else if (zeroIsSafe) rec.renown = 0;
         if (favours) { rec.favours = favours.level; rec.favoursCap = favours.cap || 7; }
@@ -3352,7 +3374,7 @@
   function findShowControl(doc) {
     const d = doc || document;
     for (const label of d.querySelectorAll('.outfit-controls span.heading')) {
-      if (label.textContent.trim() !== 'Show:') continue;
+      if (normalizeName(label.textContent) !== 'show') continue;
       const box = label.nextElementSibling;
       if (!box) return null;
       let input = null;
@@ -3980,12 +4002,12 @@
       const stat = normalizeName(r.qualityName);
       if (r.status !== 'Unlocked' || !touched[stat]) return;
       const text = String(r.tooltip || '').replace(/<[^>]+>/g, '');
-      const needed = /needed\s+([^)]*)\)/.exec(text);
+      const needed = /needed\s+([^)]*)\)/i.exec(text);
       const spec = needed ? needed[1] : '';
       let m;
-      if ((m = /^exactly\s+(\d+)/.exec(spec))) {
+      if ((m = /^exactly\s+(\d+)/i.exec(spec))) {
         out.push({ stat: stat, min: Number(m[1]), max: Number(m[1]) });
-      } else if ((m = /^(\d+)\s+at most/.exec(spec))) {
+      } else if ((m = /^(\d+)\s+at most/i.exec(spec))) {
         out.push({ stat: stat, max: Number(m[1]) });
       } else if ((m = /^(\d+)\s*[-–]\s*(\d+)/.exec(spec))) {
         out.push({ stat: stat, min: Number(m[1]), max: Number(m[2]) });
@@ -4439,6 +4461,7 @@
         const option = function () {
           const f = find();
           return (f && Array.from(f.scope.querySelectorAll('[role="listbox"] [role="option"]'))
+            // Exact on purpose: both names are the game's own, and a player may have "Zee" and "zee".
             .filter(function (o) { return o.textContent.trim() === name; })[0]) || null;
         };
         const f0 = find();

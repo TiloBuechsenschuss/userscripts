@@ -6,7 +6,7 @@ domain: fallenlondon.com
 status: in-progress
 updated: 2026-12-15
 wiki_checked: 2026-12-15
-code: FallenLondon/choice-helper.js 1.106 (features `christmas`, `mr-sacks`, `silas-sack`, `festive-fir`; panel `christmas`)
+code: FallenLondon/choice-helper.js 1.107 (features `christmas`, `mr-sacks`, `silas-sack`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,17 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-15 (later) — Taste of Lacre read as 0 (Choice Helper 1.107, loader 1.31)
+
+- **Verified** (a real Myself item the user pasted): the game names the quality
+  *Putting the Pieces Together: The Taste of Lacre*, with a capital "The"; the
+  wiki writes "the". The lookup was exact, so a level of 9 read as absent, and
+  so as 0, in the panel and in every pail badge. All three Christmas qualities
+  are now compared without regard to capitals or punctuation, and the cache
+  moved to v2 so that a banked wrong 0 is dropped.
+- The panel's short-lived section on who to give the Gift from Mr Sacks to was
+  removed again (the user's choice): Silas's event is badges only.
 
 ### 2026-12-15 — Silas's sack, and the Mr Sacks option pages (Choice Helper 1.106, loader 1.30)
 
@@ -448,8 +459,6 @@ Cross-checks against the guide's own totals (pinned in the suite):
 - What the Sea sells, ✓ where your ToL covers it; the Noman at today's price.
 - The twelve days with their dates and the options that give ToL or Masters.
 - The Day 4 investigations.
-- Who to give the Gift from Mr Sacks to (Silas's event): three recipients,
-  their Favour and items. The cards are left out (the user's choice).
 - Fate equipment (Frosted Debenture, Mr Treats, Fur Robe).
 - A "Not on the wiki yet" list from `XM_SEASONS[].unknown`.
 

@@ -161,6 +161,10 @@ The short form; the reasons are in the files above.
   block and every helper the two big FL scripts share. Change all copies; the tests fail on most drift.
 - **An FL badge sits beside a heading, never inside it**, and a name is read with `headingName`, not
   `textContent`. `wiki-links.js` shares those headings.
+- **FL names are always compared case-insensitively.** The game's capitals are not the wiki's (*The Taste of Lacre*
+  against *the Taste of Lacre*), and a miss is silent: no badge, or a level of 0. Anything found by text the game
+  shows goes through `sameName` / `normalizeName`, a quality through `qualityIn(scan, name)`, never `===`,
+  `indexOf` or `values.get`; a regex on game text takes `i`, and so does an attribute selector (`[title="Map" i]`).
 - **FL item names differ between wiki and game** (the game drops a leading article): compare them with `itemKey`
   on both sides. Card and storylet names use `normalizeName`. Changing the key means bumping the item caches.
 - **FL writes HTML into names**, even in attributes: never match a raw attribute as if it were text.

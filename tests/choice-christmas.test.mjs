@@ -372,6 +372,16 @@ check('your banked Taste of Lacre reaches the badges (and the storylet heading i
   })(),
   ['Pail', 'ToL +0 ✗ (you have 6)', 6]);
 
+check('the game\'s own spelling, "The Taste of Lacre" with a capital, is read (a real Myself tab, 2026-12-15)',
+  (() => {
+    api.bankXmQualities({ values: new Map([['Putting the Pieces Together: The Taste of Lacre', { level: 9 }]]),
+      filtered: false });
+    const got = api.readXmQualities().tol;
+    api.bankXmQualities({ values: new Map([['Putting the Pieces Together: the Taste of Lacre', { level: 6 }]]),
+      filtered: false });
+    return got;
+  })(), 9);
+
 check('a filtered Myself tab banks nothing (absent no longer means 0)',
   api.bankXmQualities({ values: new Map(), filtered: true }), false);
 
@@ -432,8 +442,7 @@ check('the whole panel builds, with every section and your banked Taste of Lacre
     const { text: t, rows } = panelText(at('2026-12-01T12:00:00Z'));
     return [rows > 60, ['Christmas 2026', 'Dates — 2026', 'Silas the Showman', 'Not on the wiki yet',
       'What a pail does', 'The Sundered Sea', 'The Twelve Days of Mr Sacks', 'Investigating Mr Sacks',
-      'Fate equipment', 'Next pail, by the guide: At the Wicket', 'Day 12',
-      'who gets your Gift', 'Favours: Urchins +1', 'Favours: Constables +1', 'Favours: Bohemians +1', 'is cursed']
+      'Fate equipment', 'Next pail, by the guide: At the Wicket', 'Day 12']
       .filter((x) => !t.includes(x))];
   })(),
   [true, []]);

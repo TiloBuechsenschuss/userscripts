@@ -602,6 +602,9 @@ What each suite pins, and when to extend it.
   CP, 11 investigations, 7 − 5 net); a row looked up under its open storylet only; banked ToL reaching the badge; a filtered Myself
   tab banking nothing; a Day heading with and without "Day N: "; the registration under Seasonal; the season by date, the guide's
   pail ladder; and the whole panel built for 2026 and a 2027 with no entry.
+- `tests/fl-name-matching.test.mjs` — names are matched whatever their capitals: `qualityIn` and every `…FromQualities` reader
+  on a scan whose names are upper case, the four card and option lookups that used to compare exactly, the base stats off the
+  API, and a source check that no quality is read off a scan with `values.get` outside `qualityIn`.
 - `tests/choice-silas-sack.test.mjs` — `silas-sack`: 10 options over four storylets, none shared with `christmas` or `mr-sacks`; twelve
   cards covering every raise/lower pair of the four holiday qualities once; each recipient's items adding up to the stated 12.50
   Echoes; the badge words, the Favour last; the curse in every tooltip that needs it; options scoped to their storylet, cards in

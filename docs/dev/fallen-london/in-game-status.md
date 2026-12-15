@@ -793,8 +793,8 @@ Confirmed live by the author:
   Same for *Use your Tears of the Bazaar*. **(2) The Days of Mr Sacks headings** -- with or without "Day N: " both match; anything
   else draws nothing. **(3) The Fate options' titles** -- whether Mr Treats' and the hub's show "(12 FATE)" / "(30 FATE)" (both
   are matched), and whether the 5-Fate diamond on Day 3 and the 25-Fate Oracle Reprise share a title with their free twins (then
-  both carry the free one's badge). **(4) The Myself name** of *Putting the Pieces Together: the Taste of Lacre* (otherwise every
-  badge shows the unread maximum and the panel a dash). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
+  both carry the free one's badge). **(4)** (settled 2026-12-15: Myself writes *… Together: The Taste of Lacre*, capital
+  "The"; read since Choice Helper 1.107). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
   **(6) The new 2026 storylets** -- the Parks and Game tree (is it still *Up Close with a Festive Fir*?) and Silas the Showman's
   bag of tricks: their titles and options, to add.
 - **Silas the Showman's sack** (`silas-sack`, added 2026-12-15, until 22 December). Nothing seen in game. Report first: **(1)**

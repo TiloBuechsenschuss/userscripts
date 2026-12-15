@@ -462,7 +462,7 @@ check('docking is the default, and the preference survives a round trip',
 // --- the selectors ---------------------------------------------------------
 
 check('all three verified travel shapes have a selector',
-  ['.travel-button--infobar', '.storylets__welcome-and-travel button', 'button[title="Map"]']
+  ['.travel-button--infobar', '.storylets__welcome-and-travel button', 'button[title="Map" i]']
     .filter((sel) => !api.TRAVEL_SELECTORS.includes(sel)),
   []);
 

@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.106
+// @version      1.107
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -714,7 +714,7 @@
  *     and pails they give, the Day 4 investigations with their Fate and final reward. Silas the Showman's sack (15–22
  *     December 2026): what each payment costs, which holiday quality each "TO: …" card raises and lowers and its item
  *     ("Soot +10 · Snow −5 · Plaque ×1–3"), and what each recipient of the cursed Gift from Mr Sacks pays. A Christmas panel behind ⚙ UX has
- *     this year's dates, who to give the Gift from Mr Sacks to, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
+ *     this year's dates, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
  *     your level, what the Sea sells, the twelve days and the investigations, and what is not on the wiki yet.
  *     (28) Flute Street, the Fate-locked Rubbery quarter. Each option shows what a success gives: "+2 TP?" while it only
  *     raises Time Passing in Flute Street (0 to 6), then its payout ("Rubbery Skull ×1? · Secret ×5 · …"), with what it
@@ -1566,7 +1566,7 @@
   // Fallback for an item with no usable alt. Anchored on the three prefixes we
   // care about so a quality whose NAME contains a number can't be mis-split.
   const FACTION_QUALITY_RE =
-    /^((?:Renown|Favours|Connected):\s*.+?)\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\s*\/\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:\s*[-–].*)?$/;
+    /^((?:Renown|Favours|Connected):\s*.+?)\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\s*\/\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:\s*[-–].*)?$/i;
 
   // A level of 1000 or more is shown with a thousands separator ("Spirit of
   // Hallowmas 1,036 - Your deeds..."); a bare \d+ stopped at the comma and read 1.
@@ -1615,6 +1615,28 @@
       if (q) values.set(q.quality, q);
     });
     return { values: values, filtered: !!(search && search.value && search.value.trim()) };
+  }
+
+  // Two names that mean the same thing: capitals, punctuation and tags aside.
+  function sameName(a, b) {
+    return normalizeName(a) === normalizeName(b);
+  }
+
+  // A quality off a readQualities() scan by its WIKI name. Always through here,
+  // never `scan.values.get(name)`: the game's capitals are not the wiki's
+  // ("... Together: The Taste of Lacre" against "the Taste of Lacre", reported
+  // 2026-12-15), and a name that misses reads as a level of 0.
+  const qualityIndexes = new WeakMap();
+  function qualityIn(scan, name) {
+    const exact = scan.values.get(name);
+    if (exact) return exact;
+    let index = qualityIndexes.get(scan.values);
+    if (!index) {
+      index = new Map();
+      scan.values.forEach(function (q, key) { index.set(normalizeName(key), q); });
+      qualityIndexes.set(scan.values, index);
+    }
+    return index.get(normalizeName(name));
   }
 
   // --- what you own ------------------------------------------------------
@@ -1761,7 +1783,7 @@
     });
     return {
       agents: agents, active: Number(plots[1]), slots: Number(plots[2]),
-      filter: filter, filtered: filter !== 'All',
+      filter: filter, filtered: normalizeName(filter) !== 'all',
     };
   }
 
@@ -2156,7 +2178,7 @@
     // zeroes otherwise.
     if (!got) return null;
     for (const key of got.values.keys()) {
-      if (/^(Renown|Favours|Connected):/.test(key)) return got;
+      if (/^(Renown|Favours|Connected):/i.test(key)) return got;
     }
     return null;
   }
@@ -5637,7 +5659,7 @@
       return null;
     }
     if (!scan) return null;
-    const q = scan.values.get(FOTZ_QUALITY_DEPTH);
+    const q = qualityIn(scan, FOTZ_QUALITY_DEPTH);
     if (!q || !(q.level >= 1) || q.level > 5) return null;
     return q.level;
   }
@@ -6585,7 +6607,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const name of PC_QUALITIES) {
-      const q = scan.values.get(name);
+      const q = qualityIn(scan, name);
       if (q) values[name] = q.level;
       else if (zeroIsSafe) values[name] = 0;
     }
@@ -9597,7 +9619,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const name of LAB_QUALITIES) {
-      const q = scan.values.get(name);
+      const q = qualityIn(scan, name);
       if (q) values[name] = q.level;
       else if (zeroIsSafe) values[name] = 0;
     }
@@ -12983,7 +13005,7 @@
   // Every Airs line on an outcome screen: badged beside the line, and banked once per line drawn.
   function aolOutcomes() {
     document.querySelectorAll('.quality-update').forEach(function (u) {
-      if (!u.querySelector('[aria-label="The Airs of London"]')) return;
+      if (!u.querySelector('[aria-label="The Airs of London" i]')) return;
       const body = u.querySelector('.quality-update__body');
       const line = body && body.firstElementChild;
       if (!line) return;
@@ -13013,7 +13035,7 @@
       const reqs = (plans[i] && plans[i].branch && plans[i].branch.qualityRequirements) || [];
       for (let j = 0; j < reqs.length; j++) {
         const r = reqs[j];
-        if (!r || (r.qualityId !== AOL_QUALITY_ID && r.qualityName !== 'The Airs of London')) continue;
+        if (!r || (r.qualityId !== AOL_QUALITY_ID && !sameName(r.qualityName, 'The Airs of London'))) continue;
         const n = aolAirsFrom(String(r.tooltip || '').replace(TAG_RE, ' ').replace(/\s+/g, ' '));
         if (n !== null) return n;
       }
@@ -39742,7 +39764,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const name of FOTZ_QUALITIES) {
-      const q = scan.values.get(name);
+      const q = qualityIn(scan, name);
       if (q) values[name] = q.level;
       else if (zeroIsSafe) values[name] = 0;
     }
@@ -39864,7 +39886,7 @@
     let bride = false;
     const scan = readQualities();
     if (scan) {
-      const q = scan.values.get(FOTZ_BRIDE_QUALITY);
+      const q = qualityIn(scan, FOTZ_BRIDE_QUALITY);
       if (q && q.level > 0) bride = true;
     } else {
       const rec = loadCache(FOTZ_CACHE_KEY, 1);
@@ -41643,7 +41665,7 @@
   }
 
   function lookupHighSanctaCard(name) {
-    return HIGH_SANCTA_CARDS.find(function (e) { return e.name === name; }) || null;
+    return HIGH_SANCTA_CARDS.find(function (e) { return sameName(e.name, name); }) || null;
   }
 
   // Confirm-only: `currentArea()` reads the greeting, and this may say "yes,
@@ -41757,7 +41779,7 @@
   function moonMiserRatings() {
     eachCardName(function (host, name, place, style) {
       const gold = MOON_MISER_GOLD.find(function (g) {
-        return g.name === name || (g.aliases && g.aliases.indexOf(name) !== -1);
+        return [g.name].concat(g.aliases || []).some(function (n) { return sameName(n, name); });
       });
       attachBadge(host, {
         cls: MOON_MISER_CLASS, flag: MOON_MISER_FLAG, value: name,
@@ -41768,12 +41790,12 @@
     let openCard = null;
     document.querySelectorAll('.storylet-root__heading').forEach(function (head) {
       const name = headingName(head);
-      if (MOON_MISER_RISKY.some(function (r) { return r.card === name; })) openCard = name;
+      if (MOON_MISER_RISKY.some(function (r) { return sameName(r.card, name); })) openCard = name;
     });
     document.querySelectorAll('.branch__title').forEach(function (head) {
       const name = headingName(head);
       const entry = openCard
-        ? MOON_MISER_RISKY.find(function (r) { return r.card === openCard && r.option === name; })
+        ? MOON_MISER_RISKY.find(function (r) { return sameName(r.card, openCard) && sameName(r.option, name); })
         : null;
       attachBadge(head, {
         cls: MOON_MISER_BRANCH_CLASS, flag: MOON_MISER_BRANCH_FLAG, value: name + '@' + (openCard || '-'),
@@ -41911,8 +41933,8 @@
   }
 
   function lookupSousOption(name) {
-    if (name === SOUS_FORGO.name) return SOUS_FORGO;
-    return SOUS_BONES.find(function (e) { return e.name === name; }) || null;
+    if (sameName(name, SOUS_FORGO.name)) return SOUS_FORGO;
+    return SOUS_BONES.find(function (e) { return sameName(e.name, name); }) || null;
   }
 
   function sousCatacombsRatings() {
@@ -42110,7 +42132,7 @@
       cls: RED_STAGE_CLASS, flag: RED_STAGE_FLAG, branchCls: RED_STAGE_BRANCH_CLASS, branchFlag: RED_STAGE_BRANCH_FLAG,
     });
     eachCardName(function (host, name, place, style) {
-      const card = RED_STAGE_HAZARD.find(function (e) { return e.name === name; });
+      const card = RED_STAGE_HAZARD.find(function (e) { return sameName(e.name, name); });
       attachBadge(host, {
         cls: RED_STAGE_CARD_CLASS, flag: RED_STAGE_CARD_FLAG, value: name,
         spec: card ? redStageHazardSpec(card) : null, place: place, style: style,
@@ -43205,9 +43227,8 @@
     const found = {};
     ((json && json.possessions) || []).forEach(function (group) {
       ((group && group.possessions) || []).forEach(function (p) {
-        if (p && p.category === 'BasicAbility' && !p.equippable && FFIR_STATS.indexOf(p.name) !== -1) {
-          found[p.name] = p.level;
-        }
+        const stat = p && FFIR_STATS.find(function (n) { return sameName(n, p.name); });
+        if (stat && p.category === 'BasicAbility' && !p.equippable) found[stat] = p.level;
       });
     });
     const out = FFIR_STATS.map(function (n) { return found[n]; });
@@ -43217,7 +43238,7 @@
   // The maximums off a Myself scan, or null.
   function ffirMaxFrom(scan) {
     const out = FFIR_STATS.map(function (n) {
-      const q = scan.values.get(n);
+      const q = qualityIn(scan, n);
       return q && q.cap != null ? q.cap : null;
     });
     return ffirValid(out) ? out : null;
@@ -44580,7 +44601,7 @@
   const HM_CACHE_KEY = 'fl-ux-hallowmas';
 
   function hmSpiritFrom(scan) {
-    const q = scan.values.get(HM_SPIRIT_QUALITY);
+    const q = qualityIn(scan, HM_SPIRIT_QUALITY);
     return q ? q.level : scan.filtered ? null : 0;
   }
 
@@ -45950,12 +45971,13 @@
     masters: 'Connected: The Masters of the Bazaar',
     sacks: 'Experiencing Strange Times: Twelve Days of Mr Sacks',
   };
+  // v2: v1 could hold a wrong 0 (see qualityIn).
   const XM_CACHE_KEY = 'fl-ux-christmas';
 
   function xmQualitiesFrom(scan) {
     const out = {};
     Object.keys(XM_QUALITIES).forEach(function (k) {
-      const q = scan.values.get(XM_QUALITIES[k]);
+      const q = qualityIn(scan, XM_QUALITIES[k]);
       out[k] = q ? q.level : scan.filtered ? null : 0;
     });
     return out;
@@ -45965,7 +45987,7 @@
     if (!scan) return false;
     const q = xmQualitiesFrom(scan);
     if (q.tol == null) return false;
-    saveCache(XM_CACHE_KEY, Object.assign({ v: 1, at: Date.now(), character: characterName() || null }, q));
+    saveCache(XM_CACHE_KEY, Object.assign({ v: 2, at: Date.now(), character: characterName() || null }, q));
     return true;
   }
   wantTab('myself', bankXmQualities);
@@ -45974,7 +45996,7 @@
     const scan = readQualities();
     const live = scan ? xmQualitiesFrom(scan) : null;
     if (live && live.tol != null) return Object.assign({ live: true, at: Date.now() }, live);
-    const rec = loadCache(XM_CACHE_KEY, 1);
+    const rec = loadCache(XM_CACHE_KEY, 2);
     return rec && typeof rec.tol === 'number'
       ? { live: false, at: rec.at, tol: rec.tol, masters: rec.masters, sacks: rec.sacks } : null;
   }
@@ -46668,10 +46690,6 @@
       return h('tr', null, [cell(e.inv), cell(String(e.fate)), cell(e.badge), cell(e.tol ? '+' + e.tol : '–'),
         cell(e.pail ? '+' + e.pail : '–')]);
     });
-    const giftRows = SILAS_OPTIONS.filter(function (e) { return e.gift; }).map(function (e) {
-      return h('tr', null, [cell(wikiLink(e.name)), cell(xmFactionText(e)),
-        cell(e.items.map(function (i) { return i[0] + ' ×' + i[1]; }).join(', '))]);
-    });
 
     return h('div', null, [
       note(yearNote),
@@ -46681,12 +46699,6 @@
       }))),
       section('Not on the wiki yet', h('ul', { css: 'margin:0;padding-left:18px;color:' + UI.text + ';font-size:12px;' },
         season.unknown.map(function (x) { return h('li', null, [x]); }))),
-      section('Silas’s sack 2026 — who gets your Gift from Mr Sacks', [
-        note('Until noon UTC on 25 December. All three pay items worth 12.50 Echoes, so choose by the Favour; at 7 '
-          + 'Favours an option is locked. ' + SILAS_RACE),
-        table(['Give it to', 'Favour', 'Items'], giftRows),
-        note(SILAS_CURSE),
-      ]),
       section('Taste of Lacre', note('Everything below the Wicket is bought with Putting the Pieces Together: the Taste '
         + 'of Lacre. Up to 6 come free (Advent, Mr Sacks); pails make up the rest. Buy extra pails from the urchins '
         + '(“’Ere, you! D’you want this?”, 7 Storm-Threnodies and a Night-Whisper, Renown: Urchins 10) while you still '
@@ -48991,7 +49003,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const name of CTD_QUALITIES) {
-      const q = scan.values.get(name);
+      const q = qualityIn(scan, name);
       if (q) values[name] = q.level;
       else if (zeroIsSafe) values[name] = 0;
     }
@@ -49744,7 +49756,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const q of PHF_QUALITIES) {
-      const got = scan.values.get(q[1]);
+      const got = qualityIn(scan, q[1]);
       if (got) values[q[1]] = got.level;
       else if (zeroIsSafe) values[q[1]] = 0;
     }
@@ -50547,7 +50559,7 @@
     const values = {};
     const zeroIsSafe = !scan.filtered;
     for (const q of WW_QUALITIES) {
-      const got = scan.values.get(q[1]);
+      const got = qualityIn(scan, q[1]);
       if (got) values[q[0]] = got.level;
       else if (zeroIsSafe) values[q[0]] = 0;
     }

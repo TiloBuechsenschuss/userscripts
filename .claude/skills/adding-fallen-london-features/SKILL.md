@@ -38,6 +38,9 @@ overlaid top-left because `wiki-links.js` owns top-right), the compact hand
 (`.hand .small-card__body .media__heading`) and the opened card. Use it rather than
 re-deriving those three shapes.
 
+Compare every name with **`sameName` / `normalizeName`, and read a quality with `qualityIn(scan, name)`**:
+the game's capitals differ from the wiki's, and an exact match fails silently.
+
 Read a name with **`headingName(el)`, never `textContent`** — `wiki-links.js` appends its
 "W" anchor into the same heading, so `textContent` yields `"A drunkW"` and matches
 nothing. And never put a badge *inside* a heading, for the same reason in reverse.

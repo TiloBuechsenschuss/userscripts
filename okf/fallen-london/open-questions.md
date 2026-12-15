@@ -148,10 +148,10 @@ in game. Each answer goes into christmas.md's status log and its tables.
   whether the Day 3 5-Fate diamond and the 25-Fate Oracle Reprise share a title
   with their free twins. **Meanwhile:** both spellings are matched for Mr Treats
   and the hub; the two twins carry the free option's badge if they share a title.
-- **Unknown:** the Myself names of *Putting the Pieces Together: the Taste of
-  Lacre*, *Connected: The Masters of the Bazaar* and *Experiencing Strange
-  Times: Twelve Days of Mr Sacks*. **Matters:** a different name reads as
-  unread: badges show the maximum gain, the panel a dash.
+- **Unknown:** the Myself names of *Connected: The Masters of the Bazaar* and *Experiencing Strange
+  Times: Twelve Days of Mr Sacks*. **Matters:** a different name reads as 0
+  (capitals and punctuation do not matter). Taste of Lacre is settled, see
+  christmas.md.
 - **Unknown:** whether a ToL gain's cap behaves as the wiki's `cap = N` says
   (the gain stops at N, partial gains allowed). **Capture:** a pail option
   taken one below its cap with a two-level gain (Eat it at 4).
