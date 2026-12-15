@@ -602,6 +602,10 @@ What each suite pins, and when to extend it.
   CP, 11 investigations, 7 − 5 net); a row looked up under its open storylet only; banked ToL reaching the badge; a filtered Myself
   tab banking nothing; a Day heading with and without "Day N: "; the registration under Seasonal; the season by date, the guide's
   pail ladder; and the whole panel built for 2026 and a 2027 with no entry.
+- `tests/choice-silas-sack.test.mjs` — `silas-sack`: 10 options over four storylets, none shared with `christmas` or `mr-sacks`; twelve
+  cards covering every raise/lower pair of the four holiday qualities once; each recipient's items adding up to the stated 12.50
+  Echoes; the badge words, the Favour last; the curse in every tooltip that needs it; options scoped to their storylet, cards in
+  the hand, a reused node cleared.
 - `tests/choice-hallowmas-masques.test.mjs` — 35 options across four Masques, one Leave each, every row's mask and Menace agreeing with its Masque;
   the badge (Menace CP, `▼` exactly when an item is spent, the mask as a trailing word, the exchange and Leave texts); the Spirit rewards' stated
   Echoes against their stated Echoes per Spirit; the guide's upgrade list against its tick-grid; the exchanges filed where the option pages put them;

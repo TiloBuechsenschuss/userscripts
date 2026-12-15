@@ -318,6 +318,11 @@ check('"Take my best regards!" is four different options on four days',
   [1, 2, 3, 10].map((d) => sk(d, 'Mr Sacks! Take my best regards!')),
   ['Subtle +1 CP', 'Nightmares −2 · Subtle +1', 'Subtle +1 CP', 'Subtle +1 CP']);
 
+check('Day 4, off the option pages: the investigation\'s Favour, and last year\'s can be replayed without Fate',
+  [sk(4, 'Discourse with devils'), sk(4, 'Stick with what you know!'), sk(4, 'Keep your plans to yourself')],
+  ['Fate 12: ToL +1 · Pail +1 · The Rose Giveth Its Verses · Favours: Hell +1', 'last investigation again, no Fate',
+    'no investigation']);
+
 // --- the guide's cross-checks for Mr Sacks -------------------------------------------
 
 check('uncapped Taste of Lacre without Fate falls on Days 2, 5, 8, 11 and 12 (the guide: +5 in all)',
@@ -427,7 +432,8 @@ check('the whole panel builds, with every section and your banked Taste of Lacre
     const { text: t, rows } = panelText(at('2026-12-01T12:00:00Z'));
     return [rows > 60, ['Christmas 2026', 'Dates — 2026', 'Silas the Showman', 'Not on the wiki yet',
       'What a pail does', 'The Sundered Sea', 'The Twelve Days of Mr Sacks', 'Investigating Mr Sacks',
-      'Fate equipment', 'Next pail, by the guide: At the Wicket', 'Day 12']
+      'Fate equipment', 'Next pail, by the guide: At the Wicket', 'Day 12',
+      'who gets your Gift', 'Favours: Urchins +1', 'Favours: Constables +1', 'Favours: Bohemians +1', 'is cursed']
       .filter((x) => !t.includes(x))];
   })(),
   [true, []]);

@@ -337,7 +337,8 @@ Feature notes for festivals: Fruits of the Zee, Hallowmas, Christmas.
   the Vial off the shared Possessions counts (`hmHoldings`). Option page versus guide: the guide says Mix it with an old wine is "a
   40% chance of 1 level, up to 6"; the page also pays 1 on failure, capped at 3 -- the page wins, the guide's line is in `guide`.
   **`mr-sacks`**: the twelve pinned storylets *Day 1: A Peevish Visit from Mr Sacks?* … *Day 12: Mr Sacks, at its limits*, from the
-  12 Days of Mr Sacks guide's per-day tables (the days' option pages were not fetched one by one). The heading matches with or without
+  12 Days of Mr Sacks guide's per-day tables, compared with all 92 option pages on 2026-12-15 (which added the Day 4 Favours, a few
+  requirements, and that *Stick with what you know!* replays last year's investigation without Fate). The heading matches with or without
   the wiki's "Day N: " (`SACKS_ALIASES`), since nobody has recorded the game's. **The badge** is ToL (with its cap), Connected: The
   Masters CP and pails, then the faction tail; an investigation (Day 4) names its final reward and Fate price; the investigating options
   on later days read `Fate:`. "Take my best regards!" is four different rows on four days. Cross-checks against the guide's own totals
@@ -346,8 +347,18 @@ Feature notes for festivals: Fruits of the Zee, Hallowmas, Christmas.
   the December before); 2026's dates are the announcement's. It shows ToL / pails / Masters / Mr Sacks day / Vial (Refresh and auto),
   the guide's next use for a pail at your ToL (`xmPailAdvice`, the guide's ladder, assuming a Monocle), every pail option at your
   level, what the Sea sells (✓ where you can afford it), the twelve days with their dates, the investigations, the Fate equipment and a
-  "Not on the wiki yet" list. **Not covered, and why:** the 2026 Advent doors, the Department of Parks and Game's tree and Silas the
-  Showman's bag of tricks (new in 2026; no wiki pages on 2026-12-01 -- if the tree reuses *Up Close with a Festive Fir*, `festive-fir`
+  "Not on the wiki yet" list. **Not covered, and why:** the 2026 Advent doors, the Department of Parks and Game's tree
+  (new in 2026; no wiki page on 2026-12-01 -- if the tree reuses *Up Close with a Festive Fir*, `festive-fir`
   already badges it), Mr Treats' 2026 commission and the two new Debenture items, the Noman's Progress card. **Next Christmas: add an
   entry to `XM_SEASONS`**, and re-read the pail and Sea option pages. **Status, sources and what is missing:**
   `okf/fallen-london/christmas.md` -- add a dated entry to its status log with every change.
+
+  **Silas the Showman's sack** (`silas-sack`, `SILAS_OPTIONS`, `SILAS_CARDS`; added 2026-12-15, the event's first day; runs to 22
+  December, the giving to noon UTC on the 25th). *Holiday Cheer with Silas the Showman* takes a payment, the sack (A dark place)
+  deals twelve "TO: …" opportunity cards, *All Topsy-Turvy!* gives a cursed Gift from Mr Sacks, *Giving the Gift of Yuletide Joy*
+  gets rid of it. Not the Twelve Days: those are `mr-sacks`. **The badge:** the three payments (1 Echo each) and the three
+  recipients (12.50 Echoes each) are worth the same within their group, so nothing is ranked; a payment names its cost, a recipient
+  its items and Favour, a card the holiday quality it raises (+10), the one it lowers (−5) and its item. Amounts the wiki marks "?"
+  keep the mark. The Christmas panel lists the three recipients,
+  not the cards (the user's choice). **Next Christmas:** check whether it returns
+  and whether the dates in `SILAS_STORYLET_NOTES` still hold.

@@ -797,6 +797,10 @@ Confirmed live by the author:
   badge shows the unread maximum and the panel a dash). **(5) Snowballs on the Green's 2026 figures** (the rows are 2025's).
   **(6) The new 2026 storylets** -- the Parks and Game tree (is it still *Up Close with a Festive Fir*?) and Silas the Showman's
   bag of tricks: their titles and options, to add.
+- **Silas the Showman's sack** (`silas-sack`, added 2026-12-15, until 22 December). Nothing seen in game. Report first: **(1)**
+  whether the "TO: …" cards carry a badge in the hand (their names are the wiki's page titles); **(2)** the titles of the three
+  payments (*Morelways 1872*, *Prisoner's Honey*, *Rats on a String*); **(3)** the amounts marked "?" (Silk, Venom-Ruby, Ointment,
+  Memory of Light).
 - **Festive Fir's own Gratitude** (`festive-fir`, since Choice Helper 1.96; the stats' source settled in 1.98). The Myself tab
   does **not** show a main stat's base: its rows read "Shadowy 220/224 - Invisible", the level WITH gear (300/224 in a Shadowy
   outfit) and the stat's maximum (verified by the user against FL Small Mercies' sidebar, Shadowy 221 + 11 from gear, 2026-12-04).

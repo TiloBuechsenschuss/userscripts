@@ -4,7 +4,7 @@ title: Open questions about Fallen London
 kind: open-questions
 domain: fallenlondon.com
 status: open
-updated: 2026-12-14
+updated: 2026-12-15
 see_also: [api.md, challenges.md, equipment.md, agents-tab.md, fl-small-mercies.md, christmas.md]
 ---
 
@@ -155,8 +155,12 @@ in game. Each answer goes into christmas.md's status log and its tables.
 - **Unknown:** whether a ToL gain's cap behaves as the wiki's `cap = N` says
   (the gain stops at N, partial gains allowed). **Capture:** a pail option
   taken one below its cap with a two-level gain (Eat it at 4).
-- **Unknown:** the 2026 content with no wiki page (as of 2026-12-14): Silas
-  the Showman's bag of tricks (15–22 December), *The Undercrofts Ancillary*.
+- **Unknown:** what Silas's event (`silas-sack`) gives London on Christmas Day
+  for the most gifts and for the highest holiday quality, and the card amounts
+  the wiki marks "?" (Silk Scrap, Venom-Ruby, Holy Sanguinarine Ointment,
+  Memory of Light). **Meanwhile:** the badge keeps the "?".
+- **Unknown:** the 2026 content with no wiki page (as of 2026-12-15):
+  *The Undercrofts Ancillary*.
   **Capture:** storylet and option titles, and what each gives. (The tree was
   *Up Close with a Festive Fir*; Mr Treats' gloves and the Debenture items are
   now on the wiki and in the code.)

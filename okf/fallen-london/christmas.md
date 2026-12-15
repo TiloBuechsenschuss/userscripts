@@ -4,9 +4,9 @@ title: Christmas in Choice Helper — coverage and status
 kind: feature-status
 domain: fallenlondon.com
 status: in-progress
-updated: 2026-12-14
-wiki_checked: 2026-12-14
-code: FallenLondon/choice-helper.js 1.105 (features `christmas`, `mr-sacks`, `festive-fir`; panel `christmas`)
+updated: 2026-12-15
+wiki_checked: 2026-12-15
+code: FallenLondon/choice-helper.js 1.106 (features `christmas`, `mr-sacks`, `silas-sack`, `festive-fir`; panel `christmas`)
 see_also: [open-questions.md, index.md, hide-ui-settings.md]
 ---
 
@@ -28,6 +28,44 @@ things nobody knows yet are listed in
 
 Newest first. One entry per step: what changed, what it was checked against,
 and the version it shipped in.
+
+### 2026-12-15 — Silas's sack, and the Mr Sacks option pages (Choice Helper 1.106, loader 1.30)
+
+- **Silas the Showman's event opened today** and is on the wiki. New feature
+  `silas-sack`, from every storylet, option and card page (read at 18:50
+  UTC and again, unchanged, at 18:51; the pages were hours old). There is no guide yet.
+  - *Holiday Cheer with Silas the Showman* (382141), 15–22 December: pay 10
+    Morelways 1872, 50 Prisoner's Honey or 100 Rats on a String (1 Echo each),
+    or once, with Mr Sacks' Surplus Sack and one earlier visit, *Enquire about
+    his sack* for a free visit and a Dubious Testimony.
+  - *Enter the sack* moves you to *A dark place*. Twelve autofire cards
+    ("TO: …") each add 1–2 to *Into the Depths of the Sack*, raise one of four
+    holiday qualities by 10, lower another by 5 and give about an Echo of one
+    item. At 7, *Seize a gift from the sack* returns you to Spite with a **Gift
+    from Mr Sacks** (Burden: −1,000 to the main stats, +100 to the menaces).
+  - *Giving the Gift of Yuletide Joy* (382580), until noon UTC on 25 December:
+    Mrs Trundle (Favours: Urchins, 5 Memory of a Much Lesser Self), the
+    Velocipede Squad (Favours: Constables, a Favour in High Places) or Silas
+    (Favours: Bohemians, 25 Maniac's Prayer, 10 Tale of Terror!!, 10 Dubious
+    Testimony). 12.50 Echoes each. Locked at 7 of that Favour.
+  - World totals on the first day: gifts Magician 2,038 (17:57 UTC),
+    Constables 1,889 (18:25), Orphans 1,369 (15:10); qualities at 17:26 UTC
+    Soot 8,601, Chimney 8,095, Hurricane 7,535, Snow 7,400. They also fall.
+    What the winners give is **unknown**.
+- **The Mr Sacks days' 92 option pages** were read and compared with
+  `SACKS_OPTIONS`. The badges' ToL and Masters figures all hold. Changed:
+  seven Day 4 investigations give +1 Favour of their faction at once; the
+  Duchess, Widow and Benthic ones need Connected 5; *Stick with what you know!*
+  replays an unfinished investigation without Fate (the badge said "no
+  investigation"); Day 1's honey needs Connected: The Masters 1; Day 8's *Invite
+  him in* adds Magnanimous +1 CP. **Disagreement:** the page of Day 6's *Take
+  these works of political philosophy* lists no ToL; the guide gives +1 (to 6).
+  The guide's figure is kept and the tooltip says so.
+- **Other:** Advent doors 14 (Araby Fighting-Weasel, Baptised Rattus Faber
+  Corpse; +5 Venge-Rat Corpse on the day) and 15 (Lingering Goodwill, a two-week
+  Boon; +25 Romantic Notion). The gloves' amounts are still missing.
+- Tests: `choice-silas-sack.test.mjs`, new; one check added to
+  `choice-christmas.test.mjs`.
 
 ### 2026-12-14 — sixth wiki pass (Choice Helper 1.105, loader 1.29)
 
@@ -410,6 +448,8 @@ Cross-checks against the guide's own totals (pinned in the suite):
 - What the Sea sells, ✓ where your ToL covers it; the Noman at today's price.
 - The twelve days with their dates and the options that give ToL or Masters.
 - The Day 4 investigations.
+- Who to give the Gift from Mr Sacks to (Silas's event): three recipients,
+  their Favour and items. The cards are left out (the user's choice).
 - Fate equipment (Frosted Debenture, Mr Treats, Fur Robe).
 - A "Not on the wiki yet" list from `XM_SEASONS[].unknown`.
 
@@ -418,7 +458,7 @@ Cross-checks against the guide's own totals (pinned in the suite):
 | Content | Window (2026) | Why not | What it would take |
 |---|---|---|---|
 | Advent doors | 1 Dec – 1 Jan | one door a day, so no choice to rank; the wiki records them as they open (doors 1–13 by 2026-12-13) | a badge naming the door's gift, if wanted |
-| Silas the Showman's bag of tricks | 15 – 22 Dec | new in 2026; no wiki page | storylet and option titles and rewards |
+| Silas's event: what London gets | 25 Dec | not known until Christmas Day | the reward for the winning recipient and quality |
 | Looking-Glass Gloves' bonus amounts | from 25 Dec | the wiki names the three qualities, not the amounts | the amounts, for the badge tooltip |
 | *The Undercrofts Ancillary* (claiming a Debenture) | from 7 Dec | no wiki page | its options |
 | The Oracle of the Lintel: Reprise (25 FATE) | season | wiki records no effects | its effects, and whether its title differs from the free one |
@@ -426,12 +466,11 @@ Cross-checks against the guide's own totals (pinned in the suite):
 | Snowballs on the Green, 2026 figures | 29 Dec – 5 Jan | page is 2025's and marked retired | the 2026 pages or in-game figures |
 | *Send Christmas Cards* / *Purchase a substantial story* / *Adorn your Profile Page with snow* (hub options) | season | no rewards to rank | nothing unless wanted |
 | Buying pails from urchins (*"'Ere, you! D'you want this?"*) | season | its storylet (The Roof-Tops: Urchins) is not watched | add that storylet; the panel already mentions the option |
-| Mr Sacks' days' individual option pages | 25 Dec – 5 Jan | figures come from the guide's per-day tables only | fetch the ~90 option pages and compare |
 
 ## Sources
 
 Fetched through the wiki API (`action=query&prop=revisions`) on 2026-12-01
-and re-checked on 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07 and 2026-12-14. The revision ID is what was last read, so a
+and re-checked on 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-14 and 2026-12-15. The revision ID is what was last read, so a
 later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 
 | Page | Revision | Last edited |
@@ -440,6 +479,13 @@ later re-check can diff against it (`action=compare&fromrev=…&torev=…`).
 | 12 Days of Mr Sacks (Guide) | 1819280 | 2026-10-12 |
 | Unusual Pail of So-Called Snow (the pail's option list) | 1774670 | 2026-01-05 |
 | A Sundered Sea | 1774686 | 2026-01-05 |
+| Holiday Cheer with Silas the Showman | 1827493 | 2026-12-15 |
+| Enter the sack | 1827519 | 2026-12-15 |
+| Seize a gift from the sack | 1827460 | 2026-12-15 |
+| Gift from Mr Sacks | 1827442 | 2026-12-15 |
+| Giving the Gift of Yuletide Joy | 1827494 | 2026-12-15 |
+| Donate a gift to Mrs Trundle's Foundling House / the Velocipede Squad / Silas the Showman | 1827406 / 1827521 / 1827496 | 2026-12-15 |
+| The twelve "TO: …" cards | 1827507 – 1827524 | 2026-12-15 |
 | SNOWBOUND! | 1216837 | 2023-12-05 |
 | Penstock's Wicket | 1787074 | 2026-01-25 |
 | Snowballs on the Green | 1774822 | 2026-01-07 |
@@ -484,7 +530,7 @@ Snowballs options, the Mr Treats options, the hub's Fate options, the twelve
 *Days of Advent*, *A Tree in Hastings Place*, *A Snowball in Spite!*,
 *Incarnadine Fur Robe*, *Putting the Pieces Together: the Taste of Lacre*.
 
-Not on the wiki on 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-07 or 2026-12-14: *Silas the Showman*,
+Not on the wiki on 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-07 or 2026-12-14: *Silas the Showman* (his pages appeared on 2026-12-15),
 *Department of Parks and Game*, *The Undercrofts Ancillary*,
 *Advent: A Calendar of Encounters/2026*.
 
@@ -532,7 +578,7 @@ each is in [open-questions.md](open-questions.md#christmas).
 - Read the in-game answers to the [open questions](open-questions.md#christmas)
   and fix titles or names in `XMAS_OPTIONS` / `SACKS_OPTIONS` /
   `XM_QUALITIES`.
-- Re-check the wiki as the season goes: Silas (15 Dec), the Looking-Glass
+- Re-check the wiki as the season goes: Silas (the "?" amounts; the winners on 25 Dec), the Looking-Glass
   Gloves' amounts (around 25 Dec), Snowballs 2026 (29 Dec). Record each re-check here with revision IDs.
 - Possibly: Noman's Progress, the urchins' pail purchase, the Advent doors.
 

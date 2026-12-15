@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.105
+// @version      1.106
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -711,8 +711,10 @@
  *     value, "?" for a stat challenge), the weekly snowdrift (SNOWBOUND!), Penstock's Wicket and the Sundered Sea ("ToL −3
  *     → Old Newgate Cellars", the Noman at today's price), Snowballs on the Green, Mr Treats' commissions and the
  *     season's hub. The Twelve Days of Mr Sacks badge each day's gifts with the Taste of Lacre, Connected: The Masters CP
- *     and pails they give, the Day 4 investigations with their Fate and final reward. A Christmas panel behind ⚙ UX has
- *     this year's dates, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
+ *     and pails they give, the Day 4 investigations with their Fate and final reward. Silas the Showman's sack (15–22
+ *     December 2026): what each payment costs, which holiday quality each "TO: …" card raises and lowers and its item
+ *     ("Soot +10 · Snow −5 · Plaque ×1–3"), and what each recipient of the cursed Gift from Mr Sacks pays. A Christmas panel behind ⚙ UX has
+ *     this year's dates, who to give the Gift from Mr Sacks to, your Taste of Lacre, pails and Masters CP, the guide's next use for a pail, every pail option at
  *     your level, what the Sea sells, the twelve days and the investigations, and what is not on the wiki yet.
  *     (28) Flute Street, the Fate-locked Rubbery quarter. Each option shows what a success gives: "+2 TP?" while it only
  *     raises Time Passing in Flute Street (0 to 6), then its payout ("Rubbery Skull ×1? · Secret ×5 · …"), with what it
@@ -45567,8 +45569,8 @@
   //   * The 2026 Advent doors: each day has one door, the day's only new
   //     option, so there is nothing to choose between. The wiki records them
   //     as they open (doors 1-13 by 13 December).
-  //   * Silas the Showman's bag of tricks (15-22 December), new in 2026: no
-  //     wiki page yet. (The announcement's other new event, the Department
+  //   * Silas the Showman's sack (15-22 December), new in 2026, has its own
+  //     feature, `silas-sack`. (The announcement's other new event, the Department
   //     of Parks and Game's tree, was "Up Close with a Festive Fir", which
   //     the festive-fir feature badges: the hub's Gazette dispatch sent
   //     players to "A Festive Fir" until 12:00 UTC on 8 December.)
@@ -46008,8 +46010,9 @@
   // Transcribed from 12 Days of Mr Sacks (Guide)'s per-day tables, fetched
   // through the API on 2026-12-01, with the twelve storylet pages for the
   // titles; Day 4's options and their factions from Day 4's page and the
-  // guide's investigation table. The days' option pages were not fetched one
-  // by one. The storylet titles carry "Day N: " on the wiki; the badge
+  // guide's investigation table. All 92 option pages were compared with the
+  // table on 2026-12-15: the Day 4 Favours, some requirements and "Stick with
+  // what you know!" come from there. The storylet titles carry "Day N: " on the wiki; the badge
   // matches with or without it, since nobody has recorded the game's heading.
   // Corrections go in SACKS_OPTIONS and nowhere else.
 
@@ -46038,7 +46041,7 @@
       needs: 'A Bottle of Greyfields 1868 First Sporing (used up)', gives: '100 Drops of Prisoner’s Honey.' }),
     skRow(1, 'Mr Sacks! Take my best regards!', { badge: 'Subtle +1 CP', gives: 'Subtle +1 CP.' }),
     skRow(1, 'Mr Sacks! Would you care for something... spicier than wine?', { masters: 1,
-      needs: '100 Drops of Prisoner’s Honey (used up)' }),
+      needs: '100 Drops of Prisoner’s Honey (used up), Connected: The Masters of the Bazaar 1' }),
     skRow(1, 'Mr Sacks! Take this pail of... snow?', { tol: 1, cap: 6, pail: -1,
       gives: '100 Drops of Prisoner’s Honey.',
       guide: 'The guide: only worth it at exactly 5 with no Monocle or Boar to spend the pail on.' }),
@@ -46076,41 +46079,44 @@
     skRow(3, 'Mr Sacks! Take this rather larger diamond. (5 FATE)', { masters: 1, fate: 5 }),
     // Day 4: the Fate investigations. ToL is the guide's "additional
     // rewards" figure, net of what the Sundered Sea takes back.
-    skRow(4, "Plot with crumbling ne'er-do-wells", { fate: 12, inv: 'Tomb-Colonists', badge: 'Undying Respect',
+    skRow(4, "Plot with crumbling ne'er-do-wells", { fate: 12, inv: 'Tomb-Colonists', factions: [['Favours: Tomb-Colonies', 1]], badge: 'Undying Respect',
       gives: 'Investigate with the tomb-colonists (Days 7 and 11). Final reward: The Undying Respect of the Order of the '
         + 'Blackened Hoof. No Taste of Lacre.' }),
-    skRow(4, 'Assist the arts', { fate: 8, inv: 'Bohemians', tol: 1, pail: 1, badge: 'Perennial Scholar',
+    skRow(4, 'Assist the arts', { fate: 8, inv: 'Bohemians', factions: [['Favours: Bohemians', 1]], tol: 1, pail: 1, badge: 'Perennial Scholar',
       gives: 'Investigate with a Perennial Scholar (Days 7 and 12). Final reward: a Perennial Scholar; also 1 Taste of '
         + 'Lacre and a pail along the way.' }),
-    skRow(4, 'Discourse with devils', { fate: 12, inv: 'Hell', tol: 1, pail: 1, badge: 'The Rose Giveth Its Verses',
+    skRow(4, 'Discourse with devils', { fate: 12, inv: 'Hell', factions: [['Favours: Hell', 1]], tol: 1, pail: 1, badge: 'The Rose Giveth Its Verses',
       gives: 'Investigate with a trio of devil poets (Days 6, 10 and 12). Final reward: The Rose Giveth Its Verses to '
         + 'Devils and Also to You; also 1 Taste of Lacre and a pail.' }),
-    skRow(4, 'Conspire with the rats', { fate: 12, inv: 'Criminals', tol: 1, badge: 'Bedraggled, Forlorn Fox',
+    skRow(4, 'Conspire with the rats', { fate: 12, inv: 'Criminals', factions: [['Favours: Criminals', 1]], tol: 1, badge: 'Bedraggled, Forlorn Fox',
       gives: 'Investigate with the rats in your walls (Days 6 and 11). Final reward: a Bedraggled, Forlorn Fox; also 1 '
         + 'Taste of Lacre.' }),
-    skRow(4, 'Help a Rubbery Friend find the spirit of Christmas', { fate: 12, inv: 'Rubbery Men', tol: 1, pail: 1,
+    skRow(4, 'Help a Rubbery Friend find the spirit of Christmas', { fate: 12, inv: 'Rubbery Men', factions: [['Favours: Rubbery Men', 1]], tol: 1, pail: 1,
       badge: 'Perpetually Festive Rubbery Friend',
       gives: 'Investigate with a Rubbery Man (Days 8 and 12). Final reward: Your Perpetually Festive Rubbery Friend; '
         + 'also 1 Taste of Lacre and a pail.' }),
-    skRow(4, 'Assist the Duchess', { fate: 12, inv: 'Duchess', tol: 2, badge: 'Cantigaster Venom',
+    skRow(4, 'Assist the Duchess', { fate: 12, inv: 'Duchess', needs: 'Connected: The Duchess 5', tol: 2, badge: 'Cantigaster Venom',
       gives: 'Investigate for the Duchess (Day 6, then the Sundered Sea). Final reward: a Vial of Cantigaster Venom. '
-        + 'Gives 7 Taste of Lacre on Day 6 and takes 5 back at the Sea: 2 net.' }),
-    skRow(4, 'Aid the Widow', { fate: 12, inv: 'Widow', tol: 2, badge: 'Elemental Secret',
+        + 'Gives 7 Taste of Lacre on Day 6 and takes 5 back at the Sea: 2 net. Connected: The Duchess +20 CP now.' }),
+    skRow(4, 'Aid the Widow', { fate: 12, inv: 'Widow', needs: 'Connected: The Widow 5', tol: 2, badge: 'Elemental Secret',
       gives: 'Investigate for the Gracious Widow (Day 7, then the Sundered Sea). Final reward: an Elemental Secret. '
-        + 'Gives 7 Taste of Lacre on Day 7 and takes 5 back at the Sea: 2 net.' }),
+        + 'Gives 7 Taste of Lacre on Day 7 and takes 5 back at the Sea: 2 net. Connected: The Widow +20 CP now.' }),
     skRow(4, 'Seek adventure!', { fate: 12, inv: 'Docks', tol: 2, badge: 'Dreadful Surmise',
       gives: 'Investigate with a pubful of inebriated zailors (Day 9, then the Sundered Sea). Final reward: a Dreadful '
         + 'Surmise. Gives 7 Taste of Lacre on Day 9 and takes 5 back at the Sea: 2 net.' }),
-    skRow(4, 'Seek knowledge', { fate: 8, inv: 'Benthic', tol: 3, badge: 'Dreadful Surmise',
+    skRow(4, 'Seek knowledge', { fate: 8, inv: 'Benthic', needs: 'Connected: Benthic 5', tol: 3, badge: 'Dreadful Surmise',
       gives: 'Investigate with scholars at Benthic College (Days 5, 9 and 12). Final reward: a Dreadful Surmise; '
-        + 'also 3 Taste of Lacre.' }),
-    skRow(4, 'Seek the downfall of the Bazaar', { fate: 8, inv: 'Revolutionaries', tol: 1, badge: 'Ray-Drenched Cinder',
+        + 'also 3 Taste of Lacre, and Connected: Benthic +10 CP now.' }),
+    skRow(4, 'Seek the downfall of the Bazaar', { fate: 8, inv: 'Revolutionaries', factions: [['Favours: Revolutionaries', 1]], tol: 1, badge: 'Ray-Drenched Cinder',
       gives: 'Investigate with February, of the Calendar Council (Days 6 and 11). Final reward: a Ray-Drenched Cinder; '
         + 'also 1 Taste of Lacre (to 6).' }),
-    skRow(4, 'Intrigue with urchins', { fate: 8, inv: 'Urchins', tol: 1, badge: 'Starstone Demark',
+    skRow(4, 'Intrigue with urchins', { fate: 8, inv: 'Urchins', factions: [['Favours: Urchins', 1]], tol: 1, badge: 'Starstone Demark',
       gives: 'Investigate with the Knotted Sock (Days 7 and 10). Final reward: a Starstone Demark; also 1 Taste of Lacre.' }),
     skRow(4, 'Keep your plans to yourself', { badge: 'no investigation' }),
-    skRow(4, 'Stick with what you know!', { badge: 'no investigation' }),
+    skRow(4, 'Stick with what you know!', { badge: 'last investigation again, no Fate',
+      needs: 'An investigation from an earlier year',
+      gives: 'Keeps the partner you had. The game: “If you didn’t complete your investigation last year, you can replay it '
+        + 'now without spending Fate.”' }),
     // Day 5
     skRow(5, 'Mr Sacks! Take this dream of better times', { badge: 'Melancholy +3 CP', gives: 'Melancholy +3 CP (to 10).' }),
     skRow(5, 'Mr Sacks! Take this dream of deep waters!', { badge: 'Nightmares −10',
@@ -46135,7 +46141,8 @@
     skRow(6, 'Mr Sacks! Take my wicked reputation!', { badge: 'clears Scandal', needs: 'Scandal 3' }),
     skRow(6, 'Mr Sacks! Take these works of political philosophy...', { tol: 1, cap: 6, fate: true,
       factions: [['Favours: Revolutionaries', 2]],
-      needs: 'Investigating with February; 50 Proscribed Material (used up)', gives: 'Favours: Revolutionaries +2 (to 7).' }),
+      needs: 'Investigating with February; 50 Proscribed Material (used up)', gives: 'Favours: Revolutionaries +2 (to 7).',
+      note: 'The Taste of Lacre is the guide’s figure; the option’s own wiki page does not list it.' }),
     skRow(6, 'Lure it out of sight as the Duchess suggested', { tol: 7, fate: true,
       needs: 'Investigating for the Duchess', gives: 'A Direful Reflection, Connected: The Duchess +20 CP. The Sundered '
         + 'Sea takes 5 Taste of Lacre back for her final reward.' }),
@@ -46173,7 +46180,7 @@
     skRow(8, 'Chase off this imposter with a stout stick', { badge: 'Snippet + Inkling', needs: 'Watchful 5',
       gives: 'An Intriguing Snippet and an Inkling of Identity.' }),
     skRow(8, 'Invite him in for wine and cold meats', { tol: 1, needs: 'A Bottle of Greyfields 1882 (used up)',
-      gives: 'Acquaintance: Silas the Showman 1. The guide’s pick in your first Christmas.' }),
+      gives: 'Acquaintance: Silas the Showman 1, Magnanimous +1 CP. The guide’s pick in your first Christmas.' }),
     skRow(8, '"Silas! You rogue! Times still hard?"', { tol: 1, factions: [['Favours: Bohemians', 1]],
       needs: 'A Bottle of Greyfields 1882, Acquaintance: Silas the Showman 1',
       gives: 'A Direful Reflection, Magnanimous +1 CP, Heartless −1 CP; costs 1–100 Pennies, 1–10 bottles of Greyfields '
@@ -46314,13 +46321,189 @@
     });
   }
 
+  // === feature: Silas the Showman's sack (Mr Sacks' gifts) =================
+  //
+  // **What it is.** New in 2026, 15-22 December. "Holiday Cheer with Silas
+  // the Showman" (anywhere in London): pay Silas, enter the sack, and play
+  // opportunity cards ("TO: Engelbert" ...) in A dark place until Into the
+  // Depths of the Sack is 7. Seizing a gift puts you out in Spite with a Gift
+  // from Mr Sacks, a cursed Burden you must give away ("Giving the Gift of
+  // Yuletide Joy", open until noon UTC on 25 December). Not the Twelve Days
+  // of Mr Sacks, which start on the 25th and are the feature above.
+  //
+  // **What the badge says.** The three payments and the three recipients are
+  // worth the same within their group (1 Echo; 12.50 Echoes), so nothing is
+  // ranked. A payment names its cost, a recipient its items and then its
+  // Favour. A card shows which of the four holiday qualities it raises (+10)
+  // and which it lowers (-5) -- London's highest on Christmas Day decides the
+  // extra surprise -- and its item. The twelve cards' items all come to about
+  // an Echo.
+  //
+  // Transcribed from every storylet, option and card page (fetched through
+  // the API on 2026-12-15, the event's first day; there is no guide). Amounts
+  // the wiki itself marks "?" keep the mark. Sale prices from the item pages;
+  // Memory of a Much Lesser Self has no sale price, its 2.50 is the value used
+  // elsewhere in this file. Corrections go in the SILAS_* tables and nowhere
+  // else.
+
+  const SILAS_CHEER = 'Holiday Cheer with Silas the Showman';
+  const SILAS_GIVE = 'Giving the Gift of Yuletide Joy';
+  const SILAS_BURIED = 'Buried by Christmas Gifts';
+  const SILAS_SEIZE = 'All Topsy-Turvy!';
+
+  const SILAS_CURSE = 'A Gift from Mr Sacks is cursed: the wiki lists −1,000 to each main stat, −100 to nine other skills and '
+    + '+100 to all four menaces. Give it away through “Giving the Gift of Yuletide Joy”, anywhere in London, before noon '
+    + 'UTC on 25 December, or “pay a hideous price”.';
+  const SILAS_RACE = 'Whichever of the three receives the most gifts by Christmas Day gives all London a special reward; '
+    + 'the wiki does not say what.';
+
+  function silasRow(storylet, name, badge, more) {
+    return Object.assign({ storylet: storylet, name: name, badge: badge, needs: null, gives: null }, more);
+  }
+
+  const SILAS_OPTIONS = [
+    silasRow(SILAS_CHEER, 'Morelways 1872', 'Morelways −10 (1 E)', { aliases: ['Morelways 1872 (Silas)'], pay: 1,
+      needs: '10 Bottles of Morelways 1872 (used up)', gives: 'Silas prepares the sack: one visit.' }),
+    silasRow(SILAS_CHEER, "Prisoner's Honey", 'Honey −50 (1 E)', { pay: 1,
+      needs: '50 Drops of Prisoner’s Honey (used up)', gives: 'Silas prepares the sack: one visit.' }),
+    silasRow(SILAS_CHEER, 'Rats on a String', 'Rats −100 (1 E)', { pay: 1,
+      needs: '100 Rats on a String (used up)', gives: 'Silas prepares the sack: one visit.' }),
+    silasRow(SILAS_CHEER, 'Enquire about his sack', 'free visit · Dubious Testimony ×1', { free: true,
+      needs: 'Mr Sacks’ Surplus Sack (Advent door 12; not used up), and to have been in Silas’s sack before',
+      gives: 'One visit without paying, and a Dubious Testimony (0.50 Echoes). Once only.' }),
+    silasRow(SILAS_CHEER, 'Enter the sack', 'go in', { needs: 'A visit paid for (Into the Depths of the Sack)',
+      gives: 'Moves you to A dark place: play opportunity cards until Into the Depths of the Sack is 7, then seize a gift. '
+        + 'Each card adds 1–2.', curse: true }),
+    silasRow(SILAS_BURIED, 'Fumble around', 'no reward · 0 actions', {
+      gives: 'Only explains the sack: play the cards in your opportunity deck.' }),
+    silasRow(SILAS_SEIZE, 'Seize a gift from the sack', 'Gift from Mr Sacks ▼ cursed · 0 actions', {
+      needs: 'Into the Depths of the Sack 7',
+      gives: 'Ends the visit and puts you out in Spite with a Gift from Mr Sacks. Adds what your cards did to the four '
+        + 'holiday qualities to London’s totals.', curse: true }),
+    silasRow(SILAS_GIVE, "Donate a gift to Mrs Trundle's Foundling House", 'Lesser Self ×5 (12.5 E)', { gift: true,
+      factions: [['Favours: Urchins', 1]], items: [['Memory of a Much Lesser Self', 5, 2.5]],
+      needs: 'A Gift from Mr Sacks (given away), Favours: Urchins below 7' }),
+    silasRow(SILAS_GIVE, 'Donate a gift to the Velocipede Squad', 'Favour in High Places ×1 (12.5 E)', { gift: true,
+      factions: [['Favours: Constables', 1]], items: [['Favour in High Places', 1, 12.5]],
+      needs: 'A Gift from Mr Sacks (given away), Favours: Constables below 7' }),
+    silasRow(SILAS_GIVE, 'Donate a gift to Silas the Showman', 'Prayer ×25 · Terror ×10 · Testimony ×10 (12.5 E)', {
+      gift: true, factions: [['Favours: Bohemians', 1]],
+      items: [['Maniac’s Prayer', 25, 0.1], ['Tale of Terror!!', 10, 0.5], ['Dubious Testimony', 10, 0.5]],
+      needs: 'A Gift from Mr Sacks (given away), Favours: Bohemians below 7' }),
+  ];
+
+  // The four holiday qualities: the badge's word, the full name and what
+  // London asks Mr Sacks for.
+  const SILAS_QUALITIES = {
+    chimney: { word: 'Chimney', name: 'Hung by the Chimney with Care', wish: 'something from the grave' },
+    soot: { word: 'Soot', name: 'All Tarnished with Ashes and Soot', wish: 'something legally binding' },
+    hurricane: { word: 'Hurricane', name: 'As Dry Leaves Before the Wild Hurricane', wish: 'something tumultuous' },
+    snow: { word: 'Snow', name: 'On the Breast of the New-Fallen Snow', wish: 'something that chills the heart' },
+  };
+
+  // [card, raised by 10, lowered by 5, item, amount as the wiki has it, the badge's short item name]
+  const SILAS_CARDS = [
+    ['TO: That Wretched Malcontent', 'chimney', 'snow', 'Silk Scrap', '65–141?', 'Silk'],
+    ['TO: The Sisters of the House of the Feather', 'chimney', 'soot', 'Unidentified Thigh Bone', '1', 'Thigh Bone'],
+    ['TO: Whoso Pulleth Out This Sword of This Stone and Anvil', 'chimney', 'hurricane', 'Final Breath', '1–3', 'Breath'],
+    ['TO: 13-20 Blythenhale Terrace', 'soot', 'hurricane', 'Silvered Cat’s Claw', '9–15', 'Cat’s Claw'],
+    ['TO: Engelbert', 'soot', 'snow', 'Correspondence Plaque', '1–3', 'Plaque'],
+    ['TO: Someone Undeserving', 'soot', 'chimney', 'Venom-Ruby', '7–13?', 'Venom-Ruby'],
+    ['TO: Another Simpering Suitor', 'hurricane', 'chimney', 'Holy Sanguinarine Ointment', '1–3?', 'Ointment'],
+    ['TO: Anyone Foolish Enough', 'hurricane', 'soot', 'Cryptic Clue', '27–57', 'Clue'],
+    ['TO: Set Before the King', 'hurricane', 'snow', 'Royal-Blue Feather', '2–3', 'Feather'],
+    ['TO: A Delicious Friend', 'snow', 'chimney', 'Memory of Light', '1–2?', 'Memory of Light'],
+    ['TO: He Who Sees the Unseen', 'snow', 'hurricane', 'Dubious Testimony', '1–3', 'Testimony'],
+    ['TO: My Mortal Enemy', 'snow', 'soot', 'Tale of Terror!!', '1–2', 'Terror'],
+  ].map(function (c) { return { name: c[0], up: c[1], down: c[2], item: c[3], amount: c[4], short: c[5] }; });
+
+  const SILAS_STORYLETS = [SILAS_CHEER, SILAS_GIVE, SILAS_BURIED, SILAS_SEIZE];
+  const SILAS_INDEX = carouselIndex(SILAS_OPTIONS);
+
+  const SILAS_CLASS = 'fl-ux-silas-sack';
+  const SILAS_FLAG = 'flUxSilasSack';
+  const SILAS_BRANCH_CLASS = 'fl-ux-silas-sack-branch';
+  const SILAS_BRANCH_FLAG = 'flUxSilasSackBranch';
+  const SILAS_CARD_CLASS = 'fl-ux-silas-sack-card';
+  const SILAS_CARD_FLAG = 'flUxSilasSackCard';
+
+  function silasSpec(e) {
+    const lines = [e.name, e.storylet, ''];
+    if (e.needs) lines.push('Needs: ' + e.needs + '.');
+    if (e.items) {
+      lines.push('Gives: ' + e.items.map(function (i) { return i[0] + ' ×' + i[1]; }).join(', ') + ' (12.50 Echoes).');
+    }
+    if (e.gives) lines.push(e.gives);
+    if (e.pay) lines.push('', 'The three payments cost the same, 1 Echo at sale prices: pay with what you have most of.');
+    if (e.gift) {
+      lines.push('', 'All three pay items worth 12.50 Echoes and one Favour, so choose by the Favour. At 7 Favours an option '
+        + 'is locked.', SILAS_RACE);
+    }
+    if (e.curse) lines.push('', SILAS_CURSE);
+    const fac = xmFactionText(e);
+    return {
+      text: fac ? e.badge + ' · ' + fac : e.badge,
+      color: e.gift ? CAROUSEL_COLOR_PAYOUT : e.free ? CAROUSEL_COLOR_PROGRESS : CAROUSEL_COLOR_NEUTRAL,
+      title: lines.join('\n'),
+    };
+  }
+
+  function silasCardSpec(card) {
+    const up = SILAS_QUALITIES[card.up];
+    const down = SILAS_QUALITIES[card.down];
+    return {
+      text: up.word + ' +10 · ' + down.word + ' −5 · ' + card.short + ' ×' + card.amount,
+      color: CAROUSEL_COLOR_SETUP,
+      title: [card.name, 'A card in Silas’s sack', '',
+        up.name + ' +10 (“' + up.wish + '”).',
+        down.name + ' −5 (“' + down.wish + '”).',
+        'Into the Depths of the Sack +1–2 (the visit ends at 7).',
+        'Gives: ' + card.item + ' ×' + card.amount + '.', '',
+        'The four qualities are added to London’s totals when you seize your gift. London’s highest on Christmas Day '
+          + 'decides an extra surprise for everyone. The cards’ items are all worth about an Echo, so choose by the quality.',
+        /\?/.test(card.amount) ? 'The wiki is not sure of this amount yet.' : ''].join('\n').trim(),
+    };
+  }
+
+  const SILAS_STORYLET_NOTES = {};
+  SILAS_STORYLET_NOTES[SILAS_CHEER] = ['Silas · until 22 Dec', 'Pay Silas (about 1 Echo), dive into Mr Sacks’ sack, play '
+    + 'cards until you are deep enough, and come out with a gift to give away for 12.50 Echoes of items and a Favour. '
+    + 'Open 15 December until noon UTC on the 22nd.\n\n' + SILAS_CURSE];
+  SILAS_STORYLET_NOTES[SILAS_GIVE] = ['give the Gift away · until 25 Dec', SILAS_RACE + '\n\n' + SILAS_CURSE];
+  SILAS_STORYLET_NOTES[SILAS_BURIED] = ['Silas’s sack', 'Play the cards in your opportunity deck; each takes you 1–2 deeper. '
+    + 'At Into the Depths of the Sack 7 you can seize a gift.'];
+  SILAS_STORYLET_NOTES[SILAS_SEIZE] = ['Silas’s sack: the way out', 'You are deep enough: seize a gift and leave.\n\n'
+    + SILAS_CURSE];
+
+  function silasStoryletSpec(key) {
+    const name = SILAS_STORYLETS.find(function (s) { return normalizeName(s) === key; });
+    if (!name) return null;
+    const n = SILAS_STORYLET_NOTES[name];
+    return { text: n[0], color: CAROUSEL_COLOR_LABEL, title: name + '\n\n' + n[1] };
+  }
+
+  function silasSackRatings() {
+    carouselRatings({
+      storylets: SILAS_STORYLETS, index: SILAS_INDEX, storyletSpec: silasStoryletSpec, optionSpec: silasSpec,
+      cls: SILAS_CLASS, flag: SILAS_FLAG, branchCls: SILAS_BRANCH_CLASS, branchFlag: SILAS_BRANCH_FLAG,
+    });
+    eachCardName(function (host, name, place, style) {
+      const key = normalizeName(name);
+      const card = SILAS_CARDS.find(function (c) { return normalizeName(c.name) === key; });
+      attachBadge(host, {
+        cls: SILAS_CARD_CLASS, flag: SILAS_CARD_FLAG, value: name,
+        spec: card ? silasCardSpec(card) : null, place: place, style: style,
+      });
+    });
+  }
+
   // === panel: Christmas ===================================================
   //
   // One entry per Christmas, oldest first, the way HM_SEASONS works: a new
   // year is a new entry, and xmSeason() says when there is none for this year.
   // The dates are for reading, never a gate.
   const XM_SEASONS = [
-    { year: 2026, checked: '2026-12-14',
+    { year: 2026, checked: '2026-12-15',
       source: 'Failbetter’s announcement “Christmas in Fallen London 2026” (1 December 2026)',
       timeline: [
         ['1 December', 'The Advent Calendar opens; the Department of Parks and Game’s Christmas tree arrives in '
@@ -46329,7 +46512,8 @@
         ['7 December', 'Explore the Festive Season opens; the first snowfall (then weekly with Time, the Healer); '
           + 'Frosted Debentures on sale (30 Fate, two new items this year).'],
         ['13 December', 'Mr Treats’ Ratwork Emporium opens (until the 25th); one new commission this year.'],
-        ['15–22 December', 'Silas the Showman opens his bag of tricks: donate parcels to Londoners in need. New this year.'],
+        ['15–22 December', 'Holiday Cheer with Silas the Showman: dive into his sack for a Gift from Mr Sacks. New this year. '
+          + 'Give the Gift away before noon UTC on the 25th: it is cursed.'],
         ['25 December', 'The Twelve Days of Mr Sacks begin (daily until 5 January); Mr Treats’ stories end.'],
         ['29 December – 5 January', 'The urchins’ snowball fight (Snowballs on the Green, Spite).'],
         ['31 December', 'A new Exceptional Story.'],
@@ -46339,7 +46523,7 @@
         ['29 January', 'Explore the Festive Season, the Days of Mr Sacks and Penstock’s Wicket close. Pails melt.'],
       ],
       unknown: [
-        'Silas the Showman’s bag of tricks (15–22 December): no wiki page yet, so nothing is badged.',
+        'What Silas’s event gives London on Christmas Day (the most gifts, and the highest holiday quality).',
         'The Undercrofts Ancillary, where a Frosted Debenture is traded: no wiki page yet.',
         'The Looking-Glass Gloves’ bonuses (Mr Treats, 2026): the wiki names Glasswork, Dangerous and Watchful '
           + 'but not the amounts.',
@@ -46484,6 +46668,10 @@
       return h('tr', null, [cell(e.inv), cell(String(e.fate)), cell(e.badge), cell(e.tol ? '+' + e.tol : '–'),
         cell(e.pail ? '+' + e.pail : '–')]);
     });
+    const giftRows = SILAS_OPTIONS.filter(function (e) { return e.gift; }).map(function (e) {
+      return h('tr', null, [cell(wikiLink(e.name)), cell(xmFactionText(e)),
+        cell(e.items.map(function (i) { return i[0] + ' ×' + i[1]; }).join(', '))]);
+    });
 
     return h('div', null, [
       note(yearNote),
@@ -46493,6 +46681,12 @@
       }))),
       section('Not on the wiki yet', h('ul', { css: 'margin:0;padding-left:18px;color:' + UI.text + ';font-size:12px;' },
         season.unknown.map(function (x) { return h('li', null, [x]); }))),
+      section('Silas’s sack 2026 — who gets your Gift from Mr Sacks', [
+        note('Until noon UTC on 25 December. All three pay items worth 12.50 Echoes, so choose by the Favour; at 7 '
+          + 'Favours an option is locked. ' + SILAS_RACE),
+        table(['Give it to', 'Favour', 'Items'], giftRows),
+        note(SILAS_CURSE),
+      ]),
       section('Taste of Lacre', note('Everything below the Wicket is bought with Putting the Pieces Together: the Taste '
         + 'of Lacre. Up to 6 come free (Advent, Mr Sacks); pails make up the rest. Buy extra pails from the urchins '
         + '(“’Ere, you! D’you want this?”, 7 Storm-Threnodies and a Night-Whisper, Renown: Urchins 10) while you still '
@@ -46526,7 +46720,7 @@
           ' instead of a pail.']),
       ])),
       note(['Sources: ', wikiLink('Christmas (Guide)'), ', ', wikiLink('12 Days of Mr Sacks (Guide)'),
-        ' and the option pages, fetched 2026-12-01 and re-checked up to 2026-12-14.']),
+        ' and the option pages, fetched 2026-12-01 and re-checked up to 2026-12-15.']),
     ]);
   }
 
@@ -50839,6 +51033,7 @@
     { name: 'christmas-card', run: christmasCardRatings },
     { name: 'christmas', run: xmasRatings },
     { name: 'mr-sacks', run: mrSacksRatings },
+    { name: 'silas-sack', run: silasSackRatings },
     { name: 'watchmakers-hill-airs', run: watchmakersHillAirsRatings },
     { name: 'opportunity-for-profit', run: opportunityForProfitRatings },
     { name: 'alleys-of-spite', run: alleysOfSpiteRatings },
@@ -50918,7 +51113,7 @@
     ],
     'Seasonal': [
       'fotz-card-ratings', 'fotz-depth-control', 'fotz-supplication', 'feast-of-the-rose',
-      'festive-fir', 'christmas-card', 'christmas', 'mr-sacks', 'hallowmas-visitor', 'hallowmas-masques',
+      'festive-fir', 'christmas-card', 'christmas', 'mr-sacks', 'silas-sack', 'hallowmas-visitor', 'hallowmas-masques',
     ],
   };
 
@@ -50942,6 +51137,7 @@
     'lab-investigations': 'Begin a Scientific Investigation options',
     'christmas': 'Christmas: pails, snowdrifts, the Wicket and the Sundered Sea',
     'mr-sacks': 'The Twelve Days of Mr Sacks',
+    'silas-sack': 'Silas the Showman’s sack: gifts from Mr Sacks',
   };
 
   const LABEL_SMALL = { a: 1, an: 1, the: 1, of: 1, in: 1, on: 1, to: 1, and: 1, at: 1, for: 1 };
