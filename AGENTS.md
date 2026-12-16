@@ -21,7 +21,8 @@ for three browser games:
   (`KoL Black Rose Garden`). Use it for a feature that only some players want, where "optional"
   should mean "not installed" rather than a setting. Currently:
   `KingdomOfLoathing/standalone/black-rose-garden.js`, an extra offer of the map that `iotm.js` also carries
-  (see below). When you add one, list it
+  (see below), and `KingdomOfLoathing/standalone/crimbo26-helper.js`, which is there because the event is
+  seasonal. When you add one, list it
   in README's "Standalone scripts" table. `scripts/bump-loaders.mjs` needs no change: it only
   looks at files that `@require` repo files, which a standalone script never does.
 - `all-in-one/` — one "loader" userscript per game (`kingdom-of-loathing.js`,

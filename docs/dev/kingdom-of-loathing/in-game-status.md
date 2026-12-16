@@ -97,3 +97,9 @@ Features added to `ux-enhancers.js` from 1.25 on, with what has and has not been
   An unreadable value shows `?` and is never open. Stomach, liver and adventures have a
   "skip" tick for characters who cannot eat or drink. The 14 wiki ultra-rares are rare-monster built-ins,
   so Auto Combat stops for them in every zone mode.
+
+**`standalone/crimbo26-helper.js` 0.1** (2026-12-16) is **confirmed working in game** overall (author, 2026-12-16);
+the separate ways a run ends were not reported one by one. Page facts:
+`okf/kingdom-of-loathing/crimbo26-labyrinth.md`. The page after "Pick them Up" has not been captured: the
+script expects KoL's usual "You acquire" line there and stops the run without one, so if a run
+ends with "no item from ..." after a pickup that did work, adjust `parseGains`.

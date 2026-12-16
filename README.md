@@ -93,6 +93,7 @@ manager.
 | Script | Game | Pages | What it does |
 | --- | --- | --- | --- |
 | [`KingdomOfLoathing/standalone/black-rose-garden.js`](https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/black-rose-garden.js) | Kingdom of Loathing | `choice.php` (Black Rose Garden, choice 1637) | A live top-down map of the garden maze beside its 3D view: your position and facing, the things to fight or take (pending vs done), a legend, and the cipher plaque letters. Also shows the game's own list of buttons that take you to each thing, which otherwise only appears when you press Tab twice. Kept between visits; a new day's garden replaces the old map by itself; "Reset map" starts a new one |
+| [`KingdomOfLoathing/standalone/crimbo26-helper.js`](https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/crimbo26-helper.js) | Kingdom of Loathing | `crimbo26.php` (Endless Hell Labyrinth, Accessible Mode) | Crimbo 2026. A "Gem piles" box above the list of places: pick an element and a maximum number of adventures, press Start, and it visits every pile of that element once, picks up the gems where your resistance allows it, and skips the rest. Runs in the background while you stay on the page. |
 
 `iotm.js` (and so the all-in-one loader) still carries the same Black Rose Garden map. The standalone
 script is the extra offer for players who want only the map. The two use the same storage key and
@@ -224,6 +225,7 @@ root, named `*.test.mjs` and run directly with `node`:
 ```
 node tests/iotm-cup13-sort.test.mjs
 node tests/black-rose-garden.test.mjs
+node tests/crimbo26-helper.test.mjs
 node tests/kol-ui-settings.test.mjs
 node tests/quest-helper-rotation.test.mjs
 node tests/quest-helper-sven.test.mjs
