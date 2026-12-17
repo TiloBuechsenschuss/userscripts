@@ -188,9 +188,16 @@ const named = { 1: { k: 'monster', label: 'Fight rose golem' },
   2: { k: 'monster', label: 'Fight giant flamingo statue' }, 3: { k: 'food', label: 'Take the bowl' },
   4: { k: 'monster', label: 'Fight rose golem' }, 5: { k: 'monster', label: 'Fight rose garden gnome' },
   6: { k: 'monster', label: 'Fight giant flamingo statue' }, 7: { k: 'monster' } };
-check('poi order: same monsters sit together, groups in page order',
+check('poi order: same monsters sit together, in the fixed monster order',
   api.roseSortedForms([1, 2, 3, 4, 5, 6, 7].map(poiForm), named).map((f) => f.i),
   [3, 1, 4, 2, 6, 5, 7]);
+check('poi order: monster order does not depend on the page order',
+  api.roseSortedForms([6, 5, 2, 4, 1].map(poiForm), named).map((f) => f.i),
+  [4, 1, 6, 2, 5]);
+const odd = { 1: { k: 'monster', label: 'Fight zebra' }, 2: { k: 'monster', label: 'Fight aardvark' },
+  3: { k: 'monster', label: 'Fight rose garden ghost' } };
+check('poi order: unknown monsters after the known ones, by label',
+  api.roseSortedForms([1, 2, 3].map(poiForm), odd).map((f) => f.i), [3, 2, 1]);
 
 // --- the copy in iotm.js: the two files must not drift apart ---------
 check('map section found in both files', iotmMap.length > 1000 && standaloneMap.length > 1000, true);

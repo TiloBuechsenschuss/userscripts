@@ -70,8 +70,9 @@ The map helper swaps `rgsr` for its own class `tm-rgpois`, which shows the list 
 non-empty, stops the renderer from hiding it again; it also copies each position save into
 every `rgpoi` form so a button pressed after walking sends the current cell. It also reorders
 the forms by the kind of their poi (looked up by `data-i`): food, booze and spleen first, then
-monsters, fountains, chests. Within a kind, pois with the same `label` (the same monster) are
-put together, the groups in the order their first one came on the page. **Assumed:** each form's `data-i` is the `i` of its poi in `RG.pois`
+monsters, fountains, chests. Monsters come in a fixed order (the wiki list below, matched in
+the `label`; unknown ones after, by label), so the order does not shift when one is beaten.
+Within a kind, pois with the same `label` sit together. **Assumed:** each form's `data-i` is the `i` of its poi in `RG.pois`
 (read from the renderer source, not yet seen working on the live page).
 
 ## Plaque letters

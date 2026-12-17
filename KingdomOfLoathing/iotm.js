@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/iotm.js
-// @version      1.44
+// @version      1.45
 // @description  Adds an "IotM" button to the icon menu with Item-of-the-Month actions.
 // @match        https://www.kingdomofloathing.com/awesomemenu.php*
 // @match        https://kingdomofloathing.com/awesomemenu.php*
@@ -2493,26 +2493,35 @@
 
   // The buttons in #rgpois come in the page's own order. Put them in the order a
   // player works through a garden: free items (food, booze, spleen) first, then
-  // fights, then fountains, then chests; anything else last. Within a kind, things with
-  // the same label (e.g. every "Fight giant flamingo statue") sit together, the groups
-  // in the order their first one came on the page; otherwise the page's order holds.
-  // A form's data-i is its poi id, the key of map.pois.
+  // fights, then fountains, then chests; anything else last. Fights come in a fixed
+  // order of monsters (ROSE_MONSTER_ORDER, matched in the label, e.g. "Fight rose
+  // golem"), so the same monsters sit together and the order does not shift when one is
+  // beaten; a monster not in the list comes after them, by label. Within a kind,
+  // things with the same label sit together, by label; otherwise the page's order
+  // holds. A form's data-i is its poi id, the key of map.pois.
   const ROSE_POI_ORDER = { food: 0, booze: 0, spleen: 0, monster: 1, fountain: 2, chest: 3 };
+  const ROSE_MONSTER_ORDER = ['rose golem', 'giant flamingo statue', 'rose garden gnome',
+    'hollow-eyed angel statue', 'rose garden ghost'];
+  function roseMonsterRank(label) {
+    const l = String(label || '').toLowerCase();
+    for (let n = 0; n < ROSE_MONSTER_ORDER.length; n++) {
+      if (l.indexOf(ROSE_MONSTER_ORDER[n]) !== -1) return n;
+    }
+    return ROSE_MONSTER_ORDER.length;
+  }
   function roseSortedForms(forms, pois) {
-    const firstOfLabel = {};
     const items = forms.map(function (f, i) {
       const p = pois[f.getAttribute('data-i')];
       const r = p && ROSE_POI_ORDER[p.k];
-      const label = p && p.label;
-      let g = i;
-      if (label) {
-        if (!(label in firstOfLabel)) firstOfLabel[label] = i;
-        g = firstOfLabel[label];
-      }
-      return { f: f, r: r === undefined ? 4 : r, g: g, i: i };
+      return {
+        f: f, r: r === undefined ? 4 : r,
+        m: p && p.k === 'monster' ? roseMonsterRank(p.label) : 0,
+        l: (p && p.label) || '', i: i
+      };
     });
-    return items.sort(function (a, b) { return a.r - b.r || a.g - b.g || a.i - b.i; })
-      .map(function (o) { return o.f; });
+    return items.sort(function (a, b) {
+      return a.r - b.r || a.m - b.m || (a.l < b.l ? -1 : a.l > b.l ? 1 : 0) || a.i - b.i;
+    }).map(function (o) { return o.f; });
   }
   // Each sorted form takes the place of one of the old ones, so whatever else sits
   // between them in the list stays where it was.
