@@ -103,3 +103,6 @@ the separate ways a run ends were not reported one by one. Page facts:
 `okf/kingdom-of-loathing/crimbo26-labyrinth.md`. The page after "Pick them Up" has not been captured: the
 script expects KoL's usual "You acquire" line there and stops the run without one, so if a run
 ends with "no item from ..." after a pickup that did work, adjust `parseGains`.
+Gem veins (0.3, 2026-12-18) are **not tried in game yet**. Their heading and room names were read from the saved
+labyrinth page; the page of a vein itself has not been captured, so its title, button and gem text come from the
+wiki. If a run ends with "unexpected page at ..." at a vein, look at `parseVein`.

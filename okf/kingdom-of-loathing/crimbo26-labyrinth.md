@@ -38,3 +38,24 @@ stench gem pile that could not.
 | Not enough | the same label on an `<input type="button">` in **no form**, with the misspelled attribute `disable=""`, then `(requires 33 stench resistance)` |
 
 The `(1)` is the adventure cost: **assumed**, from KoL's usual notation.
+
+## A gem vein
+
+**From the wiki, not captured** ([A Gem Vein](https://wiki.kingdomofloathing.com/A_Gem_Vein), read 2026-12-18).
+
+- Title "A Gem Vein", `whichchoice=1647`, button `Mine the Vein`, 1 adventure, no resistance needed.
+- The title names no element; the page text names the gem: Hell rubies (hot), sapphires (cold),
+  hematites (spooky), emeralds (stench), amethysts (sleaze), diamonds (no element).
+- The room's name tells the element too, see below.
+- A mattock or digpick that is equipped gives more gems. An infernal chisel you own does too, and is used up.
+- "A Giant Vein of Gems" is another place (`whichchoice=1658`), shared between players.
+
+**Verified** (saved labyrinth page).
+
+- The heading is `Gem Vein` (7362 entries on 2026-12-16); giant veins are `Giant Vein of Gems` (203).
+- An entry's `t` is the room's name, `The <adjective> <noun> <location>` (`zoneName`). The words come from
+  the page's `WORDS`: `<element>_1`, `<element>_2`, `all_3`, where `physical` is no element.
+- Grody (stench), Ruined and Yawning (spooky) are also `physical_1` words, and Evil (spooky) is also a
+  `physical_2` word, so only "Ruined Evil" and "Yawning Evil" rooms fit two elements.
+
+**Assumed:** a vein's gems match its room's element. The helper checks the vein's page before mining.

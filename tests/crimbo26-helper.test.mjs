@@ -1,7 +1,7 @@
 // Standalone Node test for KingdomOfLoathing/standalone/crimbo26-helper.js (see AGENTS.md).
 //
-// Pins how a gem pile's page is read (live button, greyed-out button, no pile, unknown page), the
-// maximum field, and the run: what it clicks, what it skips, and every way it ends.
+// Pins how a gem pile's page is read (live button, greyed-out button, no pile, unknown page), how a
+// vein's element is told from its room name and its page, the maximum field, and the run: what it clicks, what it skips, and every way it ends.
 //
 //   node tests/crimbo26-helper.test.mjs
 
@@ -13,10 +13,12 @@ const src = readFileSync(
 const wrapped = src
   .replace('(function () {', 'return (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { parsePile, parseGains, parseMax, pilesOf, runPiles, summary }; })();');
+    'return { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax, ' +
+    'pilesOf, runPlaces, summary }; })();');
 const api = new Function('document', 'window', 'localStorage', wrapped)(
   { getElementById: () => null }, {}, {});
-const { parsePile, parseGains, parseMax, pilesOf, runPiles, summary } = api;
+const { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax,
+  pilesOf, runPlaces, summary } = api;
 
 // Cut down from pages saved 2026-12-16, with the pwd replaced.
 const title = (el) => `<b style="color: white" data-kol-wiki="1">A Pile of ${el} Gems</b>`;
@@ -50,6 +52,40 @@ assert.equal(parseMax('20'), 20);
 for (const bad of ['0', '-1', '1.5', 'x']) assert.equal(parseMax(bad), undefined, bad);
 assert.deepEqual(pilesOf(null, 'Hot'), []);
 
+// --- veins. The markup is the pile's with the wiki's texts: no vein page has been saved yet.
+const vein = (gems) => '<b>A Gem Vein</b> dotted with Hell ' + gems + '.' +
+  live('Hot').replace(/^<b.*?<\/b>/, '').replace('Pick them Up', 'Mine the Vein');
+for (const [gems, element] of [['rubies', 'Hot'], ['sapphires', 'Cold'], ['hematites', 'Spooky'],
+  ['emeralds', 'Stench'], ['amethysts', 'Sleaze'], ['diamonds', 'None']]) {
+  assert.deepEqual(parseVein(vein(gems), element), { kind: 'pickup', fields, cost: 1 }, gems);
+}
+assert.deepEqual(parseVein(vein('diamonds'), 'Hot'), { kind: 'other', element: 'None' });
+assert.equal(parseVein(vein('opals'), 'Hot').kind, 'unknown', 'never mined on a guess');
+assert.equal(parseVein(live('Hot'), 'Hot').kind, 'unknown', 'a pile is no vein');
+assert.equal(parseVein(maze, 'Hot').kind, 'gone');
+
+assert.deepEqual(roomElements('The Red-Hot Lava Quarry'), ['Hot']);
+assert.deepEqual(roomElements('The J\u00f6kulhlaupian Yeti\'s Vault'), ['Cold']);
+assert.deepEqual(roomElements('The Evil Blood Jail'), ['None'], '"The" does not shift the words');
+assert.deepEqual(roomElements('The Bestial Yucky-Looking Restaurant'), ['None']);
+assert.deepEqual(roomElements('The Ruined Corpse Jail'), ['Spooky'], 'the noun settles a shared adjective');
+assert.deepEqual(roomElements('The Ruined Evil Jail'), ['Spooky', 'None'], 'both words shared');
+assert.deepEqual(roomElements('The Newly-Worded Fishnet Jail'), ['Sleaze'], 'one unknown word');
+assert.equal(roomElements('Gem Vein').length, 6, 'a name that says nothing rules nothing out');
+
+const data = { poi: {
+  'Gem Vein': [{ i: 1, t: 'The Red-Hot Lava Quarry' }, { i: 2, t: 'The Ruined Evil Jail' }],
+  'Giant Vein of Gems': [{ i: 3, t: 'The Red-Hot Lava Jail' }],
+  'Pile of Hot Gems': [{ i: 4, t: 'The Red-Hot Lava Igloo' }]
+} };
+const ids = (element) => veinsOf(data, element).map((v) => v.i);
+assert.deepEqual([ids('Hot'), ids('Spooky'), ids('None'), ids('Cold')], [[1], [2], [2], []]);
+assert.deepEqual(veinsOf(null, 'Hot'), []);
+assert.equal(optionText(KINDS.veins, data, 'Hot'), 'Hot (1)');
+assert.equal(optionText(KINDS.veins, data, 'None'), 'No element (up to 1)');
+assert.equal(optionText(KINDS.piles, data, 'Hot'), 'Hot (1)');
+assert.equal(optionText(KINDS.piles, null, 'Hot'), 'Hot');
+
 // --- the run
 const gain = 'You acquire an item: <b>Hell ruby</b>';
 function game(pages, opt = {}) {
@@ -69,7 +105,7 @@ function game(pages, opt = {}) {
     stopped: () => !!opt.stopAfter && g.picks >= opt.stopAfter,
     report: (run, line) => { if (line) g.lines.push(line); }
   };
-  g.run = (max = null) => runPiles(g.piles, 'Hot', max, g.io);
+  g.run = (max = null) => runPlaces(g.piles, opt.kind || KINDS.piles, 'Hot', max, g.io);
   return g;
 }
 const hot = live('Hot');
@@ -81,7 +117,14 @@ const hot = live('Hot');
   assert.deepEqual([r.tried, r.picked, r.blocked, r.gone, r.used, r.lowestNeed], [6, 2, 2, 2, 2, 12]);
   assert.equal(g.visits, 5, 'an unlisted pile is not visited');
   assert.equal(g.leaves, 4, 'every pile page is left, picked up or not');
-  assert.match(summary(r, 20), /^2 \/ 20 adventures · 6 \/ 6 tried · 2 picked up · 2 need more resistance \(lowest: 12\) · 2 gone$/);
+  assert.match(summary(r, 20), /^2 \/ 20 adventures · 6 \/ 6 tried · 2 collected · 2 need more resistance \(lowest: 12\) · 2 gone$/);
+}
+{ // a vein of another element is left unmined
+  const g = game([vein('diamonds'), vein('rubies')], { kind: KINDS.veins });
+  const r = await g.run();
+  assert.equal(r.reason, 'every vein tried');
+  assert.deepEqual([r.other, r.picked, g.picks, g.leaves, r.used], [1, 1, 1, 2, 1]);
+  assert.equal(summary(r, null), '1 adventures · 2 / 2 tried · 1 collected · 1 of another element');
 }
 { // the maximum is never passed
   const g = game([hot, hot, hot]);

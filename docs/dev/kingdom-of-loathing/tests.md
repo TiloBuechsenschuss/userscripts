@@ -214,6 +214,7 @@ What each suite pins, and when to extend it.
   demon counter (rollover reset, a refreshed end page counted once). Add a zone order here when
   you add one to `HB_ZONE_ORDERS`.
 - `tests/crimbo26-helper.test.mjs` — asserts the standalone Crimbo 26 helper: how a gem pile's
-  page is read (live button, greyed-out button, pile gone, unknown page), the maximum field, and the
+  page is read (live button, greyed-out button, pile gone, unknown page), how a gem
+  vein's element is told from its room name and its page (wiki texts, no capture yet), the maximum field, and the
   run through stubbed requests: what it picks up and skips, that the maximum is never passed, and
   every way it ends. Extend it when a capture of the page after a pickup exists.

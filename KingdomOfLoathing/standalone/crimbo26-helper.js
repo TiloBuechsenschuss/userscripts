@@ -3,8 +3,8 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/crimbo26-helper.js
-// @version      0.1
-// @description  Picks up all gem piles of one element in Crimbo 2026's Endless Hell Labyrinth.
+// @version      0.3
+// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth.
 // @match        https://www.kingdomofloathing.com/crimbo26.php*
 // @match        https://kingdomofloathing.com/crimbo26.php*
 // @grant        none
@@ -14,20 +14,24 @@
 /*
  * KoL Crimbo 26 Helper
  *
- * Adds a "Gem piles" box to the top of the Endless Hell Labyrinth's list of places (the page's
- *   "Accessible Mode"; the box is not shown in Map Mode). Pick an element, say how many adventures
- *   to spend at most, press Start: it visits every "Pile of <element> Gems" in the list once,
- *   presses "Pick them Up" where the game offers it, and goes on to the next one.
+ * Adds a "Gem collector" box to the top of the Endless Hell Labyrinth's list of places (the page's
+ *   "Accessible Mode"; the box is not shown in Map Mode). Pick piles or veins, pick an element,
+ *   say how many adventures to spend at most, press Start: it visits every matching place in the
+ *   list once, presses "Pick them Up" or "Mine the Vein" where the game offers it, and goes on.
+ * Veins also come without an element (diamonds). A vein's element is worked out from its room's
+ *   name, and checked against the gems named on its page before mining. A name that fits several
+ *   elements is visited to find out, which costs nothing; the list then says "up to" that many.
+ * Giant veins are left alone. An infernal chisel you own is used up by the game at the next vein.
  * A pile that needs more resistance than you have is skipped and costs nothing. The summary names
  *   the lowest resistance a skipped pile asked for.
- * The run ends when every pile has been tried, the maximum is spent, you are out of adventures, or
+ * The run ends when every place has been tried, the maximum is spent, you are out of adventures, or
  *   you press Stop. An empty maximum means "no limit". Adventures are measured, not guessed.
  * It also stops, and says why, when a page is not one it knows, when a fight starts, or when a
  *   pickup brings no item.
  * It works in the background. Stay on the labyrinth page: leaving or reloading it ends the run.
- * It equips, casts and buys nothing. Put your resistance gear on first.
- * Confirmed working against the live page, overall (2026-12-16). Not reported one by one: the
- *   separate ways a run ends.
+ * It equips, casts and buys nothing. Put your resistance gear, or your mining pick, on first.
+ * Piles: confirmed working against the live page, overall (2026-12-16). Not reported one by one:
+ *   the separate ways a run ends. Veins (0.3): not tried in game yet.
  *
  * This is a STANDALONE script: it lives alone in KingdomOfLoathing/standalone/, is not part of the
  *   all-in-one loader, and has no on/off setting -- installing it is what turns it on.
@@ -37,7 +41,39 @@
   'use strict';
 
   // The page's facts are in okf/kingdom-of-loathing/crimbo26-labyrinth.md.
-  const ELEMENTS = ['Hot', 'Cold', 'Stench', 'Spooky', 'Sleaze'];
+  // Same order as the inventory optimizer's element picker in ux-enhancers.js.
+  const ELEMENTS = ['Hot', 'Cold', 'Spooky', 'Stench', 'Sleaze'];
+  const NO_ELEMENT = 'None';
+  const VEIN_ELEMENTS = ELEMENTS.concat(NO_ELEMENT);
+  const GEMS = {
+    ruby: 'Hot', rubies: 'Hot', sapphire: 'Cold', hematite: 'Spooky', emerald: 'Stench',
+    amethyst: 'Sleaze', diamond: NO_ELEMENT
+  };
+  // A room is "The <adjective> <noun> <location>"; adjective and noun tell the element. The lists
+  // are the page's own WORDS (<element>_1 and _2; "physical" is no element).
+  const ROOM_WORDS = {
+    Hot: [
+      'ashen blazing charred diabolical exothermic fiery gas-Fired hot ignited jungle-Hot kindled lava-Soaked molten nuclear overheated pyroclastic qibli-Temperature red-Hot scalding tandoori unquenchable volcanic white-Hot xerothermic yellow-Hot zoroastrian',
+      'arson blaze conflagration dutch-Oven eruption flame gasoline heatstroke ignition jet-Fuel kerosene lava magma napalm oven pyre quicklime radiation sauna thermite uranium volcano woodfire xylophone-Burning yule-Log zinc-Smelting'],
+    Cold: [
+      'arctic boreal chilling deep-Frozen endothermic frigid glacial hypothermic icy j\u00f6kulhlaupian klondikesque low-Temperature mid-Winter nippy overcooled polar quite-Cold refrigerated snowy tundral unheated very-Cold winter xenon-Cooled yakhch\u0101l-Temperature zero-Degree',
+      'avalanche bone-Chilling cryogenics dry-Ice evaporative-Cooling frost glacier hoarfrost ice j\u00f6kulhlaup kelvin(0) leg-Freezing mistral numbing overcooling permafrost quick-Freeze refrigerator snow torpor unwarming vein-Freezing winter xylophone-Chilling yeti\'s zamboni'],
+    Spooky: [
+      'abandoned bloodstained creepy dreadful eldritch frightening ghoulish haunted ill-omened jinxed keening lightless macabre nightmarish ominous paranormal quaking ruined sinister terrifying uncanny voodoo witchy x-Rayed-Bones yawning zombie',
+      'apparition bone corpse death evil funeral grave hag\'s idolatry jack-O-Lantern knucklebone lich\'s mortuary necromancer\'s occult poltergeist quiet(Eerily) revenant\'s shadow terror undead vampire\'s wraith xenoglossia yellowed-Bone zombie'],
+    Stench: [
+      'acrid bilious contaminated dirty effluvious feculent grody hurl-Inducing impure jungle-Scented kimchi-Scented leprous miasmatic noisome odoriferous putrescent queasiness-Inducing rancid stinking toxic unclean vile worm-Ridden xylene-Stinking yeasty zoo-Scented',
+      'armpit belch crud dung effluent flatus gunk halitosis ichor jenkem kitchen-Waste latrine manure nausea odor putrefaction queasiness rot stink trash urine vomit waste xenocoprophagy yuckiness zymurgy'],
+    Sleaze: [
+      'adulterous burlesque clandestine deviant embarrassing fetishistic greasy hedonistic indecent juicy kinky lurid moist naughty oleaginous profane quasi-Pornographic raunchy sordid tawdry unwholesome venal wanton x-Rated yielding zipperless',
+      'aphrodisiac butter courtesan\'s debauchery exploitation fishnet grease hookup innuendo jiggle kissing lubrication makeout nudity oleomargarine pomade quivering reprobate\'s sebum triglyceride underwear va-Va-Va-Voom waterbed xenophile\'s yak-Butter zoot-Suit'],
+    None: [
+      'awful bestial calamitous detestable evil fiendish grody horrible insufferable junk-Cluttered karmic loathsome malignant nasty obscene pernicious quiet ruined scary terrible uninviting vexatious wretched x-Shaped yawning zero-Fun',
+      'angst blood culling demon evil flensing ghoul horror injustice judgment kitsch ligament murder non-Pleasant oblivion prison quisling\'s rending sacrifice torture ugliness vivisection wasting x-Ray yucky-Looking zealot\'s']
+  };
+  const roomWords = (text) => text.toLowerCase().trim().split(/\s+/);
+  const ROOM_WORD_SETS = VEIN_ELEMENTS.map((element) =>
+    ROOM_WORDS[element].map((list) => new Set(roomWords(list))));
   const PREFS_KEY = 'tm-crimbo26-piles';
   const PANEL_ID = 'tm-crimbo26-piles';
   const REQUEST_DELAY_MS = 300;
@@ -63,14 +99,14 @@
     return decode(m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3]);
   }
 
-  // What a visited place turned out to be:
+  // What a visited place turned out to be (the title and button tell piles from veins):
   //   { kind: 'pickup', fields, cost }  the button is live; fields is what its form posts
   //   { kind: 'blocked', needs }        the greyed-out button, which sits in no form
-  //   { kind: 'gone' }                  the labyrinth itself came back instead of a pile
+  //   { kind: 'gone' }                  the labyrinth itself came back instead of the place
   //   { kind: 'unknown' }               anything else
-  function parsePile(html, element) {
+  function parsePlace(html, title, button) {
     const page = String(html || '');
-    if (!new RegExp('>\\s*(?:A )?Pile of ' + element + ' Gems\\s*<', 'i').test(page)) {
+    if (!new RegExp('>\\s*(?:A )?' + title + '\\s*<', 'i').test(page)) {
       return { kind: /\sid=["']?(?:accintro|bartitle)\b/i.test(page) ? 'gone' : 'unknown' };
     }
     const forms = page.match(/<form\b[\s\S]*?<\/form>/gi) || [];
@@ -83,7 +119,7 @@
         if (type === 'submit') label = attr(tag, 'value');
         else if (attr(tag, 'name')) fields[attr(tag, 'name')] = attr(tag, 'value') || '';
       });
-      if (!/^\s*Pick them up/i.test(label || '')) continue;
+      if (!button.test(label || '')) continue;
       if (!fields.pwd || !fields.whichchoice || !fields.option) continue;
       const cost = /\((\d+)\)/.exec(label);
       return { kind: 'pickup', fields: fields, cost: cost ? Number(cost[1]) : 0 };
@@ -91,6 +127,39 @@
     const needs = /requires\s+([\d,]+)\s+\w+\s+resistance/i.exec(plainText(page));
     if (needs) return { kind: 'blocked', needs: Number(needs[1].replace(/,/g, '')) };
     return { kind: 'unknown' };
+  }
+
+  function parsePile(html, element) {
+    return parsePlace(html, 'Pile of ' + element + ' Gems', /^\s*Pick them up/i);
+  }
+
+  // As parsePlace, plus { kind: 'other', element } for a vein of a different element. A live
+  // vein whose gems the page does not name is 'unknown': never mine on a guess.
+  function parseVein(html, element) {
+    const found = parsePlace(html, 'Gem Vein', /^\s*Mine the vein/i);
+    if (found.kind !== 'pickup') return found;
+    const gem = /\bHell (rubies|ruby|sapphire|hematite|emerald|amethyst|diamond)s?\b/i
+      .exec(plainText(html));
+    if (!gem) return { kind: 'unknown' };
+    const actual = GEMS[gem[1].toLowerCase()];
+    return actual === element ? found : { kind: 'other', element: actual };
+  }
+
+  // The elements a room's name allows. Both words must fit; failing that (a word the page has
+  // since changed) either one; failing that the name says nothing, so every element.
+  // Remembered by name: the list has thousands of veins and is counted every few seconds.
+  const knownRooms = new Map();
+  function roomElements(name) {
+    let elements = knownRooms.get(name);
+    if (!elements) {
+      const words = roomWords(String(name || '').replace(/^The /, ''));
+      const hits = ROOM_WORD_SETS.map((sets) =>
+        sets.filter((set, n) => set.has(words[n])).length);
+      const best = Math.max(...hits);
+      elements = VEIN_ELEMENTS.filter((element, n) => hits[n] === best);
+      knownRooms.set(name, elements);
+    }
+    return elements;
   }
 
   // The "You acquire ..." lines of a reply, as text.
@@ -111,18 +180,41 @@
     return (data && data.poi && data.poi['Pile of ' + element + ' Gems']) || [];
   }
 
+  // Giant veins have a heading of their own, "Giant Vein of Gems".
+  function veinsOf(data, element) {
+    return ((data && data.poi && data.poi['Gem Vein']) || [])
+      .filter((vein) => roomElements(vein.t).indexOf(element) >= 0);
+  }
+
+  const KINDS = {
+    piles: { label: 'Gem piles', one: 'pile', elements: ELEMENTS, places: pilesOf, parse: parsePile },
+    veins: { label: 'Gem veins', one: 'vein', elements: VEIN_ELEMENTS, places: veinsOf, parse: parseVein }
+  };
+
+  function elementName(element) {
+    return element === NO_ELEMENT ? 'No element' : element;
+  }
+
+  // "Hot (12)", or "Hot (up to 12)" when a vein in the count may be of another element.
+  function optionText(kind, data, element) {
+    if (!data) return elementName(element);
+    const places = kind.places(data, element);
+    const unsure = kind === KINDS.veins && places.some((p) => roomElements(p.t).length > 1);
+    return elementName(element) + ' (' + (unsure ? 'up to ' : '') + places.length + ')';
+  }
+
   // === The run ==========================================================
   // `io` is everything that touches the outside, so the tests can drive this:
   //   adventures()      -> adventures left, from api.php
-  //   visit(pile)       -> the pile page: { url, text }
-  //   pick(fields)      -> the reply to the pile's form: { url, text }
+  //   visit(place)      -> the place's page: { url, text }
+  //   pick(fields)      -> the reply to the place's form: { url, text }
   //   leave()           -> what the game's own close button requests
-  //   listed(pile)      -> whether the labyrinth still lists the pile
+  //   listed(place)     -> whether the labyrinth still lists the place
   //   stopped()         -> whether Stop was pressed
   //   report(run, line) -> show progress, and a log line if there is one
-  async function runPiles(piles, element, max, io) {
+  async function runPlaces(places, kind, element, max, io) {
     const run = {
-      total: piles.length, tried: 0, picked: 0, blocked: 0, gone: 0, used: 0,
+      total: places.length, tried: 0, picked: 0, blocked: 0, gone: 0, other: 0, used: 0,
       lowestNeed: null, reason: ''
     };
     const num = (v) => {
@@ -133,21 +225,21 @@
     const end = (reason) => { run.reason = reason; io.report(run); return run; };
 
     let left = num(await io.adventures());
-    for (const pile of piles) {
+    for (const place of places) {
       if (io.stopped()) return end('stopped by you');
       if (left <= 0) return end('no adventures left');
       if (max != null && run.used >= max) return end('maximum reached');
 
-      const where = pile.t + ' (' + pile.xy + ')';
-      if (!io.listed(pile)) {
+      const where = place.t + ' (' + place.xy + ')';
+      if (!io.listed(place)) {
         run.tried++;
         run.gone++;
         io.report(run, '– ' + where + ': no longer listed');
         continue;
       }
-      const page = await io.visit(pile);
+      const page = await io.visit(place);
       if (/\/fight\.php/i.test(page.url)) return end('you are in a fight');
-      const found = parsePile(page.text, element);
+      const found = kind.parse(page.text, element);
       if (found.kind === 'unknown') {
         return end('unexpected page at ' + where + ': ' + plainText(page.text).slice(0, 160));
       }
@@ -155,6 +247,12 @@
       if (found.kind === 'gone') {
         run.gone++;
         io.report(run, '– ' + where + ': not there any more');
+        continue;
+      }
+      if (found.kind === 'other') {
+        await io.leave();
+        run.other++;
+        io.report(run, '– ' + where + ': other element (' + elementName(found.element) + ')');
         continue;
       }
       if (found.kind === 'blocked') {
@@ -189,14 +287,15 @@
       run.picked++;
       io.report(run, '✔ ' + where + ': ' + gains.join(', '));
     }
-    return end('every pile tried');
+    return end('every ' + kind.one + ' tried');
   }
 
   function summary(run, max) {
     return run.used + (max != null ? ' / ' + max : '') + ' adventures · ' +
-      run.tried + ' / ' + run.total + ' tried · ' + run.picked + ' picked up · ' +
-      run.blocked + ' need more resistance' +
+      run.tried + ' / ' + run.total + ' tried · ' + run.picked + ' collected' +
+      (run.blocked ? ' · ' + run.blocked + ' need more resistance' : '') +
       (run.lowestNeed != null ? ' (lowest: ' + run.lowestNeed + ')' : '') +
+      (run.other ? ' · ' + run.other + ' of another element' : '') +
       (run.gone ? ' · ' + run.gone + ' gone' : '');
   }
 
@@ -214,7 +313,7 @@
   }
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  function pageIo(element, stopped, report) {
+  function pageIo(kind, element, stopped, report) {
     const page = async (url, options) => {
       await sleep(REQUEST_DELAY_MS);
       const res = await request(url, options);
@@ -223,10 +322,10 @@
     return {
       adventures: async () =>
         (await (await request('api.php?what=status&for=tm-crimbo26')).json()).adventures,
-      visit: (pile) => page(pile.h),
+      visit: (place) => page(place.h),
       pick: (fields) => page('choice.php', { method: 'POST', body: new URLSearchParams(fields) }),
       leave: () => request('crimbo26.php?action=leave'),
-      listed: (pile) => pilesOf(labyrinth(), element).some((p) => p.i === pile.i),
+      listed: (place) => kind.places(labyrinth(), element).some((p) => p.i === place.i),
       stopped: stopped,
       report: report
     };
@@ -254,21 +353,37 @@
     const panel = make('div', 'border:1px solid blue;margin:8px 0;font-size:13px');
     panel.id = PANEL_ID;
     panel.appendChild(make('div',
-      'background:blue;color:#fff;font-weight:bold;text-align:center;padding:3px', 'Gem piles'));
+      'background:blue;color:#fff;font-weight:bold;text-align:center;padding:3px', 'Gem collector'));
     const body = make('div', 'padding:6px 8px');
     panel.appendChild(body);
 
     const controls = make('div', 'display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center');
     body.appendChild(controls);
+    const kindLabel = make('label', '', 'Collect: ');
+    const kindSelect = make('select');
+    Object.keys(KINDS).forEach((key) => {
+      const option = make('option', '', KINDS[key].label);
+      option.value = key;
+      kindSelect.appendChild(option);
+    });
+    if (KINDS[prefs.kind]) kindSelect.value = prefs.kind;
+    kindLabel.appendChild(kindSelect);
+    controls.appendChild(kindLabel);
+
     const elementLabel = make('label', '', 'Element: ');
     const select = make('select');
-    const options = ELEMENTS.map((element) => {
-      const option = make('option', '', element);
-      option.value = element;
-      select.appendChild(option);
-      return option;
-    });
-    if (ELEMENTS.indexOf(prefs.element) >= 0) select.value = prefs.element;
+    // Only veins come without an element, so the choices depend on the kind.
+    const fillElements = (wanted) => {
+      const elements = KINDS[kindSelect.value].elements;
+      select.textContent = '';
+      elements.forEach((element) => {
+        const option = make('option', '', elementName(element));
+        option.value = element;
+        select.appendChild(option);
+      });
+      select.value = elements.indexOf(wanted) >= 0 ? wanted : elements[0];
+    };
+    fillElements(prefs.element);
     elementLabel.appendChild(select);
     controls.appendChild(elementLabel);
 
@@ -298,15 +413,21 @@
     // The page loads its places after us and keeps them current by itself.
     const refreshCounts = () => {
       const data = labyrinth();
-      options.forEach((option, n) => {
-        const text = ELEMENTS[n] + (data ? ' (' + pilesOf(data, ELEMENTS[n]).length + ')' : '');
+      const kind = KINDS[kindSelect.value];
+      Array.from(select.options).forEach((option) => {
+        const text = optionText(kind, data, option.value);
         if (option.textContent !== text) option.textContent = text;
       });
     };
     refreshCounts();
     setInterval(refreshCounts, REFRESH_MS);
+    kindSelect.addEventListener('change', () => {
+      fillElements(select.value);
+      refreshCounts();
+    });
 
     const start = async () => {
+      const kind = KINDS[kindSelect.value];
       const element = select.value;
       const max = parseMax(maxInput.value);
       if (max === undefined) {
@@ -318,16 +439,17 @@
         status.textContent = 'The labyrinth is still loading. Try again in a moment.';
         return;
       }
-      const piles = pilesOf(data, element).slice();
-      if (!piles.length) {
-        status.textContent = 'No piles of ' + element.toLowerCase() + ' gems in the list.';
+      const places = kind.places(data, element).slice();
+      if (!places.length) {
+        status.textContent = 'No ' + kind.label.toLowerCase() + ' in the list for: ' +
+          elementName(element) + '.';
         return;
       }
-      savePrefs({ element: element, max: maxInput.value.trim() });
+      savePrefs({ kind: kindSelect.value, element: element, max: maxInput.value.trim() });
       running = true;
       stopRequested = false;
       button.textContent = 'Stop';
-      select.disabled = maxInput.disabled = true;
+      kindSelect.disabled = select.disabled = maxInput.disabled = true;
       logBox.textContent = '';
       logBox.style.display = '';
       status.textContent = 'Starting…';
@@ -342,8 +464,8 @@
       };
       let reason;
       try {
-        reason = (await runPiles(piles, element, max,
-          pageIo(element, () => stopRequested, report))).reason;
+        reason = (await runPlaces(places, kind, element, max,
+          pageIo(kind, element, () => stopRequested, report))).reason;
       } catch (error) {
         reason = 'error: ' + (error && error.message ? error.message : error);
       }
@@ -351,7 +473,7 @@
       running = false;
       button.textContent = 'Start';
       button.disabled = false;
-      select.disabled = maxInput.disabled = false;
+      kindSelect.disabled = select.disabled = maxInput.disabled = false;
       // The game's own pile pages do this; ours never ran in a frame.
       try { top.charpane.location.href = 'charpane.php'; } catch (e) { /* no charpane */ }
     };

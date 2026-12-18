@@ -19,6 +19,8 @@ updated: 2026-10-02
 
 ## Endless Hell Labyrinth (Crimbo 2026)
 
+- **Does a gem vein's page match the wiki's text, and do its gems always match its room's element?**
+  Not captured.
 - **What does `choice.php` answer after "Pick them Up"?** Not captured. The helper assumes a "You
   acquire ..." line.
 - **Does a pile vanish for everybody or only for you, and can it be taken twice?** The helper tries
