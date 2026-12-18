@@ -28,6 +28,15 @@ stench gem pile that could not.
 - The page polls `action=updates` every 25 seconds (120 when hidden) and drops spent places.
 - Closing a place in Map Mode requests `crimbo26.php?action=leave`.
 
+## Rooms to fight in
+
+**Verified** (page source): `c26acc().fight` maps a room's first letter, "The " left out, to its entries.
+Here `t` is the name plus " (1)", `n` is the bare name, and the link is `crimbo26.php?action=adventure&pos=X,Y`.
+The saved page lists about 42,000 rooms, so three letters fit two or three on average.
+
+**From the wiki:** each of the three words' first letters names one of the room's monsters, and the last
+word names its drop. The table is `LETTERS` in the helper.
+
 ## A gem pile
 
 **Verified.** The title is "A Pile of `<element>` Gems".

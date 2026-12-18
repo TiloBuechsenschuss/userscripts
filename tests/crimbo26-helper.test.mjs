@@ -1,7 +1,7 @@
 // Standalone Node test for KingdomOfLoathing/standalone/crimbo26-helper.js (see AGENTS.md).
 //
 // Pins how a gem pile's page is read (live button, greyed-out button, no pile, unknown page), how a
-// vein's element is told from its room name and its page, the maximum field, and the run: what it clicks, what it skips, and every way it ends.
+// vein's element is told from its room name and its page, which rooms three letters find, the maximum field, and the run: what it clicks, what it skips, and every way it ends.
 //
 //   node tests/crimbo26-helper.test.mjs
 
@@ -14,11 +14,11 @@ const wrapped = src
   .replace('(function () {', 'return (function () {')
   .replace(/\}\)\(\);\s*$/,
     'return { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax, ' +
-    'pilesOf, runPlaces, summary }; })();');
+    'pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText }; })();');
 const api = new Function('document', 'window', 'localStorage', wrapped)(
   { getElementById: () => null }, {}, {});
 const { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax,
-  pilesOf, runPlaces, summary } = api;
+  pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText } = api;
 
 // Cut down from pages saved 2026-12-16, with the pwd replaced.
 const title = (el) => `<b style="color: white" data-kol-wiki="1">A Pile of ${el} Gems</b>`;
@@ -85,6 +85,31 @@ assert.equal(optionText(KINDS.veins, data, 'Hot'), 'Hot (1)');
 assert.equal(optionText(KINDS.veins, data, 'None'), 'No element (up to 1)');
 assert.equal(optionText(KINDS.piles, data, 'Hot'), 'Hot (1)');
 assert.equal(optionText(KINDS.piles, null, 'Hot'), 'Hot');
+
+// --- rooms by their letters
+assert.equal(parseLetters(' r l q'), 'RLQ');
+assert.equal(parseLetters('?l?'), '?L?');
+for (const bad of ['', 'rl', 'rlqq', 'r1q', 'r.q']) assert.equal(parseLetters(bad), null, bad);
+const room = (i, n) => ({ i, n, t: n + ' (1)' });
+const open = { fight: {
+  R: [room(1, 'The Red-Hot Lava Quarry'), room(2, 'The Ruined Evil Jail'), room(3, 'The Rancid Latrine Quarry')],
+  J: [room(4, 'The J\u00f6kulhlaupian Yeti\'s Vault')],
+  Q: [room(5, 'The Quiet Ligament Restaurant')]
+} };
+const found = (letters) => roomsOf(open, letters).map((r) => r.i);
+assert.deepEqual(found('RLQ'), [1, 3], 'every element');
+assert.deepEqual(found('JYV'), [4]);
+assert.deepEqual(found('QLR'), [5], 'the order counts');
+assert.deepEqual([found('?L?'), found('??J'), found('ZZZ')], [[5, 1, 3], [2], []]);
+assert.deepEqual(roomsOf(null, 'RLQ'), []);
+assert.equal(Object.keys(LETTERS).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+for (const [letter, entry] of Object.entries(LETTERS)) {
+  assert.equal(entry.length, 4, letter);
+  assert.equal(entry[0][0] + entry[1][0], letter + letter, 'monster and location start with their letter');
+}
+assert.equal(lettersText('R?Q'),
+  'Monsters: Roaster, any, Quisling Souls · Drop: infernal chisel (more gems from your next Gem Vein)');
+assert.equal(lettersText('RL?'), 'Monsters: Roaster, Liquefied Soul, any');
 
 // --- the run
 const gain = 'You acquire an item: <b>Hell ruby</b>';

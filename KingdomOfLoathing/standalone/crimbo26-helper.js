@@ -3,8 +3,8 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/crimbo26-helper.js
-// @version      0.3
-// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth.
+// @version      0.4
+// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth. Finds rooms by their three letters and lists the drops.
 // @match        https://www.kingdomofloathing.com/crimbo26.php*
 // @match        https://kingdomofloathing.com/crimbo26.php*
 // @grant        none
@@ -32,6 +32,13 @@
  * It equips, casts and buys nothing. Put your resistance gear, or your mining pick, on first.
  * Piles: confirmed working against the live page, overall (2026-12-16). Not reported one by one:
  *   the separate ways a run ends. Veins (0.3): not tried in game yet.
+ *
+ * Below it, a "Room finder" box. Type the first letters of a room's three words, in the order of the
+ *   name: "RLQ" finds every open "The R... L... Quarry". "?" stands for any letter. The letters
+ *   name the room's three monsters, and the last one its drop; both are shown above the rooms.
+ *   A room's link is the labyrinth's own: it starts a fight there and costs an adventure.
+ * "All drops" in that box folds out the whole table: location, item, what the item does.
+ *   Not tried in game yet (0.4).
  *
  * This is a STANDALONE script: it lives alone in KingdomOfLoathing/standalone/, is not part of the
  *   all-in-one loader, and has no on/off setting -- installing it is what turns it on.
@@ -74,6 +81,38 @@
   const roomWords = (text) => text.toLowerCase().trim().split(/\s+/);
   const ROOM_WORD_SETS = VEIN_ELEMENTS.map((element) =>
     ROOM_WORDS[element].map((list) => new Set(roomWords(list))));
+  // By letter: the monster, then the location and its drop.
+  // Source: https://wiki.kingdomofloathing.com/Endless_Hell_Labyrinth, read 2026-12-18.
+  const LETTERS = {
+    A: ['Anti-Angel', 'Abattoir', 'Hell nostril', 'combat item: sniff'],
+    B: ['Balor', 'Bordello', 'sinful perfume', 'potion: +9 Sleaze Resistance'],
+    C: ['Cerebrerus', 'Casino', 'abandoned beer', 'EPIC booze, potency 1'],
+    D: ['Darned Soul', 'Dungeon', 'rickety shackles', 'potion: -100 Monster Level'],
+    E: ['Evisceratee', 'Edifice', 'desk flask', 'EPIC booze, potency 1'],
+    F: ['Fleshpile', 'Fortress', 'model fortress', 'potion: +300 Damage Absorption'],
+    G: ['Grasper', 'Gazebo', 'charred bunting', 'potion: +9 Cold Resistance'],
+    H: ['Headstack', 'Henge', 'stophenge', 'potion: +200% Combat Initiative'],
+    I: ['Incubus Driver', 'Igloo', 'ice cube from Hell', 'potion: +9 Hot Resistance'],
+    J: ['Judge of Souls', 'Jail', 'delousing powder', 'combat item: instakill'],
+    K: ["Kleptocrat's Soul", 'Kiosk', 'Hell newspaper', 'potion: +300% Weapon and Spell Damage'],
+    L: ['Liquefied Soul', 'Library', 'pamphlet of banishing', 'combat item: banish'],
+    M: ['Manhandler', 'Museum', 'old infernal key', 'opens an old infernal lockbox (Vault)'],
+    N: ['Nega-Cherub', 'Nursery', 'accursed fruit', "good food, size 1; for Lilith's pudding"],
+    O: ['Old Soul', 'Orphanage', 'unused birthday cupcake', 'EPIC food, size 1'],
+    P: ['Pitre\u00e2me', 'Prison', 'warm toilet hooch', 'EPIC booze, potency 1'],
+    Q: ['Quisling Souls', 'Quarry', 'infernal chisel', 'more gems from your next Gem Vein'],
+    R: ['Roaster', 'Restaurant', 'tortured egg', 'EPIC food, size 1'],
+    S: ['Succubusker', 'Spire', 'infernal lightning rod', 'combat item: restores all MP'],
+    T: ['Torturebot', 'Theater', 'slightly-burned popcorn', 'EPIC food, size 1'],
+    U: ['Unwashed Soul', 'Undercroft', 'twice-burned ashes', 'potion: +9 Spooky Resistance'],
+    V: ['Void Cook', 'Vault', 'old infernal lockbox', 'Hell gems; needs an old infernal key (Museum)'],
+    W: ['Wretched Soul', 'Windmill', 'accursed flour', "for Lilith's pudding"],
+    X: ['Xylophone Demon', 'Xylophone-Store', 'infernal xylophone mallet', 'combat item: swaps in another monster'],
+    Y: ['Yodeler', 'Yurt', 'ultraconcentrated patchouli oil', 'potion: +9 Stench Resistance'],
+    Z: ['Zippergut', 'Ziggurat', 'blood of the damned', 'potion: +300% Max HP']
+  };
+  const MAX_ROOMS_SHOWN = 100;
+  const ROOMS_ID = 'tm-crimbo26-rooms';
   const PREFS_KEY = 'tm-crimbo26-piles';
   const PANEL_ID = 'tm-crimbo26-piles';
   const REQUEST_DELAY_MS = 300;
@@ -184,6 +223,35 @@
   function veinsOf(data, element) {
     return ((data && data.poi && data.poi['Gem Vein']) || [])
       .filter((vein) => roomElements(vein.t).indexOf(element) >= 0);
+  }
+
+  // === Rooms by their letters ===========================================
+
+  // "r l q" is "RLQ"; null unless it is three letters or "?".
+  function parseLetters(text) {
+    const letters = String(text).replace(/\s+/g, '').toUpperCase();
+    return /^[A-Z?]{3}$/.test(letters) ? letters : null;
+  }
+
+  function initials(name) {
+    return name.replace(/^The /, '').split(' ').map((word) => word.charAt(0).toUpperCase()).join('');
+  }
+
+  // The open rooms with these letters. The page's fight list is keyed by first letter.
+  function roomsOf(data, letters) {
+    const fight = (data && data.fight) || {};
+    const pattern = new RegExp('^' + letters.replace(/\?/g, '.') + '$');
+    const keys = letters.charAt(0) === '?' ? Object.keys(fight).sort() : [letters.charAt(0)];
+    return keys.reduce((all, key) =>
+      all.concat((fight[key] || []).filter((room) => pattern.test(initials(room.n)))), []);
+  }
+
+  // "Monsters: Roaster, Liquefied Soul, Quisling Souls · Drop: infernal chisel (...)"
+  function lettersText(letters) {
+    const monsters = letters.split('').map((c) => (c === '?' ? 'any' : LETTERS[c][0]));
+    const last = LETTERS[letters.charAt(2)];
+    return 'Monsters: ' + monsters.join(', ') +
+      (last ? ' · Drop: ' + last[2] + ' (' + last[3] + ')' : '');
   }
 
   const KINDS = {
@@ -338,6 +406,78 @@
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* no storage */ }
   }
 
+  // The "Room finder" box, and the function that brings its results up to date.
+  function roomFinder(make) {
+    const panel = make('div', 'border:1px solid blue;margin:8px 0;font-size:13px');
+    panel.id = ROOMS_ID;
+    panel.appendChild(make('div',
+      'background:blue;color:#fff;font-weight:bold;text-align:center;padding:3px', 'Room finder'));
+    const body = make('div', 'padding:6px 8px');
+    panel.appendChild(body);
+
+    const label = make('label', '', 'Three letters: ');
+    const input = make('input', 'width:5em;text-transform:uppercase');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.placeholder = 'RLQ';
+    label.appendChild(input);
+    body.appendChild(label);
+    body.appendChild(make('span', 'color:#555', ' ? = any letter'));
+    const about = make('div', 'margin-top:4px');
+    const count = make('div', 'margin-top:4px;font-weight:bold');
+    count.setAttribute('role', 'status');
+    const list = make('ul', 'max-height:16em;overflow:auto');
+    [about, count, list].forEach((el) => body.appendChild(el));
+
+    // Redraws only when something changed, so a focused link keeps its focus.
+    let drawn = '';
+    const update = () => {
+      const letters = parseLetters(input.value);
+      const data = letters && labyrinth();
+      const rooms = data ? roomsOf(data, letters) : [];
+      const key = !letters ? (input.value.trim() ? 'incomplete' : '')
+        : data ? letters + rooms.map((room) => room.i).join() : 'loading';
+      if (key === drawn) return;
+      drawn = key;
+      about.textContent = letters ? lettersText(letters) : '';
+      list.textContent = '';
+      if (!data) {
+        count.textContent = letters ? 'The labyrinth is still loading.'
+          : key ? 'Type three letters, or ? for any.' : '';
+        return;
+      }
+      count.textContent = !rooms.length ? 'No open room has these letters.'
+        : rooms.length + (rooms.length === 1 ? ' room' : ' rooms') +
+          (rooms.length > MAX_ROOMS_SHOWN ? ', first ' + MAX_ROOMS_SHOWN + ' shown' : '');
+      rooms.slice(0, MAX_ROOMS_SHOWN).forEach((room) => {
+        const item = make('li');
+        const link = make('a', '', room.t);
+        link.href = room.h;
+        link.title = 'Fight here (1 adventure)';
+        item.appendChild(link);
+        item.appendChild(make('span', 'color:#555', ' at ' + room.xy + ' · ' +
+          roomElements(room.n).map(elementName).join(' or ')));
+        list.appendChild(item);
+      });
+    };
+    input.addEventListener('input', update);
+
+    const drops = make('details', 'margin-top:6px');
+    drops.appendChild(make('summary', 'cursor:pointer;font-weight:bold', 'All drops'));
+    const table = make('table', 'font-size:13px;border-collapse:collapse');
+    const row = (tag, cells) => {
+      const tr = make('tr');
+      cells.forEach((text) => tr.appendChild(make(tag,
+        'text-align:left;vertical-align:top;padding:2px 8px 2px 0;border-bottom:1px solid #ccc', text)));
+      table.appendChild(tr);
+    };
+    row('th', ['Location', 'Drop', 'What it does']);
+    Object.keys(LETTERS).forEach((letter) => row('td', LETTERS[letter].slice(1)));
+    drops.appendChild(table);
+    body.appendChild(drops);
+    return { panel: panel, update: update };
+  }
+
   function init() {
     // Only the labyrinth page has this; the place pages crimbo26.php also serves do not.
     const acc = document.getElementById('acc');
@@ -420,7 +560,8 @@
       });
     };
     refreshCounts();
-    setInterval(refreshCounts, REFRESH_MS);
+    const finder = roomFinder(make);
+    setInterval(() => { refreshCounts(); finder.update(); }, REFRESH_MS);
     kindSelect.addEventListener('change', () => {
       fillElements(select.value);
       refreshCounts();
@@ -485,6 +626,7 @@
       button.textContent = 'Stopping…';
     });
 
+    acc.insertBefore(finder.panel, acc.firstChild);
     acc.insertBefore(panel, acc.firstChild);
   }
 
