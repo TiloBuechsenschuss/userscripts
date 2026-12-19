@@ -3,8 +3,8 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/crimbo26-helper.js
-// @version      0.4
-// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth. Finds rooms by their three letters and lists the drops.
+// @version      0.5
+// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth. Filters places by element, finds rooms by letters.
 // @match        https://www.kingdomofloathing.com/crimbo26.php*
 // @match        https://kingdomofloathing.com/crimbo26.php*
 // @grant        none
@@ -33,11 +33,19 @@
  * Piles: confirmed working against the live page, overall (2026-12-16). Not reported one by one:
  *   the separate ways a run ends. Veins (0.3): not tried in game yet.
  *
- * Below it, a "Room finder" box. Type the first letters of a room's three words, in the order of the
- *   name: "RLQ" finds every open "The R... L... Quarry". "?" stands for any letter. The letters
- *   name the room's three monsters, and the last one its drop; both are shown above the rooms.
- *   A room's link is the labyrinth's own: it starts a fight there and costs an adventure.
- * "All drops" in that box folds out the whole table: location, item, what the item does.
+ * Below it, a "Place filter" box, folded until you click its title; it remembers whether it was
+ *   open. Pick any kind of place the labyrinth lists (giant veins, tubs, whiteboards, ...) and an
+ *   element or "No element": it lists the places whose room has a name of that element, with the
+ *   labyrinth's own links. A few adjectives (Grody, Ruined, Yawning) belong to two elements; the
+ *   room's second word settles those. "Ruined Evil" and "Yawning Evil" rooms fit both Spooky and No
+ *   element, so they are listed under both and marked. Not tried in game yet (0.5).
+ *
+ * Below that, a "Room finder" box, folded in the same way. Type the first letters of a room's three
+ *   words, in the order of the name: "RLQ" finds every open "The R... L... Quarry". "?" stands for
+ *   any letter. The letters name the room's three monsters, and the last one its drop; both are
+ *   shown above the rooms. A room's link is the labyrinth's own: it starts a fight there and costs
+ *   an adventure.
+ * "All drops" at the end of that box is the whole table: location, item, what the item does.
  *   Not tried in game yet (0.4).
  *
  * This is a STANDALONE script: it lives alone in KingdomOfLoathing/standalone/, is not part of the
@@ -113,6 +121,9 @@
   };
   const MAX_ROOMS_SHOWN = 100;
   const ROOMS_ID = 'tm-crimbo26-rooms';
+  const ROOMS_PREFS_KEY = 'tm-crimbo26-rooms';
+  const FILTER_ID = 'tm-crimbo26-filter';
+  const FILTER_PREFS_KEY = 'tm-crimbo26-filter';
   const PREFS_KEY = 'tm-crimbo26-piles';
   const PANEL_ID = 'tm-crimbo26-piles';
   const REQUEST_DELAY_MS = 300;
@@ -219,10 +230,21 @@
     return (data && data.poi && data.poi['Pile of ' + element + ' Gems']) || [];
   }
 
+  // The elements of the room a place is in. Guard towers and portals carry their own title in
+  // front of the room's name: "<title>, in The Red-Hot Lava Jail".
+  function placeElements(place) {
+    return roomElements(place.t.replace(/^.*, in (?=The )/, ''));
+  }
+
+  // The places under one of the page's headings whose room fits the element.
+  function placesOf(data, heading, element) {
+    return ((data && data.poi && data.poi[heading]) || [])
+      .filter((place) => placeElements(place).indexOf(element) >= 0);
+  }
+
   // Giant veins have a heading of their own, "Giant Vein of Gems".
   function veinsOf(data, element) {
-    return ((data && data.poi && data.poi['Gem Vein']) || [])
-      .filter((vein) => roomElements(vein.t).indexOf(element) >= 0);
+    return placesOf(data, 'Gem Vein', element);
   }
 
   // === Rooms by their letters ===========================================
@@ -263,12 +285,16 @@
     return element === NO_ELEMENT ? 'No element' : element;
   }
 
-  // "Hot (12)", or "Hot (up to 12)" when a vein in the count may be of another element.
+  // "Hot (12)", or "Hot (up to 12)" when a place in the count may be of another element.
+  function countText(element, count, unsure) {
+    return elementName(element) + ' (' + (unsure ? 'up to ' : '') + count + ')';
+  }
+
   function optionText(kind, data, element) {
     if (!data) return elementName(element);
     const places = kind.places(data, element);
-    const unsure = kind === KINDS.veins && places.some((p) => roomElements(p.t).length > 1);
-    return elementName(element) + ' (' + (unsure ? 'up to ' : '') + places.length + ')';
+    return countText(element, places.length,
+      kind === KINDS.veins && places.some((p) => placeElements(p).length > 1));
   }
 
   // === The run ==========================================================
@@ -399,19 +425,122 @@
     };
   }
 
-  function loadPrefs() {
-    try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; }
+  function loadPrefs(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
   }
-  function savePrefs(prefs) {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* no storage */ }
+  function savePrefs(key, prefs) {
+    try { localStorage.setItem(key, JSON.stringify(prefs)); } catch (e) { /* no storage */ }
+  }
+
+  // A box that is folded until opened; its title bar is the switch.
+  function foldingPanel(make, id, title, open) {
+    const panel = make('details', 'border:1px solid blue;margin:8px 0;font-size:13px');
+    panel.id = id;
+    panel.open = !!open;
+    panel.appendChild(make('summary',
+      'background:blue;color:#fff;font-weight:bold;text-align:center;padding:3px;cursor:pointer',
+      title));
+    return panel;
+  }
+
+  // The "Place filter" box, and the function that brings it up to date.
+  function placeFilter(make) {
+    const prefs = loadPrefs(FILTER_PREFS_KEY);
+    let heading = prefs.heading || 'Giant Vein of Gems';
+    const panel = foldingPanel(make, FILTER_ID, 'Place filter', prefs.open);
+    const body = make('div', 'padding:6px 8px');
+    panel.appendChild(body);
+
+    const controls = make('div', 'display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center');
+    body.appendChild(controls);
+    const addSelect = (text) => {
+      const label = make('label', '', text);
+      const select = make('select');
+      label.appendChild(select);
+      controls.appendChild(label);
+      return select;
+    };
+    const addOption = (select, value, text) => {
+      const option = make('option', '', text);
+      option.value = value;
+      select.appendChild(option);
+    };
+    const headingSelect = addSelect('Place: ');
+    const elementSelect = addSelect('Element: ');
+    VEIN_ELEMENTS.forEach((element) => addOption(elementSelect, element, elementName(element)));
+    if (VEIN_ELEMENTS.indexOf(prefs.element) >= 0) elementSelect.value = prefs.element;
+
+    const count = make('div', 'margin-top:4px;font-weight:bold');
+    count.setAttribute('role', 'status');
+    const list = make('ul', 'max-height:16em;overflow:auto');
+    body.appendChild(count);
+    body.appendChild(list);
+
+    // Redraws only what changed, so an open dropdown or a focused link is left alone.
+    let drawnHeadings = '';
+    let drawn = '';
+    const update = () => {
+      if (!panel.open) return;
+      const data = labyrinth();
+      if (!data) {
+        count.textContent = 'The labyrinth is still loading.';
+        return;
+      }
+      // The chosen heading stays in the dropdown even when its last place is gone.
+      const headings = Object.keys(data.poi);
+      if (headings.indexOf(heading) < 0) headings.push(heading);
+      headings.sort();
+      if (headings.join('|') !== drawnHeadings) {
+        drawnHeadings = headings.join('|');
+        headingSelect.textContent = '';
+        headings.forEach((name) => addOption(headingSelect, name, name));
+        headingSelect.value = heading;
+      }
+      Array.from(elementSelect.options).forEach((option) => {
+        const found = placesOf(data, heading, option.value);
+        const text = countText(option.value, found.length,
+          found.some((place) => placeElements(place).length > 1));
+        if (option.textContent !== text) option.textContent = text;
+      });
+
+      const places = placesOf(data, heading, elementSelect.value);
+      const key = heading + '|' + elementSelect.value + '|' + places.map((place) => place.i).join();
+      if (key === drawn) return;
+      drawn = key;
+      count.textContent = !places.length ? 'None in the list right now.'
+        : places.length + (places.length === 1 ? ' place' : ' places');
+      const items = document.createDocumentFragment();
+      places.forEach((place) => {
+        const item = make('li');
+        const link = make('a', '', place.t);
+        link.href = place.h;
+        item.appendChild(link);
+        const elements = placeElements(place);
+        item.appendChild(make('span', 'color:#555', ' at ' + place.xy +
+          (elements.length > 1 ? ' · ' + elements.map(elementName).join(' or ') : '')));
+        items.appendChild(item);
+      });
+      list.textContent = '';
+      list.appendChild(items);
+    };
+    const save = () => savePrefs(FILTER_PREFS_KEY,
+      { heading: heading, element: elementSelect.value, open: panel.open });
+    const changed = () => {
+      if (headingSelect.value) heading = headingSelect.value;
+      save();
+      update();
+      list.scrollTop = 0;
+    };
+    headingSelect.addEventListener('change', changed);
+    elementSelect.addEventListener('change', changed);
+    panel.addEventListener('toggle', () => { save(); update(); });
+    update();
+    return { panel: panel, update: update };
   }
 
   // The "Room finder" box, and the function that brings its results up to date.
   function roomFinder(make) {
-    const panel = make('div', 'border:1px solid blue;margin:8px 0;font-size:13px');
-    panel.id = ROOMS_ID;
-    panel.appendChild(make('div',
-      'background:blue;color:#fff;font-weight:bold;text-align:center;padding:3px', 'Room finder'));
+    const panel = foldingPanel(make, ROOMS_ID, 'Room finder', loadPrefs(ROOMS_PREFS_KEY).open);
     const body = make('div', 'padding:6px 8px');
     panel.appendChild(body);
 
@@ -432,6 +561,7 @@
     // Redraws only when something changed, so a focused link keeps its focus.
     let drawn = '';
     const update = () => {
+      if (!panel.open) return;
       const letters = parseLetters(input.value);
       const data = letters && labyrinth();
       const rooms = data ? roomsOf(data, letters) : [];
@@ -461,9 +591,12 @@
       });
     };
     input.addEventListener('input', update);
+    panel.addEventListener('toggle', () => {
+      savePrefs(ROOMS_PREFS_KEY, { open: panel.open });
+      update();
+    });
 
-    const drops = make('details', 'margin-top:6px');
-    drops.appendChild(make('summary', 'cursor:pointer;font-weight:bold', 'All drops'));
+    body.appendChild(make('div', 'margin-top:6px;font-weight:bold', 'All drops'));
     const table = make('table', 'font-size:13px;border-collapse:collapse');
     const row = (tag, cells) => {
       const tr = make('tr');
@@ -473,8 +606,7 @@
     };
     row('th', ['Location', 'Drop', 'What it does']);
     Object.keys(LETTERS).forEach((letter) => row('td', LETTERS[letter].slice(1)));
-    drops.appendChild(table);
-    body.appendChild(drops);
+    body.appendChild(table);
     return { panel: panel, update: update };
   }
 
@@ -489,7 +621,7 @@
       if (text) el.textContent = text;
       return el;
     };
-    const prefs = loadPrefs();
+    const prefs = loadPrefs(PREFS_KEY);
     const panel = make('div', 'border:1px solid blue;margin:8px 0;font-size:13px');
     panel.id = PANEL_ID;
     panel.appendChild(make('div',
@@ -560,8 +692,9 @@
       });
     };
     refreshCounts();
+    const filter = placeFilter(make);
     const finder = roomFinder(make);
-    setInterval(() => { refreshCounts(); finder.update(); }, REFRESH_MS);
+    setInterval(() => { refreshCounts(); filter.update(); finder.update(); }, REFRESH_MS);
     kindSelect.addEventListener('change', () => {
       fillElements(select.value);
       refreshCounts();
@@ -586,7 +719,7 @@
           elementName(element) + '.';
         return;
       }
-      savePrefs({ kind: kindSelect.value, element: element, max: maxInput.value.trim() });
+      savePrefs(PREFS_KEY, { kind: kindSelect.value, element: element, max: maxInput.value.trim() });
       running = true;
       stopRequested = false;
       button.textContent = 'Stop';
@@ -627,6 +760,7 @@
     });
 
     acc.insertBefore(finder.panel, acc.firstChild);
+    acc.insertBefore(filter.panel, acc.firstChild);
     acc.insertBefore(panel, acc.firstChild);
   }
 

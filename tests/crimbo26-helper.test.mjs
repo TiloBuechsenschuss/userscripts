@@ -13,11 +13,11 @@ const src = readFileSync(
 const wrapped = src
   .replace('(function () {', 'return (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax, ' +
+    'return { parsePile, parseVein, roomElements, veinsOf, placesOf, optionText, KINDS, parseGains, parseMax, ' +
     'pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText }; })();');
 const api = new Function('document', 'window', 'localStorage', wrapped)(
   { getElementById: () => null }, {}, {});
-const { parsePile, parseVein, roomElements, veinsOf, optionText, KINDS, parseGains, parseMax,
+const { parsePile, parseVein, roomElements, veinsOf, placesOf, optionText, KINDS, parseGains, parseMax,
   pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText } = api;
 
 // Cut down from pages saved 2026-12-16, with the pwd replaced.
@@ -85,6 +85,25 @@ assert.equal(optionText(KINDS.veins, data, 'Hot'), 'Hot (1)');
 assert.equal(optionText(KINDS.veins, data, 'None'), 'No element (up to 1)');
 assert.equal(optionText(KINDS.piles, data, 'Hot'), 'Hot (1)');
 assert.equal(optionText(KINDS.piles, null, 'Hot'), 'Hot');
+
+// --- any kind of place by its room's element
+const places = { poi: {
+  'Giant Vein of Gems': ['The Awful Angst Jail', 'The Red-Hot Lava Jail', 'The Ruined Corpse Jail',
+    'The Ruined Blood Jail', 'The Yawning Evil Jail'].map((t, i) => ({ i, t })),
+  Portals: [{ i: 9, t: 'A Portal, in The Red-Hot Lava Jail' }, { i: 10, t: 'A Portal, in The Zero-Fun Prison Yurt' }]
+} };
+const filtered = (heading, element) => placesOf(places, heading, element).map((p) => p.i);
+assert.deepEqual(filtered('Giant Vein of Gems', 'None'), [0, 3, 4]);
+assert.deepEqual(filtered('Giant Vein of Gems', 'Spooky'), [2, 4], 'a shared name is under both');
+assert.deepEqual(filtered('Giant Vein of Gems', 'Hot'), [1]);
+assert.deepEqual([filtered('Portals', 'Hot'), filtered('Portals', 'None')], [[9], [10]], 'title before the room');
+assert.deepEqual([filtered('Hot Tub', 'Hot'), placesOf(null, 'Portals', 'Hot')], [[], []]);
+// The wiki's adjectives for "general", each with a noun of the same list.
+for (const word of ('Awful Bestial Calamitous Detestable Evil Fiendish Grody Horrible Insufferable ' +
+  'Junk-Cluttered Karmic Loathsome Malignant Nasty Obscene Pernicious Quiet Ruined Scary Terrible ' +
+  'Uninviting Vexatious Wretched X-Shaped Yawning Zero-Fun').split(' ')) {
+  assert.deepEqual(roomElements('The ' + word + ' Blood Jail'), ['None'], word);
+}
 
 // --- rooms by their letters
 assert.equal(parseLetters(' r l q'), 'RLQ');

@@ -106,5 +106,6 @@ ends with "no item from ..." after a pickup that did work, adjust `parseGains`.
 Gem veins (0.3, 2026-12-18) are **not tried in game yet**. Their heading and room names were read from the saved
 labyrinth page; the page of a vein itself has not been captured, so its title, button and gem text come from the
 wiki. If a run ends with "unexpected page at ..." at a vein, look at `parseVein`.
+The "Place filter" box (0.5, 2026-12-19) is **not tried in game yet**.
 The room finder and the drops table (0.4, 2026-12-18) are **not tried in game yet**. Rooms come from
 `c26acc().fight`, whose shape was read from the saved page; monsters and drops come from the wiki.

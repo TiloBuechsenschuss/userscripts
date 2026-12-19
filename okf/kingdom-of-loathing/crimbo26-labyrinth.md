@@ -25,6 +25,8 @@ stench gem pile that could not.
 - An entry is `{ t, xy, h, i, n }`: name, `"x, y"`, link, room index, sort name. A pile's link is
   `crimbo26.php?action=poi&pos=X,Y&page=1`.
 - Gem piles are the headings `Pile of <Hot|Cold|Stench|Spooky|Sleaze> Gems`.
+- The headings `Guard Towers` and `Portals` gather places with differing titles; there `t` is
+  `<title>, in <room name>`. Under every other heading `t` is the bare room name.
 - The page polls `action=updates` every 25 seconds (120 when hidden) and drops spent places.
 - Closing a place in Map Mode requests `crimbo26.php?action=leave`.
 
