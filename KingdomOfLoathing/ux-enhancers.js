@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/ux-enhancers.js
-// @version      1.38
+// @version      1.39
 // @description  Grab-bag of quality-of-life tweaks for Kingdom of Loathing pages.
 // @match        https://www.kingdomofloathing.com/hermit.php*
 // @match        https://kingdomofloathing.com/hermit.php*
@@ -3662,7 +3662,9 @@
     ['place.php?whichplace=orc_chasm', ['Smut Orc Logging Camp']],
     ['place.php?whichplace=hiddencity', ['Hidden Office Building', 'Hidden City']],
     ['place.php?whichplace=cove', ['Poop Deck']],
-    ['place.php?whichplace=mountains', ['Dungeons of Doom', 'Mt. Molehill']],
+    // The Dungeoneers' Association, where the Dungeons of Doom entrance is.
+    ['da.php', ['Dungeons of Doom']],
+    ['place.php?whichplace=mountains', ['Mt. Molehill']],
     ['place.php?whichplace=airport_stench', ['Pirates of the Garbage Barges']],
     ['place.php?whichplace=airport_cold', ['Ice Hotel']],
     ['place.php?whichplace=airport_hot', ['LavaCo™ Lamp Factory', 'LavaCo Lamp Factory']],

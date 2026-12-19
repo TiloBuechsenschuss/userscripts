@@ -124,6 +124,11 @@ check('a zone after a comma, not "in", is linked too',
     '(0 of 4 collected so far)'),
   ['South of the Border', 'place.php?whichplace=desertbeach']);
 
+check('the Dungeons of Doom go to the Dungeoneers\' Association',
+  link(head + '6 worthless pieces of yellow glass from kobolds in the Dungeons of Doom ' +
+    '(0 of 6 collected so far)'),
+  ['Dungeons of Doom', 'da.php']);
+
 check('a zone with no map is left alone',
   link(head + '8 piles of country guano from Swarms of Country Bats in An ' +
     'Incredibly Strange Place (Bad Trip) (0 of 8 collected so far)'),
