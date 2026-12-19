@@ -30,6 +30,19 @@ stench gem pile that could not.
 - The page polls `action=updates` every 25 seconds (120 when hidden) and drops spent places.
 - Closing a place in Map Mode requests `crimbo26.php?action=leave`.
 
+## The map (Map Mode)
+
+**Verified** (source of a page saved 2026-12-19).
+
+- `<canvas id="cv">` in `#view`, repainted in full on every change. "View Whole Map" is the button `#all`.
+- `c26acc()` data is rebuilt only while Accessible Mode is on, so it is null or old in Map Mode. `c26setacc(true)`
+  builds it at once; `c26setacc(false)` goes back.
+- `c26roombox(i)` returns `[left, top, size]` of room `i` in CSS pixels of the canvas.
+- `c26open(i)` says whether a room is dug; `c26spent(x, y)`, with the shown coordinates, whether its place is used up.
+  `c26dugcount()` is 0 until the rooms are loaded.
+- `dig` has the shape of `fight`: first letter of the neighbouring room to entries `Dig through, next to <room>`.
+  The entry's `i` and `xy` are those of the room still to be dug.
+
 ## Rooms to fight in
 
 **Verified** (page source): `c26acc().fight` maps a room's first letter, "The " left out, to its entries.

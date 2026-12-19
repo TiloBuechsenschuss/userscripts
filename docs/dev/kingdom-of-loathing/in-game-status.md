@@ -107,5 +107,8 @@ Gem veins (0.3, 2026-12-18) are **not tried in game yet**. Their heading and roo
 labyrinth page; the page of a vein itself has not been captured, so its title, button and gem text come from the
 wiki. If a run ends with "unexpected page at ..." at a vein, look at `parseVein`.
 The "Place filter" box (0.5, 2026-12-19) is **not tried in game yet**.
+The map highlighter (0.6) is **confirmed working in game** overall (author, 2026-12-19); single functions were not
+reported one by one. Before that it ran in headless Edge on the saved map page with
+made-up rooms and stubbed requests: marks line up at every zoom, vanish when a place is spent, and survive a reload.
 The room finder and the drops table (0.4, 2026-12-18) are **not tried in game yet**. Rooms come from
 `c26acc().fight`, whose shape was read from the saved page; monsters and drops come from the wiki.

@@ -1,7 +1,7 @@
 // Standalone Node test for KingdomOfLoathing/standalone/crimbo26-helper.js (see AGENTS.md).
 //
 // Pins how a gem pile's page is read (live button, greyed-out button, no pile, unknown page), how a
-// vein's element is told from its room name and its page, which rooms three letters find, the maximum field, and the run: what it clicks, what it skips, and every way it ends.
+// vein's element is told from its room name and its page, which rooms three letters find, what the map highlights, the maximum field, and the run: what it clicks, what it skips, and every way it ends.
 //
 //   node tests/crimbo26-helper.test.mjs
 
@@ -14,11 +14,11 @@ const wrapped = src
   .replace('(function () {', 'return (function () {')
   .replace(/\}\)\(\);\s*$/,
     'return { parsePile, parseVein, roomElements, veinsOf, placesOf, optionText, KINDS, parseGains, parseMax, ' +
-    'pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText }; })();');
+    'pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText, DIG, targetsOf, toggleSlot, markSize, SHAPES, MARK_COLORS }; })();');
 const api = new Function('document', 'window', 'localStorage', wrapped)(
   { getElementById: () => null }, {}, {});
 const { parsePile, parseVein, roomElements, veinsOf, placesOf, optionText, KINDS, parseGains, parseMax,
-  pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText } = api;
+  pilesOf, runPlaces, summary, LETTERS, parseLetters, roomsOf, lettersText, DIG, targetsOf, toggleSlot, markSize, SHAPES, MARK_COLORS } = api;
 
 // Cut down from pages saved 2026-12-16, with the pwd replaced.
 const title = (el) => `<b style="color: white" data-kol-wiki="1">A Pile of ${el} Gems</b>`;
@@ -202,6 +202,35 @@ const hot = live('Hot');
   assert.deepEqual([g.picks, g.leaves], [0, 0]);
   g = game([hot], { adv: '' });
   await assert.rejects(g.run(), /could not read your adventures/);
+}
+
+// --- highlights on the map
+{
+  const hotRoom = { t: 'The Red-Hot Lava Jail', xy: '1, -2', i: 1 };
+  const coldRoom = { t: 'The Icy Glacier Yurt', xy: '3, 4', i: 2 };
+  const digA = { t: 'Dig through, next to The Icy Glacier Yurt', xy: '3, 5', i: 3 };
+  const digB = { t: 'Dig through, next to The Red-Hot Lava Jail', xy: '1, -3', i: 4 };
+  const data = { poi: { Whiteboard: [hotRoom, coldRoom] }, dig: { I: [digA], R: [digB] } };
+  assert.deepEqual(targetsOf(data, DIG, 'Any'), [digA, digB]);
+  assert.deepEqual(targetsOf(data, DIG, 'Hot'), [digA, digB], 'the element is for places only');
+  assert.deepEqual(targetsOf(data, 'Whiteboard', 'Any'), [hotRoom, coldRoom]);
+  assert.deepEqual(targetsOf(data, 'Whiteboard', 'Cold'), [coldRoom]);
+  assert.deepEqual(targetsOf(data, 'Gone', 'Any'), []);
+  assert.deepEqual(targetsOf(null, DIG, 'Any'), []);
+
+  let slots = toggleSlot(toggleSlot([], 'a'), 'b');
+  assert.deepEqual(slots, ['a', 'b']);
+  slots = toggleSlot(slots, 'a');
+  assert.deepEqual(slots, [null, 'b'], 'b keeps its shape');
+  assert.deepEqual(toggleSlot(slots, 'c'), ['c', 'b'], 'a free slot is used again');
+
+  // Colour is never the only difference: the first eight choices differ in shape alone.
+  assert.equal(new Set(SHAPES.map((shape) => JSON.stringify(shape))).size, 8);
+  const looks = Array.from({ length: 56 }, (_, n) => n % SHAPES.length + '/' + n % MARK_COLORS.length);
+  assert.equal(new Set(looks).size, 56);
+
+  assert.ok(markSize(10, 1) > markSize(1000, 1) && markSize(1000, 1) > markSize(14000, 1));
+  assert.equal(markSize(14000, 450), 22);
 }
 
 console.log('crimbo26-helper: all tests passed');

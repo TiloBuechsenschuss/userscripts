@@ -3,8 +3,8 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/KingdomOfLoathing/standalone/crimbo26-helper.js
-// @version      0.5
-// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth. Filters places by element, finds rooms by letters.
+// @version      0.6
+// @description  Picks up all gem piles, or mines all gem veins, of one element in Crimbo 2026's Endless Hell Labyrinth. Filters places, finds rooms, highlights on the map.
 // @match        https://www.kingdomofloathing.com/crimbo26.php*
 // @match        https://kingdomofloathing.com/crimbo26.php*
 // @grant        none
@@ -47,6 +47,13 @@
  *   an adventure.
  * "All drops" at the end of that box is the whole table: location, item, what the item does.
  *   Not tried in game yet (0.4).
+ *
+ * In Map Mode, a "Highlight" button sits next to "View Whole Map". Tick "Dig through" or any kind of
+ *   place, as many as you like, and the map marks them, each kind with its own shape. "Room element"
+ *   narrows the places, not the dig targets. From close up the marked room also gets a frame.
+ * The choice is remembered. Places that are used up and targets that are dug lose their mark within
+ *   seconds; new ones appear after "Refresh", or after a visit to Accessible Mode.
+ *   Confirmed working against the live page, overall (0.6, 2026-12-19).
  *
  * This is a STANDALONE script: it lives alone in KingdomOfLoathing/standalone/, is not part of the
  *   all-in-one loader, and has no on/off setting -- installing it is what turns it on.
@@ -124,6 +131,8 @@
   const ROOMS_PREFS_KEY = 'tm-crimbo26-rooms';
   const FILTER_ID = 'tm-crimbo26-filter';
   const FILTER_PREFS_KEY = 'tm-crimbo26-filter';
+  const HIGHLIGHT_ID = 'tm-crimbo26-highlight';
+  const HIGHLIGHT_PREFS_KEY = 'tm-crimbo26-highlight';
   const PREFS_KEY = 'tm-crimbo26-piles';
   const PANEL_ID = 'tm-crimbo26-piles';
   const REQUEST_DELAY_MS = 300;
@@ -274,6 +283,70 @@
     const last = LETTERS[letters.charAt(2)];
     return 'Monsters: ' + monsters.join(', ') +
       (last ? ' · Drop: ' + last[2] + ' (' + last[3] + ')' : '');
+  }
+
+  // === Highlights on the map ============================================
+
+  const DIG = 'Dig through';
+  const ANY_ELEMENT = 'Any';
+  // Each ticked kind holds a slot, and the slot gives its shape and colour. The shape tells kinds
+  // apart; 8 shapes and 7 colours share no factor, so 56 slots all differ.
+  // Shapes are outlines in a box from -1 to 1.
+  const ring = (n, radius, turn) => Array.from({ length: n }, (_, k) => {
+    const angle = (turn + k / n) * 2 * Math.PI;
+    return [radius(k) * Math.sin(angle), -radius(k) * Math.cos(angle)];
+  });
+  const PLUS = [[-0.35, -1], [0.35, -1], [0.35, -0.35], [1, -0.35], [1, 0.35], [0.35, 0.35],
+    [0.35, 1], [-0.35, 1], [-0.35, 0.35], [-1, 0.35], [-1, -0.35], [-0.35, -0.35]];
+  const SHAPES = [
+    [[0, -1], [1, 0], [0, 1], [-1, 0]],
+    ring(20, () => 0.9, 0),
+    [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]],
+    [[0, -1], [1, 0.8], [-1, 0.8]],
+    PLUS,
+    ring(10, (k) => (k % 2 ? 0.45 : 1.1), 0),
+    [[0, 1], [1, -0.8], [-1, -0.8]],
+    PLUS.map(([x, y]) => [(x - y) * 0.75, (x + y) * 0.75])
+  ];
+  const MARK_COLORS = ['#ffd400', '#00d5ff', '#ff8c1a', '#ffffff', '#4d8dff', '#ff7ad9', '#b89bff'];
+  const FRAME_FROM = 64; // pixels per room; from here on the game draws rooms in detail
+
+  // The entries one highlight choice stands for. The element is the room's.
+  function targetsOf(data, kind, element) {
+    if (!data) return [];
+    if (kind === DIG) return [].concat(...Object.values(data.dig || {}));
+    return element === ANY_ELEMENT ? (data.poi && data.poi[kind]) || [] : placesOf(data, kind, element);
+  }
+
+  // Ticks or unticks a kind; the others keep their slots.
+  function toggleSlot(slots, kind) {
+    const next = slots.slice();
+    const at = next.indexOf(kind);
+    if (at >= 0) next[at] = null;
+    else if (next.indexOf(null) >= 0) next[next.indexOf(null)] = kind;
+    else next.push(kind);
+    return next;
+  }
+
+  // A mark's width: thousands in view are drawn small, a handful large enough to find.
+  function markSize(inView, roomPx) {
+    const least = inView > 3000 ? 4 : inView > 300 ? 8 : 13;
+    return Math.max(least, Math.min(22, roomPx * 0.5));
+  }
+
+  function drawMark(ctx, slot, x, y, size) {
+    ctx.beginPath();
+    SHAPES[slot % SHAPES.length].forEach((point, n) => {
+      ctx[n ? 'lineTo' : 'moveTo'](x + point[0] * size / 2, y + point[1] * size / 2);
+    });
+    ctx.closePath();
+    ctx.fillStyle = MARK_COLORS[slot % MARK_COLORS.length];
+    if (size >= 7) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#000';
+      ctx.stroke();
+    }
+    ctx.fill();
   }
 
   const KINDS = {
@@ -610,6 +683,231 @@
     return { panel: panel, update: update };
   }
 
+  // The "Highlight" button of Map Mode, its menu, and the marks, which are on a canvas of their own:
+  // the game repaints its canvas from scratch.
+  function mapHighlighter(make) {
+    const all = document.getElementById('all');
+    const map = document.getElementById('cv');
+    const needed = ['c26acc', 'c26setacc', 'c26roombox', 'c26open', 'c26spent', 'c26dugcount'];
+    if (!all || !map || needed.some((name) => typeof window[name] !== 'function')) return;
+
+    const prefs = loadPrefs(HIGHLIGHT_PREFS_KEY);
+    let slots = Array.isArray(prefs.slots)
+      ? prefs.slots.map((kind) => (typeof kind === 'string' ? kind : null)) : [];
+    let element = VEIN_ELEMENTS.indexOf(prefs.element) >= 0 ? prefs.element : ANY_ELEMENT;
+
+    const canvas = make('canvas',
+      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none');
+    map.insertAdjacentElement('afterend', canvas);
+    const ctx = canvas.getContext('2d');
+
+    const button = make('button', 'margin-left:4px', 'Highlight');
+    button.type = 'button';
+    button.id = HIGHLIGHT_ID;
+    button.className = 'button';
+    button.title = 'mark dig targets and places on the map';
+    button.setAttribute('aria-expanded', 'false');
+    all.insertAdjacentElement('afterend', button);
+    all.parentNode.style.flexWrap = 'wrap'; // one button more than a phone's width holds
+
+    // In the map's box and not in the bar, so that it fits a phone's screen.
+    const menu = make('div', 'position:absolute;right:6px;top:6px;z-index:4;background:#fff;' +
+      'border:1px solid blue;padding:6px 8px;font-size:13px;max-width:calc(100% - 30px);' +
+      'max-height:calc(100% - 50px);overflow:auto;box-sizing:border-box;display:none');
+    const top = make('div', 'display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center');
+    const elementLabel = make('label', '', 'Room element: ');
+    const elementSelect = make('select');
+    [ANY_ELEMENT].concat(VEIN_ELEMENTS).forEach((name) => {
+      const option = make('option', '', elementName(name));
+      option.value = name;
+      elementSelect.appendChild(option);
+    });
+    elementSelect.value = element;
+    elementLabel.appendChild(elementSelect);
+    const refresh = make('button', '', 'Refresh');
+    refresh.type = 'button';
+    refresh.className = 'button';
+    refresh.title = 'look for new targets';
+    top.appendChild(elementLabel);
+    top.appendChild(refresh);
+    const list = make('div', 'margin-top:4px');
+    menu.appendChild(top);
+    menu.appendChild(list);
+    canvas.insertAdjacentElement('afterend', menu);
+
+    const isOpen = () => menu.style.display !== 'none';
+    const wanted = () => slots.some((kind) => kind);
+    // Room positions are parsed once per reading; `targets` is per slot.
+    let targets = [];
+    let readPoi = null;
+    let drawn = '';
+
+    const isLeft = (kind, place) => {
+      if (kind === DIG) return !window.c26open(place.i);
+      const at = place.xy.split(',');
+      return !window.c26spent(Number(at[0]), Number(at[1]));
+    };
+
+    const collect = () => {
+      const data = labyrinth();
+      readPoi = data && data.poi;
+      targets = slots.map((kind) => (kind ? targetsOf(data, kind, element) : []).map((place) => {
+        const at = place.xy.split(',');
+        return { place: place, x: Number(at[0]), y: Number(at[1]) };
+      }));
+      drawn = '';
+    };
+
+    // The game builds its lists only as it enters Accessible Mode. Going there and back within one
+    // task paints nothing. False while the rooms are still loading.
+    const read = () => {
+      const data = labyrinth();
+      if (data && data.on) return true;
+      if (!window.c26dugcount()) return false;
+      const focused = document.activeElement;
+      try { window.c26setacc(true); } finally { window.c26setacc(false); }
+      if (focused && focused !== document.activeElement && focused.focus) focused.focus();
+      return !!labyrinth();
+    };
+
+    const fillList = () => {
+      const data = labyrinth();
+      list.textContent = '';
+      if (!data) {
+        list.textContent = 'The labyrinth is still loading.';
+        return;
+      }
+      // A ticked kind stays in the list when its last place is gone.
+      const kinds = Object.keys(data.poi);
+      slots.forEach((kind) => {
+        if (kind && kind !== DIG && kinds.indexOf(kind) < 0) kinds.push(kind);
+      });
+      [DIG].concat(kinds.sort()).forEach((kind) => {
+        const row = make('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;cursor:pointer');
+        const box = make('input', 'margin:0');
+        box.type = 'checkbox';
+        box.checked = slots.indexOf(kind) >= 0;
+        const sample = make('canvas', 'width:16px;height:16px;flex:none');
+        sample.width = sample.height = 32;
+        const drawSample = () => {
+          const g = sample.getContext('2d');
+          g.setTransform(2, 0, 0, 2, 0, 0);
+          g.clearRect(0, 0, 16, 16);
+          const slot = slots.indexOf(kind);
+          if (slot >= 0) drawMark(g, slot, 8, 8, 11);
+        };
+        drawSample();
+        box.addEventListener('change', () => {
+          slots = toggleSlot(slots, kind);
+          drawSample();
+          save();
+          collect();
+          run();
+        });
+        const count = targetsOf(data, kind, element).filter((place) => isLeft(kind, place)).length;
+        row.appendChild(box);
+        row.appendChild(sample);
+        row.appendChild(make('span', '', kind + ' (' + count + ')'));
+        list.appendChild(row);
+      });
+    };
+    const save = () => savePrefs(HIGHLIGHT_PREFS_KEY, { slots: slots, element: element });
+
+    const draw = () => {
+      const ratio = window.devicePixelRatio || 1;
+      const width = map.clientWidth;
+      const height = map.clientHeight;
+      if (!width || !height) return;
+      const key = window.c26roombox(0).concat(width, height, ratio).join();
+      if (key === drawn) return;
+      drawn = key;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      targets.forEach((list, slot) => {
+        if (!list.length) return;
+        // One room's place on the screen gives everyone's.
+        const box = window.c26roombox(list[0].place.i);
+        const room = box[2];
+        const left = box[0] - list[0].x * room;
+        const up = box[1] - list[0].y * room;
+        const shown = list.filter((t) => {
+          const x = left + t.x * room;
+          const y = up + t.y * room;
+          return x > -room - 12 && y > -room - 12 && x < width + 12 && y < height + 12 &&
+            isLeft(slots[slot], t.place);
+        });
+        const size = markSize(shown.length, room);
+        shown.forEach((t) => {
+          const x = left + t.x * room;
+          const y = up + t.y * room;
+          if (room < FRAME_FROM) {
+            drawMark(ctx, slot, x + room / 2, y + room / 2, size);
+            return;
+          }
+          // Close up: a frame, and the mark in the corner, clear of the room's own pictures.
+          [['#000', 6], [MARK_COLORS[slot % MARK_COLORS.length], 3]].forEach(([color, line]) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = line;
+            ctx.strokeRect(x + 4, y + 4, room - 8, room - 8);
+          });
+          drawMark(ctx, slot, x + 8 + size / 2, y + 8 + size / 2, size);
+        });
+      });
+    };
+
+    // Follows the map frame by frame, but only while something is ticked.
+    let following = false;
+    const frame = () => {
+      draw();
+      following = wanted();
+      if (following) requestAnimationFrame(frame);
+    };
+    const run = () => {
+      if (following) return;
+      following = true;
+      requestAnimationFrame(frame);
+    };
+    const update = () => {
+      if (!isOpen() && !wanted()) return;
+      const data = labyrinth();
+      if (!data && !read()) return;
+      if (labyrinth().poi !== readPoi) {
+        collect();
+        if (isOpen()) fillList();
+      }
+      drawn = ''; // places may have been used up
+      if (wanted()) run();
+    };
+
+    const setOpen = (open) => {
+      menu.style.display = open ? '' : 'none';
+      button.setAttribute('aria-expanded', String(open));
+      if (!open) return;
+      update();
+      fillList();
+    };
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    refresh.addEventListener('click', () => {
+      read();
+      collect();
+      fillList();
+    });
+    elementSelect.addEventListener('change', () => {
+      element = elementSelect.value;
+      save();
+      collect();
+      fillList();
+    });
+    // The map moves on arrow keys unless they come from an <input>; the dropdown needs them.
+    menu.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { setOpen(false); button.focus(); }
+      ev.stopPropagation();
+    });
+    setInterval(update, REFRESH_MS);
+    update();
+  }
+
   function init() {
     // Only the labyrinth page has this; the place pages crimbo26.php also serves do not.
     const acc = document.getElementById('acc');
@@ -762,6 +1060,7 @@
     acc.insertBefore(finder.panel, acc.firstChild);
     acc.insertBefore(filter.panel, acc.firstChild);
     acc.insertBefore(panel, acc.firstChild);
+    mapHighlighter(make);
   }
 
   init();
