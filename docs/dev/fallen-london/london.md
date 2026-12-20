@@ -499,8 +499,14 @@ Feature notes for the London group, plus the Economy panel.
   and the Brawl it is reached at, and the suite pins cap = 25 × (that − the threshold). **Assembling a
   Skeleton** (`assembling-skeleton`, `SKEL_BONES`, `SKEL_BUYERS`): bones on *Assemble a Skeleton* show
   pennies and attributes as [failure, success] ranges — Implausibility is only ever a failure's — and
-  buyers on *Seeking Buyers* their primary and secondary pay and `exhausts`; the declarations, the
-  world-quality buyers and the Draconic Spine are left out. Option titles end in the skeleton's
+  buyers on *Seeking Buyers* their primary and secondary pay and `exhausts`; the declarations and the
+  Draconic Spine are left out. The buyers of some weeks only are `SKEL_OCCASIONAL`. **The Bone Market panel**
+  (`bone-market`, 2026-12-20) prices the skeleton in progress, as Myself has it, with every buyer: `skelSale` is
+  the pure calculation, `SKEL_PAY` each buyer's terms off the option pages, `SKEL_PRICES` the Echoes. A lack in
+  the skeleton takes a buyer out of the ranking; a lack in your own Respectable, Dreaded, Bizarre or Suspicion
+  only marks them, since an outfit or a busker mends it. The three world qualities are on no tab: the player
+  sets them in dropdowns, kept until Tuesday 11:00 UTC. The Zoological Mania Bonus is hidden in the game, so it
+  is derived from the declared type. Option titles end in the skeleton's
   description, a new `(skeleton type)` entry in `CAROUSEL_PLACEHOLDER`. The bones came from the guide's
   /Bones table, with every option page parsed for the pennies as the cross-check; four rows follow the
   page. **Professional Activities** (`professional-activities`, `PROF_JOBS`, `PROF_PAYMENTS`): 66 jobs

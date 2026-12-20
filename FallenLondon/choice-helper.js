@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.108
+// @version      1.110
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -443,7 +443,7 @@
  *     with its threshold and its capped extra.
  *     In the Bone Market every bone shows the pennies and attributes it adds, from a failure to a
  *     success, and every buyer what they pay, what it scales with, and whether they fall to Bone
- *     Market Exhaustion.
+ *     Market Exhaustion, and a panel prices the skeleton in progress with every buyer.
  *     Every professional job shows the Invoices it pays, the menace a failure adds ("fail Scandal
  *     +2") and the Services Rendered it earns, every payout what it costs; and every Hearts’ Game accomplice card shows the Progress or
  *     Preparation each action makes and the Preparation the advanced one needs, with the rewards
@@ -26587,14 +26587,15 @@
   // the cross-check on the pennies. Where they disagree the option page is
   // followed and the row's `guide` says what the table has: the Knotted Humerus
   // (300 on its page, 10 in the table), the Devourer's Thighbone (625 against
-  // 650) and both Withered Tentacle options (250 against 50). The world-quality
-  // buyers and the Draconic Spine, which has no option on the storylet, are left
-  // out. Option titles end in the skeleton's description, which the game fills
+  // 650) and both Withered Tentacle options (250 against 50). The Draconic
+  // Spine, which has no option on the storylet, is left out. The buyers who come
+  // only in some weeks are SKEL_OCCASIONAL (added 2026-12-20). Option titles end in the skeleton's description, which the game fills
   // in -- "(skeleton type)" is a CAROUSEL_PLACEHOLDER. Corrections go in
   // SKEL_BONES and SKEL_BUYERS and nowhere else.
 
   const SKEL_ASSEMBLE = 'Assemble a Skeleton';
   const SKEL_BUYERS_STORYLET = 'Seeking Buyers';
+  const SKEL_PHANTASIST = 'A Colourful Phantasist';
 
   //   value   pennies added, a number or a text range as the table states it.
   //   attrs   [[attribute, on a failure, on a success], ...].
@@ -26655,7 +26656,7 @@
     ['Skull', 'Duplicate the Vake’s skull and use it to decorate your (skeleton type)', 6500, ['Artisan of the Red Science', 5],
       [['Menace', 3, 3]], 'Bone Fragments ×6000', 'needs Ambition: Bag a Legend!'],
     ['Skull', 'Affix a Custom-Engraved Skull to your (skeleton type)', 10000, ['Mithridacy', 3],
-      [['Implausibility', 2, 0]], 'A Custom-Engraved Skull', 'adds Bone Market Exhaustion +2 at once'],
+      [['Implausibility', 2, 0]], 'Custom-Engraved Skull', 'adds Bone Market Exhaustion +2 at once'],
     ['Skull', 'Duplicate your own skull and affix it here', -250, ['Artisan of the Red Science', 5], [], 'Bone Fragments ×1000',
       'Seeking Mr Eaten’s Name'],
     ['Skull', 'Affix a Segmented Ribcage as the “skull”', 250, null, [], 'Segmented Ribcage',
@@ -26763,7 +26764,35 @@
       secondary: r[4], scales: r[5], needs: r[6], exhausts: r[7], implausibility: r[8] };
   });
 
+  // The buyers the week's Occasional Buyer: world quality brings, in the shape
+  // of SKEL_BUYERS, from their own option pages (fetched 2026-12-20). `week` is
+  // the world quality's value. The Phantasist is a storylet of three options;
+  // the pages give 2 more of each primary, which the guide's table omits.
+  const SKEL_OCCASIONAL = [
+    ['An Enthusiast in Skulls', 'Sell to an Enthusiast in Skulls', 'Piece of Rostygold', 1, 0, 'Vital Intelligence',
+      '(Skulls − 1)^1.8', 'Dreaded 3 and 2 skulls', true, 60],
+    ['A Dreary Midnighter', 'Sell to a Dreary Midnighter', 'Fistful of Surface Currency', 3, 100, 'Vienna Opening', 'always 1',
+      'no Amalgamy, no Theology, and a declared type that is not a Chimera or a Curator', false, 100],
+    ['An Ingenuous Malacologist', 'Sell to an Ingenuous Malacologist', 'Preserved Surface Blooms', 250, 1,
+      'Volume of Collated Research', 'Tentacles^2.2 ÷ 5', '4 tentacles', true, 60],
+    ['An Enterprising Boot Salesman', 'Sell to an Enterprising Boot Salesman', 'Whisper-Satin Scrap', 50, 0,
+      'Ostentatious Diamond', 'Legs^2.2', '4 legs, no Menace and no Amalgamy', true, 0],
+    [SKEL_PHANTASIST, 'Sell an amalgamous skeleton as a work of Bazaarine art', 'Hinterland Scrip', 50, 2,
+      'Slim Volume of Bazaarine Poetry', '(Implausibility × Amalgamy + 1)', 'Implausibility 2 and Amalgamy 4', true, 0],
+    [SKEL_PHANTASIST, 'Sell a menacing skeleton as a work of Nocturnal art', 'Solacefruit', 50, 2,
+      'Carved Ball of Stygian Ivory', '(Implausibility × Menace + 1)', 'Implausibility 2 and Menace 4', true, 0],
+    [SKEL_PHANTASIST, 'Sell an antique skeleton as a work of Celestial art', 'Memory of Light', 50, 2,
+      'Knob of Scintillack', '(Implausibility × Antiquity + 1)', 'Implausibility 2 and Antiquity 4', true, 0],
+  ].map(function (r) {
+    return { storylet: r[0] === SKEL_PHANTASIST ? SKEL_PHANTASIST : SKEL_BUYERS_STORYLET, kind: 'buyer', week: r[0],
+      name: r[1], primary: r[2], per: r[3], bonus: r[4], secondary: r[5], scales: r[6], needs: r[7], exhausts: r[8],
+      implausibility: r[9] };
+  });
+
   const SKEL_SHORT = {
+    'Piece of Rostygold': 'Rostygold', 'Vital Intelligence': 'Intelligence', 'Fistful of Surface Currency': 'Currency',
+    'Volume of Collated Research': 'Research', 'Whisper-Satin Scrap': 'Satin', 'Ostentatious Diamond': 'Diamonds',
+    'Slim Volume of Bazaarine Poetry': 'Poetry',
     'Bone Fragments': 'Fragments', 'Thirsty Bombazine Scrap': 'Bombazine', 'Preserved Surface Blooms': 'Blooms',
     'Incisive Observation': 'Observations', 'Crate of Incorruptible Biscuits': 'Biscuits', 'Bessemer Steel Ingot': 'Steel',
     'Hinterland Scrip': 'Scrip', 'Nightsoil of the Bazaar': 'Nightsoil', 'Memory of Light': 'Light',
@@ -26774,7 +26803,7 @@
     'Knob of Scintillack': 'Scintillack',
   };
 
-  const SKEL_OPTIONS = SKEL_BONES.concat(SKEL_BUYERS);
+  const SKEL_OPTIONS = SKEL_BONES.concat(SKEL_BUYERS, SKEL_OCCASIONAL);
   const SKEL_INDEX = carouselIndex(SKEL_OPTIONS);
 
   const SKEL_CLASS = 'fl-ux-skeleton';
@@ -26815,6 +26844,7 @@
       if (e.secondary) body.push('Secondary: ' + e.secondary + ' × ' + e.scales + '.');
       if (e.needs) body.push('Needs: ' + e.needs + '.');
       body.push('Selling is a Shadowy challenge of ' + e.implausibility + ' per point of Implausibility.');
+      if (e.week) body.push('Only in a week when the Occasional Buyer is ' + e.week + '.');
       if (e.exhausts) body.push('Shut at Bone Market Exhaustion 4, and a sale adds Exhaustion by its secondary reward.');
     } else {
       if (e.ch) body.push(carouselChallenge(e.ch));
@@ -26833,7 +26863,7 @@
   }
 
   function skelStoryletSpec(key) {
-    const storylet = [SKEL_ASSEMBLE, SKEL_BUYERS_STORYLET].find(function (s) { return normalizeName(s) === key; });
+    const storylet = [SKEL_ASSEMBLE, SKEL_BUYERS_STORYLET, SKEL_PHANTASIST].find(function (s) { return normalizeName(s) === key; });
     if (!storylet) return null;
     const lines = [storylet, 'Assembling a Skeleton', '', storylet === SKEL_ASSEMBLE
       ? 'Every bone is badged with the pennies and attributes it adds when you open this.'
@@ -26843,9 +26873,563 @@
 
   function skelRatings() {
     carouselRatings({
-      storylets: [SKEL_ASSEMBLE, SKEL_BUYERS_STORYLET], index: SKEL_INDEX, storyletSpec: skelStoryletSpec,
+      storylets: [SKEL_ASSEMBLE, SKEL_BUYERS_STORYLET, SKEL_PHANTASIST], index: SKEL_INDEX, storyletSpec: skelStoryletSpec,
       optionSpec: skelSpec, cls: SKEL_CLASS, flag: SKEL_FLAG, branchCls: SKEL_BRANCH_CLASS, branchFlag: SKEL_BRANCH_FLAG,
     });
+  }
+
+  // === panel: Bone Market ================================================
+  //
+  // The skeleton in progress, what each buyer would pay for it as it stands, and
+  // the bones in hand. Design: docs/superpowers/specs/2026-12-20-bone-market-panel-design.md.
+  //
+  // The payouts are each buyer's OPTION PAGE (fetched 2026-12-20), which is also
+  // where the Fluctuations variants are. Where a page gives no rounding the
+  // figure is rounded down, and the panel says so. The week's three world
+  // qualities are on no tab, so the player sets them, and they lapse on Tuesday
+  // at 11:00 UTC. The Zoological Mania Bonus is a HIDDEN quality, not part of the
+  // Approximate Value on the Myself tab, so it is derived from the declared type.
+
+  const SKEL_CACHE_KEY = 'fl-ux-skeleton';
+  const SKEL_WEEK_KEY = 'fl-ux-skeleton-week';
+  const SKEL_SHUT_AT = 4;
+  const SKEL_DECLARED_AT = 100;
+
+  // [field, quality, label]
+  const SKEL_QUALITIES = [
+    ['value', 'Approximate Value of Your Skeleton in Pennies', 'Value'],
+    ['antiquity', 'Skeleton: Antiquity', 'Antiquity'],
+    ['amalgamy', 'Skeleton: Amalgamy', 'Amalgamy'],
+    ['menace', 'Skeleton: Menace', 'Menace'],
+    ['theology', 'Skeleton: Support for a Counter-church Theology', 'Theology'],
+    ['implausibility', 'Skeleton: Self-Evident Implausibility', 'Implausibility'],
+    ['skulls', 'Skeleton: Skulls', 'Skulls'],
+    ['arms', 'Skeleton: Arms', 'Arms'],
+    ['legs', 'Skeleton: Legs', 'Legs'],
+    ['wings', 'Skeleton: Wings', 'Wings'],
+    ['fins', 'Skeleton: Fins', 'Fins'],
+    ['tentacles', 'Skeleton: Tentacles', 'Tentacles'],
+    ['tails', 'Skeleton: Tails', 'Tails'],
+    ['skullsNeeded', 'Skeleton: Skulls Needed', 'Skulls'],
+    ['limbsNeeded', 'Skeleton: Limbs Needed', 'Limbs'],
+    ['tailsNeeded', 'Skeleton: Tails Needed', 'Tails'],
+    ['progress', 'Skeleton in Progress', 'Type'],
+    ['exhaustion', 'Bone Market Exhaustion', 'Exhaustion'],
+    ['respectable', 'Respectable', 'Respectable'],
+    ['dreaded', 'Dreaded', 'Dreaded'],
+    ['bizarre', 'Bizarre', 'Bizarre'],
+    ['suspicion', 'Suspicion', 'Suspicion'],
+  ];
+
+  // Skeleton in Progress, by level: [from, to, type].
+  const SKEL_TYPES = [[100, 109, 'Chimera'], [110, 119, 'Humanoid'], [120, 124, 'Ape'], [125, 129, 'Monkey'],
+    [160, 169, 'Reptile'], [170, 179, 'Amphibian'], [180, 189, 'Bird'], [190, 199, 'Fish'], [200, 209, 'Spider'],
+    [210, 219, 'Insect'], [300, 300, 'Curator']];
+
+  // Zoological Mania: [value, the types it covers, percent].
+  const SKEL_MANIAS = [['Reptiles', ['Reptile'], 10], ['Amphibians', ['Amphibian'], 10], ['Birds', ['Bird'], 10],
+    ['Fish', ['Fish'], 15], ['Arachnids', ['Spider'], 15], ['Insects', ['Insect'], 15],
+    ['Primates', ['Humanoid', 'Ape', 'Monkey'], 10]];
+
+  // Echoes each. `about` marks a figure that is not a Bazaar price: Scrip and
+  // Amber at the guide's presumed 50 and 10 pence, Nightsoil and the Vienna
+  // Opening at their Upper River price in Scrip, Steel at a Tempestuous Tale and
+  // Light at 25 Cryptic Clues. Bazaarine Poetry has no price.
+  const SKEL_PRICES = {
+    'Bone Fragments': { e: 0.01 }, 'Unearthly Fossil': { e: 2.5 }, 'Thirsty Bombazine Scrap': { e: 2.5 },
+    'Preserved Surface Blooms': { e: 2.5 }, 'Rumour of the Upper River': { e: 2.5 }, 'Incisive Observation': { e: 0.5 },
+    'Crate of Incorruptible Biscuits': { e: 2.5 }, 'Bessemer Steel Ingot': { e: 0.5, about: true },
+    'Unprovenanced Artefact': { e: 2.5 }, 'Hinterland Scrip': { e: 0.5, about: true }, 'Basket of Rubbery Pies': { e: 2.5 },
+    'Nightsoil of the Bazaar': { e: 0.5, about: true }, 'Ambiguous Eolith': { e: 0.5 },
+    'Memory of Light': { e: 0.5, about: true }, 'Tailfeather Brilliant as Flame': { e: 2.5 },
+    'Bottle of Morelways 1872': { e: 0.1 }, 'Royal-Blue Feather': { e: 0.5 }, 'Memory of Distant Shores': { e: 0.5 },
+    'Final Breath': { e: 0.5 }, 'Carved Ball of Stygian Ivory': { e: 2.5 }, 'Nodule of Warm Amber': { e: 0.1, about: true },
+    'Knob of Scintillack': { e: 2.5 }, 'Piece of Rostygold': { e: 0.01 }, 'Vital Intelligence': { e: 12.5 },
+    'Fistful of Surface Currency': { e: 0.03 }, 'Vienna Opening': { e: 2.5, about: true },
+    'Volume of Collated Research': { e: 2.5 }, 'Whisper-Satin Scrap': { e: 0.5 }, 'Ostentatious Diamond': { e: 0.5 },
+    'Solacefruit': { e: 0.5 },
+  };
+
+  // What the sale turns on, by option name. Corrections to a payout go here.
+  //   min, max   skeleton fields the buyer insists on; types: declared types.
+  //   you        your own qualities: [field, 'min' or 'max', level].
+  //   up         the primary reward rounds up (only the Ambassador's does).
+  //   sec, exh   (skeleton, the week's fashionable field) -> a number.
+  function skelFlat(n) { return { sec: function () { return n; } }; }
+  function skelLinear(field, times) {
+    return { uses: [field], sec: function (k, hot) { return times * (k[field] + (hot === field ? 1 : 0)); } };
+  }
+  function skelSquare(field, times, round) {
+    return {
+      sec: function (k, hot) {
+        const n = times * Math.pow(k[field], hot === field ? 2.1 : 2);
+        return round ? Math.round(n) : n;
+      },
+      exh: function (k) { return k[field] * k[field] / 25; },
+    };
+  }
+  // The half goes on the attribute that is NOT in fashion.
+  function skelProduct(a, b) {
+    return {
+      sec: function (k, hot) { return (k[a] + (hot === b ? 0.5 : 0)) * (k[b] + (hot === a ? 0.5 : 0)); },
+      exh: function (k) { return k[a] * k[b] / 20; },
+    };
+  }
+  function skelPhantasist(field) {
+    const n = function (k) { return k.implausibility * k[field] + 1; };
+    return { min: { implausibility: 2, [field]: 4 }, sec: n, exh: function (k) { return n(k) / 20; } };
+  }
+  const SKEL_PAY = {
+    'Sell to a Palaeontologist with Hoarding Propensities': skelFlat(2),
+    'Sell to a Naive Collector': { you: [['suspicion', 'max', 3]] },
+    'Sell to a Bohemian Sculptress': Object.assign({ max: { antiquity: 0 }, you: [['respectable', 'max', 0]] },
+      skelLinear('theology', 1)),
+    'Sell to a Pedagogically Inclined Grandmother': { max: { menace: 0 }, you: [['dreaded', 'max', 0]] },
+    'Sell to a Theologian of the Old School': { max: { amalgamy: 0 }, you: [['bizarre', 'max', 0]] },
+    'Sell to an Enthusiast of the Ancient World': Object.assign({ min: { antiquity: 1 }, you: [['respectable', 'min', 3]] },
+      skelLinear('antiquity', 1)),
+    'Sell to Mrs Plenty': Object.assign({ min: { menace: 1 }, you: [['dreaded', 'min', 3]] }, skelLinear('menace', 1)),
+    'Sell to the Tentacled Servant': Object.assign({ min: { amalgamy: 1 }, you: [['bizarre', 'min', 3]] },
+      skelLinear('amalgamy', 5)),
+    'Sell to a Constable': { types: ['Humanoid'] },
+    'Sell to an Investment-Minded Ambassador': Object.assign({ min: { antiquity: 1 }, you: [['respectable', 'min', 15]],
+      up: true }, skelSquare('antiquity', 0.8, true)),
+    'Sell to a Teller of Terrors': Object.assign({ min: { menace: 1 }, you: [['dreaded', 'min', 15]] },
+      skelSquare('menace', 4, false)),
+    'Sell to the Tentacled Entrepreneur': Object.assign({ min: { amalgamy: 1 }, you: [['bizarre', 'min', 15]] },
+      skelSquare('amalgamy', 4, true)),
+    'Sell to an Author of Gothic Tales': Object.assign({ min: { antiquity: 1, menace: 1 },
+      you: [['respectable', 'min', 7], ['dreaded', 'min', 7]] }, skelProduct('antiquity', 'menace')),
+    'Sell to a Zailor with Particular Interests': Object.assign({ min: { antiquity: 1, amalgamy: 1 },
+      you: [['respectable', 'min', 7], ['bizarre', 'min', 7]] }, skelProduct('antiquity', 'amalgamy')),
+    'Sell to a Rubbery Collector': Object.assign({ min: { menace: 1, amalgamy: 1 },
+      you: [['dreaded', 'min', 7], ['bizarre', 'min', 7]] }, skelProduct('menace', 'amalgamy')),
+    'Sell to an Enthusiast in Skulls': { min: { skulls: 2 }, you: [['dreaded', 'min', 3]],
+      sec: function (k) { return Math.pow(k.skulls - 1, 1.8); },
+      exh: function (k) { return Math.pow(k.skulls - 1, 1.8) / 4; } },
+    'Sell to a Dreary Midnighter': Object.assign({ max: { amalgamy: 0, theology: 0 },
+      types: ['Humanoid', 'Ape', 'Monkey', 'Reptile', 'Amphibian', 'Bird', 'Fish', 'Spider', 'Insect'] }, skelFlat(1)),
+    'Sell to an Ingenuous Malacologist': { min: { tentacles: 4 },
+      sec: function (k) { return Math.pow(k.tentacles, 2.2) / 5; },
+      exh: function (k) { return k.tentacles * k.tentacles / 100; } },
+    'Sell to an Enterprising Boot Salesman': { min: { legs: 4 }, max: { menace: 0, amalgamy: 0 },
+      sec: function (k) { return Math.pow(k.legs, 2.2); },
+      exh: function (k) { return k.legs * k.legs / 100; } },
+    'Sell an amalgamous skeleton as a work of Bazaarine art': skelPhantasist('amalgamy'),
+    'Sell a menacing skeleton as a work of Nocturnal art': skelPhantasist('menace'),
+    'Sell an antique skeleton as a work of Celestial art': skelPhantasist('antiquity'),
+  };
+
+  function skelLabel(field) {
+    return SKEL_QUALITIES.find(function (q) { return q[0] === field; })[2];
+  }
+
+  function skelTypeOf(level) {
+    const t = SKEL_TYPES.find(function (r) { return level >= r[0] && level <= r[1]; });
+    return t ? t[2] : null;
+  }
+
+  // The hidden Zoological Mania Bonus, in pennies.
+  function skelManiaBonus(k, week) {
+    const mania = SKEL_MANIAS.find(function (m) { return m[0] === (week && week.mania); });
+    const type = skelTypeOf(k.progress);
+    return mania && type && mania[1].includes(type) ? Math.floor(k.value * mania[2] / 100) : 0;
+  }
+
+  // One buyer, one skeleton. `blocked` is why the SKELETON (or the week, or
+  // Exhaustion) rules the sale out; `you` is what your own qualities lack, which
+  // an outfit or a busker can mend, so it does not take the buyer out of the
+  // ranking. A figure nobody read is never taken for 0.
+  function skelSale(e, k, week) {
+    const pay = SKEL_PAY[e.name];
+    const w = week || {};
+    const blocked = [];
+    const you = [];
+    const unread = function (field) { return typeof k[field] !== 'number'; };
+    const missing = new Set(['value', 'implausibility'].concat(pay.uses || []).filter(unread));
+    if (e.week && w.buyer !== e.week) {
+      blocked.push(w.buyer ? 'not in town this week' : 'only in some weeks: set Occasional Buyer');
+    }
+    if (e.exhausts) {
+      if (unread('exhaustion')) missing.add('exhaustion');
+      else if (k.exhaustion >= SKEL_SHUT_AT) blocked.push('shut at Exhaustion ' + SKEL_SHUT_AT);
+    }
+    if (pay.types) {
+      const type = skelTypeOf(k.progress);
+      if (!type) blocked.push('needs a declared type');
+      else if (!pay.types.includes(type)) blocked.push('does not buy a ' + type);
+    }
+    Object.keys(pay.min || {}).forEach(function (f) {
+      if (unread(f)) missing.add(f);
+      else if (k[f] < pay.min[f]) blocked.push('needs ' + skelLabel(f) + ' ' + pay.min[f]);
+    });
+    Object.keys(pay.max || {}).forEach(function (f) {
+      if (unread(f)) missing.add(f);
+      else if (k[f] > pay.max[f]) blocked.push('needs no ' + skelLabel(f));
+    });
+    (pay.you || []).forEach(function (r) {
+      const have = k[r[0]];
+      const want = skelLabel(r[0]) + ' ' + (r[1] === 'min' ? r[2] + ' or more' : r[2] ? r[2] + ' or less' : '0');
+      if (typeof have !== 'number') you.push(want + ' (yours was not read)');
+      else if (r[1] === 'min' ? have < r[2] : have > r[2]) you.push(want + ' (yours is ' + have + ')');
+    });
+    const out = { entry: e, blocked: blocked, you: you, items: [], echoes: null, about: false, unpriced: [],
+      exhaustion: 0, difficulty: null };
+    if (missing.size) blocked.push('not read: ' + Array.from(missing).map(skelLabel).join(', '));
+    if (blocked.length) return out;
+
+    const count = (k.value + skelManiaBonus(k, w)) / e.per;
+    out.items.push([e.primary, e.bonus + (pay.up ? Math.ceil(count) : Math.floor(count))]);
+    if (pay.sec) {
+      const hot = w.fluctuation ? w.fluctuation.toLowerCase() : null;
+      const n = Math.floor(pay.sec(k, hot) + 1e-9);
+      if (n > 0) out.items.push([e.secondary, n]);
+    }
+    if (pay.exh) out.exhaustion = Math.floor(pay.exh(k) + 1e-9);
+    out.difficulty = k.implausibility * e.implausibility;
+    out.echoes = 0;
+    out.items.forEach(function (i) {
+      const price = SKEL_PRICES[i[0]];
+      if (!price) { out.unpriced.push(i[0]); return; }
+      out.echoes += price.e * i[1];
+      if (price.about) out.about = true;
+    });
+    out.echoes = Math.round(out.echoes * 100) / 100;
+    return out;
+  }
+
+  // Those who would buy, dearest first, and then those who would not.
+  function skelSales(k, week) {
+    const all = SKEL_BUYERS.concat(SKEL_OCCASIONAL).map(function (e) { return skelSale(e, k, week); });
+    const open = all.filter(function (s) { return !s.blocked.length; });
+    open.sort(function (a, b) { return b.echoes - a.echoes; });
+    return { open: open, shut: all.filter(function (s) { return s.blocked.length; }) };
+  }
+
+  // --- the week
+
+  function skelWeekEnd(now) {
+    const d = new Date(now);
+    const days = (2 - d.getUTCDay() + 7) % 7;
+    const end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days, 11);
+    return end > now ? end : end + 7 * 24 * 3600 * 1000;
+  }
+
+  function skelWeek() {
+    const rec = loadCache(SKEL_WEEK_KEY, 1);
+    return rec && rec.until > Date.now() ? rec : {};
+  }
+
+  function skelSetWeek(field, value) {
+    const now = skelWeek();
+    const rec = { v: 1, until: skelWeekEnd(Date.now()), fluctuation: now.fluctuation || '', mania: now.mania || '',
+      buyer: now.buyer || '' };
+    rec[field] = value;
+    saveCache(SKEL_WEEK_KEY, rec);
+  }
+
+  // --- the skeleton
+
+  function skelFromQualities(scan) {
+    const values = {};
+    SKEL_QUALITIES.forEach(function (q) {
+      const got = qualityIn(scan, q[1]);
+      if (got) values[q[0]] = got.level;
+      else if (!scan.filtered) values[q[0]] = 0;
+    });
+    return values;
+  }
+
+  function bankSkelQualities(scan) {
+    // A search box with text in it hides qualities: keep the last full reading.
+    if (!scan || scan.filtered) return false;
+    saveCache(SKEL_CACHE_KEY, { v: 1, at: Date.now(), character: characterName() || null, values: skelFromQualities(scan) });
+    return true;
+  }
+  wantTab('myself', bankSkelQualities);
+
+  function readSkelState() {
+    const scan = readQualities();
+    if (scan && !scan.filtered) return { live: true, at: Date.now(), values: skelFromQualities(scan) };
+    const rec = loadCache(SKEL_CACHE_KEY, 1);
+    return rec && rec.values ? { live: false, at: rec.at, values: rec.values } : null;
+  }
+
+  // --- the parts
+
+  // What a bone spends, as [[item, how many], ...].
+  function skelItems(e) {
+    if (!e.uses) return [];
+    return e.uses.split(/,? and (?:a )?/).map(function (part) {
+      const m = part.replace(/^a /, '').match(/^(.*?)(?: ×([\d,]+).*)?$/);
+      return [m[1], m[2] ? Number(m[2].replace(/,/g, '')) : 1];
+    });
+  }
+
+  // The parts that are not simply the item they spend, by the start of the title.
+  const SKEL_PART_NAMES = [
+    ['Supply a skeleton', 'Skeleton of your own'], ['Cap this', 'Victim’s skull'],
+    ['Duplicate the skull of John', 'Skull of John the Baptist'], ['Duplicate the Vake', 'The Vake’s skull'],
+    ['Duplicate your own', 'Your own skull'], ['Decide your', 'No tail'], ['Add four more', 'Four more joints'],
+    ['Remove the tail', 'Remove the tail'], ['Carve away', 'Less Antiquity'], ['Make your skeleton', 'Less Menace'],
+    ['Disguise the amalgamy', 'Less Amalgamy'],
+  ];
+
+  // What to call a part, and its wiki page: the item, or the option where the
+  // part is no item.
+  function skelPart(e) {
+    const own = SKEL_PART_NAMES.find(function (n) { return e.name.startsWith(n[0]); });
+    const name = own ? own[1] : skelItems(e)[0][0];
+    const page = own ? e.name.replace('(skeleton type)', '(Skeleton Type)') : name;
+    return { name: name, page: page.replace(/’/g, '\'').replace(/[“”]/g, '"') };
+  }
+
+  let skelFilter = '';
+  let skelOnlyHeld = false;
+
+  function skelNumber(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function skelEchoText(s) {
+    return (s.about ? '≈ ' : '') + s.echoes.toFixed(2) + ' E' + (s.unpriced.length ? ' + unpriced' : '');
+  }
+
+  function skelBuyerName(e) {
+    return e.storylet === SKEL_PHANTASIST
+      ? 'Colourful Phantasist (' + e.name.replace(/^Sell an? (\w+) skeleton.*/, '$1') + ')'
+      : e.name.replace(/^Sell to (?:an? |the )?/, '');
+  }
+
+  // A buyer's pay as a formula, one line for each reward.
+  function skelTerms(e) {
+    const short = function (item) { return SKEL_SHORT[item] || item; };
+    return [
+      h('div', null, [short(e.primary) + ': p' + (e.per > 1 ? ' ÷ ' + e.per : '') + (e.bonus ? ' + ' + e.bonus : '')]),
+      e.secondary ? h('div', null, [short(e.secondary) + ': ' + e.scales]) : null,
+      e.exhausts ? h('div', { css: 'color:' + UI.dim + ';font-size:12px;' }, ['adds Exhaustion']) : null,
+    ];
+  }
+
+  function renderSkelPanel(ctx) {
+    const st = readSkelState();
+    const holdings = fotzHoldings();
+    const busy = autoRefreshTabs(ctx, !st || (!st.live && Date.now() - st.at > FRESH_MS), ['myself', 'possessions']);
+    const k = st ? st.values : {};
+    const week = skelWeek();
+    const dim = 'color:' + UI.dim + ';font-size:12px;line-height:1.5;';
+    const control = 'border:1px solid ' + UI.line + ';border-radius:3px;background:' + UI.bg + ';color:' + UI.text
+      + ';font:13px ' + UI.font + ';padding:4px 6px;max-width:100%;';
+
+    const section = function (title, children) {
+      return h('div', { css: 'margin-top:14px;' }, [
+        h('div', { css: 'font:bold 11px ' + UI.font + ';letter-spacing:.06em;text-transform:uppercase;color:'
+          + UI.accent + ';margin-bottom:5px;' }, [title]),
+        children,
+      ]);
+    };
+    const num = function (field) { return typeof k[field] === 'number' ? skelNumber(k[field]) : '–'; };
+    const stat = function (label, value) {
+      return h('div', { css: 'min-width:80px;' }, [
+        h('div', { css: 'color:' + UI.dim + ';font-size:11px;' }, [label]),
+        h('div', { css: 'font-size:16px;color:' + UI.text + ';' }, [value]),
+      ]);
+    };
+    const list = function (fields) {
+      return fields.filter(function (f) { return k[f] > 0; })
+        .map(function (f) { return skelLabel(f) + ' ' + k[f]; }).join(' · ');
+    };
+
+    const building = k.progress > 0;
+    const declared = k.progress >= SKEL_DECLARED_AT;
+    const type = declared ? skelTypeOf(k.progress) || 'declared' : building ? 'not declared yet' : 'none in progress';
+    const bonus = building ? skelManiaBonus(k, week) : 0;
+    const needed = list(['skullsNeeded', 'limbsNeeded', 'tailsNeeded']);
+    const has = list(['skulls', 'arms', 'legs', 'wings', 'fins', 'tentacles', 'tails']);
+
+    const top = h('div', {
+      css: 'margin:10px 0 0;padding:8px 10px;border-left:3px solid ' + UI.accent + ';background:' + UI.bgAlt
+        + ';font-size:12px;line-height:1.6;',
+    }, [
+      h('div', { css: 'display:flex;flex-wrap:wrap;gap:12px 16px;' }, [
+        stat('Value', typeof k.value === 'number' ? num('value') + 'p' + (bonus ? ' +' + skelNumber(bonus) : '') : '–'),
+        ['antiquity', 'amalgamy', 'menace', 'theology', 'implausibility', 'exhaustion'].map(function (f) {
+          return stat(skelLabel(f), num(f));
+        }),
+        stat('Type', st ? type : '–'),
+      ]),
+      has ? h('div', { css: 'margin-top:6px;' }, ['Has: ' + has]) : null,
+      needed ? h('div', null, ['Still open: ' + needed]) : null,
+      bonus ? h('div', null, ['The +' + skelNumber(bonus) + ' is this week’s Zoological Mania.']) : null,
+      h('div', { css: 'margin-top:6px;color:' + UI.dim + ';display:flex;flex-wrap:wrap;align-items:center;gap:8px;' }, [
+        h('span', null, [st ? 'Read ' + ageText(st.at) + (busy ? ' — refreshing…' : '.')
+          : busy ? 'Reading the Myself tab…' : 'Nothing has been read yet. Open the Myself tab once.']),
+        h('button', {
+          type: 'button', disabled: busy, title: 'Load /myself and /possessions in a hidden frame and re-read them.',
+          css: 'border:1px solid ' + UI.line + ';border-radius:3px;background:transparent;color:'
+            + (busy ? UI.dim : UI.accent) + ';font:11px ' + UI.font + ';padding:3px 9px;cursor:'
+            + (busy ? 'default' : 'pointer') + ';',
+          on: { click: function () { if (!busy && ctx) refreshTabsNow(); } },
+        }, [busy ? 'Refreshing…' : 'Refresh']),
+      ]),
+    ]);
+
+    const picker = function (label, field, values) {
+      return h('label', { css: 'display:flex;flex-direction:column;gap:2px;color:' + UI.dim + ';font-size:11px;' }, [
+        label,
+        h('select', {
+          css: control,
+          on: { change: function (ev) { skelSetWeek(field, ev.target.value); if (ctx) ctx.rerender(); } },
+        }, [''].concat(values).map(function (v) {
+          return h('option', { value: v, selected: (week[field] || '') === v }, [v || 'not set']);
+        })),
+      ]);
+    };
+    const unset = [['fluctuation', 'Bone Market Fluctuations'], ['mania', 'Zoological Mania'], ['buyer', 'Occasional Buyer']]
+      .filter(function (f) { return !week[f[0]]; }).map(function (f) { return f[1]; });
+    const buyerNames = SKEL_OCCASIONAL.map(function (e) { return e.week; })
+      .filter(function (n, i, all) { return all.indexOf(n) === i; });
+    const weekBox = h('div', null, [
+      h('div', { css: 'display:flex;flex-wrap:wrap;gap:8px 12px;' }, [
+        picker('Bone Market Fluctuations', 'fluctuation', ['Antiquity', 'Amalgamy', 'Menace']),
+        picker('Zoological Mania', 'mania', SKEL_MANIAS.map(function (m) { return m[0]; })),
+        picker('Occasional Buyer', 'buyer', buyerNames),
+      ]),
+      h('div', { css: dim + 'margin-top:4px;' }, ['Kept until Tuesday, 11:00 UTC, when the week changes.'
+        + (unset.length ? ' Not set, so not counted: ' + unset.join(', ') + '.' : '')]),
+    ]);
+
+    let buyers;
+    if (!building) {
+      // Nothing to price: every buyer's terms, to plan a skeleton by.
+      const cell = function (e) {
+        const marks = [];
+        if (!e.week && week.fluctuation && String(e.scales).includes(week.fluctuation)) marks.push('★ pays more this week');
+        if (e.week && week.buyer === e.week) marks.push('★ in town this week');
+        if (e.week && week.buyer && week.buyer !== e.week) marks.push('✗ not in town this week');
+        if (e.exhausts && k.exhaustion >= SKEL_SHUT_AT) marks.push('✗ shut at Exhaustion ' + SKEL_SHUT_AT);
+        const you = st ? skelSale(e, k, week).you : [];
+        if (you.length) marks.push('▲ You need ' + you.join(', '));
+        return marks.map(function (m) { return h('div', { css: dim }, [m]); });
+      };
+      buyers = h('div', null, [
+        h('div', { css: dim + 'margin-bottom:4px;' }, ['No skeleton in progress, so these are each buyer’s terms. p is the '
+          + 'skeleton’s value in pennies.']),
+        h('table', { css: 'width:100%;border-collapse:collapse;' }, [
+          h('thead', null, [h('tr', null, [h('th', { css: TH }, ['Buyer']), h('th', { css: TH }, ['Pays']),
+            h('th', { css: TH }, ['Needs'])])]),
+          h('tbody', null, SKEL_BUYERS.concat(SKEL_OCCASIONAL).map(function (e) {
+            return h('tr', null, [
+              h('td', { css: TD }, [skelBuyerName(e), e.week ? h('div', { css: dim }, ['only in some weeks']) : null, cell(e)]),
+              h('td', { css: TD }, [skelTerms(e)]),
+              h('td', { css: TD }, [e.needs || '–']),
+            ]);
+          })),
+        ]),
+      ]);
+    } else {
+      const sales = skelSales(k, week);
+      buyers = h('div', null, [
+        declared ? null : h('div', { css: dim + 'margin-bottom:4px;' },
+          ['Not declared yet: this is what each would pay for the skeleton as it stands.']),
+        sales.open.length ? h('table', { css: 'width:100%;border-collapse:collapse;' }, [
+          h('thead', null, [h('tr', null, [h('th', { css: TH }, ['Buyer']), h('th', { css: TH }, ['Pays']),
+            h('th', { css: TH }, ['Worth'])])]),
+          h('tbody', null, sales.open.map(function (s) {
+            return h('tr', null, [
+              h('td', { css: TD }, [
+                skelBuyerName(s.entry),
+                s.you.length ? h('div', { css: dim }, ['▲ You need ' + s.you.join(', ')]) : null,
+              ]),
+              h('td', { css: TD }, [
+                s.items.map(function (i) { return h('div', null, [skelNumber(i[1]) + ' × ' + (SKEL_SHORT[i[0]] || i[0])]); }),
+                h('div', { css: dim }, [(s.difficulty ? 'Shadowy ' + s.difficulty : 'certain sale')
+                  + (s.entry.exhausts ? ' · Exhaustion +' + s.exhaustion : '')]),
+              ]),
+              h('td', { css: TD + 'white-space:nowrap;' }, [skelEchoText(s)]),
+            ]);
+          })),
+        ]) : null,
+        sales.shut.length ? h('div', { css: dim + 'margin-top:8px;' }, [
+          h('div', { css: 'color:' + UI.text + ';' }, ['✗ Will not buy it']),
+          sales.shut.map(function (s) { return h('div', null, [skelBuyerName(s.entry) + ': ' + s.blocked.join('; ')]); }),
+        ]) : null,
+      ]);
+    }
+
+    const groups = [];
+    const bodyRows = [];
+    const slots = SKEL_BONES.map(function (e) { return e.slot; })
+      .filter(function (s, i, all) { return all.indexOf(s) === i; });
+    slots.forEach(function (slot) {
+      const head = h('tr', null, [h('td', { colSpan: 3, css: TD + 'color:' + UI.accent + ';font-weight:bold;' }, [slot])]);
+      bodyRows.push(head);
+      const mine = SKEL_BONES.filter(function (e) { return e.slot === slot; }).map(function (e) {
+        const items = skelItems(e);
+        const part = skelPart(e);
+        const tr = h('tr', null, [
+          h('td', { css: TD }, [wikiLink(part.page, part.name)]),
+          h('td', { css: TD }, items.length ? items.map(function (i) {
+            return h('div', null, [(holdings ? skelNumber(holdings.count(i[0])) : '–') + (i[1] > 1 ? ' of ' + skelNumber(i[1]) : '')
+              + (items.length > 1 ? ' ' + i[0] : '')]);
+          }) : [h('span', { css: dim }, ['no item'])]),
+          h('td', { css: TD }, [skelBadgeText(e), e.ch ? h('div', { css: dim }, [e.ch.stat + ' ' + e.ch.diff]) : null,
+            e.note ? h('div', { css: dim }, [e.note]) : null]),
+        ]);
+        bodyRows.push(tr);
+        return { tr: tr, search: normalizeName([slot, part.name, e.name, e.uses, e.note, skelBadgeText(e)].join(' ')),
+          held: !!(holdings && items.length && items.every(function (i) { return holdings.count(i[0]) >= i[1]; })) };
+      });
+      groups.push({ head: head, rows: mine });
+    });
+    const none = h('div', { css: dim + 'margin-top:6px;' }, ['No part matches.']);
+    const applyFilter = function () {
+      const term = normalizeName(skelFilter);
+      let any = false;
+      groups.forEach(function (g) {
+        let shown = false;
+        g.rows.forEach(function (r) {
+          const on = r.search.includes(term) && (!skelOnlyHeld || r.held);
+          r.tr.style.display = on ? '' : 'none';
+          if (on) shown = true;
+        });
+        g.head.style.display = shown ? '' : 'none';
+        if (shown) any = true;
+      });
+      none.style.display = any ? 'none' : '';
+    };
+    applyFilter();
+    const parts = h('div', null, [
+      h('div', { css: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px;' }, [
+        h('input', { type: 'search', placeholder: 'Filter parts…', value: skelFilter, css: control,
+          on: { input: function (ev) { skelFilter = ev.target.value; applyFilter(); } } }),
+        h('label', { css: 'display:flex;align-items:center;gap:5px;font-size:12px;color:' + UI.text + ';' }, [
+          h('input', { type: 'checkbox', checked: skelOnlyHeld,
+            on: { change: function (ev) { skelOnlyHeld = ev.target.checked; applyFilter(); } } }),
+          'Only what I hold',
+        ]),
+      ]),
+      holdings ? null : h('div', { css: dim }, ['Your Possessions have not been read yet, so nothing is counted.']),
+      h('table', { css: 'width:100%;border-collapse:collapse;' }, [
+        h('thead', null, [h('tr', null, [h('th', { css: TH }, ['Part']), h('th', { css: TH }, ['Held']),
+          h('th', { css: TH }, ['Adds'])])]),
+        h('tbody', null, bodyRows),
+      ]),
+      none,
+    ]);
+
+    return h('div', { css: 'padding:0 12px 12px;' }, [
+      top,
+      section('This week', weekBox),
+      section('Buyers', buyers),
+      section('Parts', parts),
+      h('div', { css: 'margin-top:12px;color:' + UI.dim + ';font-size:11px;line-height:1.6;' }, [
+        'Adds: p is pennies of value, a range runs from a failure to a success. “≈” counts an item the Bazaar does not '
+          + 'buy at a presumed value: Scrip, Nightsoil, Steel and Light at 0.50 E, Warm Amber at 0.10 E, a Vienna Opening at '
+          + '2.50 E. Where the wiki gives no rounding, payouts are rounded down. Data from each option’s page and ',
+        wikiLink('Assembling a Skeleton (Guide)', 'Assembling a Skeleton (Guide)'), ' on the Fallen London wiki.',
+      ]),
+    ]);
   }
 
   // === feature: Hearts' Game =============================================
@@ -51265,6 +51849,15 @@
       hint: 'Your Equipment, staff and project, what a draft would pay now, every lab card, '
         + 'and the projects, equipment and experts',
       render: renderLabPanel,
+    },
+    {
+      id: 'bone-market',
+      icon: '🦴',
+      label: 'Bone Market',
+      group: 'Activities',
+      follows: { scriptId: 'choice', id: 'assembling-skeleton' },
+      hint: 'What your skeleton is worth now, what every buyer would pay for it, and the bones you hold',
+      render: renderSkelPanel,
     },
     {
       id: 'economy',

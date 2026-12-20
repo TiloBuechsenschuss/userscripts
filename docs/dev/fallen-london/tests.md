@@ -404,7 +404,8 @@ What each suite pins, and when to extend it.
   `choice-professional-activities.test.mjs`, `choice-hearts-game.test.mjs` — one per feature. Brawling
   pins every cap against its threshold and the Brawl it is reached at, the guide's "no harder than the
   plain fight from 84", and the side read off the rewards. The skeleton suite pins Implausibility as a
-  failure's only, the page-over-table rows, and that exactly the multiplying buyers exhaust. Professional
+  failure's only, the page-over-table rows, and that exactly the multiplying buyers exhaust, and for the Bone Market panel every payout, the weekly
+  bonuses, that an unread figure is never 0, the week's lapse, and the whole panel built. Professional
   Activities pins the guide's three tiers as the shape of every job, save three named rows. Hearts' Game
   pins one no-Prep basic action per card, Counterplay on every challenge-free Progress line, that a
   formula never outranks a figure in the hand, that the 25 recruits' cards are exactly the 50 cards and

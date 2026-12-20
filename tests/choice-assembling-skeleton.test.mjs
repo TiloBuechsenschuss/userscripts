@@ -103,7 +103,7 @@ const TABLES = ['ARBOR_OPTIONS', 'LBI_OPTIONS', 'DME_OPTIONS', 'VH_OPTIONS', 'FQ
 const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { SKEL_BONES, SKEL_BUYERS, SKEL_CLASS, SKEL_BRANCH_CLASS, skelSpec, skelRatings, factionText, broadCertainAt, posiBadgeText, carouselHandSpec, '
+    'return { SKEL_BONES, SKEL_BUYERS, SKEL_OCCASIONAL, SKEL_PAY, SKEL_PRICES, PANELS, saveCache, skelSale, skelSales, skelWeekEnd, skelItems, skelPart, skelFromQualities, bankSkelQualities, skelSetWeek, skelWeek, renderSkelPanel, bankItemCounts, SKEL_CLASS, SKEL_BRANCH_CLASS, skelSpec, skelRatings, factionText, broadCertainAt, posiBadgeText, carouselHandSpec, '
     + TABLES.join(', ')
     + ', ZEE_CARDS, SPITE_CARDS, FOTZ_CARDS, LAB_CARDS, PC_OPTIONS, VSD_OPTIONS, normalizeName,'
     + ' BADGE_CLASS, FEATURES }; })();');
@@ -189,6 +189,127 @@ check('no skeleton option name is in another feature\'s table',
     return [...new Set(api.SKEL_OPTIONS.map((e) => e.name))].filter((n) => others.includes(key(n))); })(), []);
 
 check('the feature is registered', api.FEATURES.some((f) => f.name === 'assembling-skeleton'), true);
+
+// --- the Bone Market panel -------------------------------------------------
+
+const allBuyers = [...buyers, ...api.SKEL_OCCASIONAL];
+const skeleton = (over) => ({ value: 10000, antiquity: 0, amalgamy: 0, menace: 0, theology: 0, implausibility: 0, skulls: 1,
+  arms: 0, legs: 0, wings: 0, fins: 0, tentacles: 0, tails: 0, progress: 100, exhaustion: 0, respectable: 0, dreaded: 0,
+  bizarre: 0, suspicion: 0, ...over });
+const sale = (name, over, week) => {
+  const s = api.skelSale(allBuyers.find((e) => e.name === name), skeleton(over), week);
+  return s.blocked.length ? s.blocked : [...s.items.map((i) => i[1]), s.exhaustion];
+};
+
+check('every buyer has terms, every term a buyer',
+  [allBuyers.filter((e) => !api.SKEL_PAY[e.name]).length, Object.keys(api.SKEL_PAY).length], [0, allBuyers.length]);
+check('only Bazaarine Poetry has no price',
+  [...new Set(allBuyers.flatMap((e) => [e.primary, e.secondary]).filter((i) => i && !api.SKEL_PRICES[i]))],
+  ['Slim Volume of Bazaarine Poetry']);
+check('a buyer exhausts exactly when the terms add Exhaustion',
+  allBuyers.filter((e) => e.exhausts !== !!api.SKEL_PAY[e.name].exh).map((e) => e.name), []);
+
+const GOTHIC = 'Sell to an Author of Gothic Tales';
+const AMBASSADOR = 'Sell to an Investment-Minded Ambassador';
+check('a product buyer: plain, and with either attribute in fashion the half is on the other',
+  [undefined, { fluctuation: 'Antiquity' }, { fluctuation: 'Menace' }, { fluctuation: 'Amalgamy' }]
+    .map((w) => sale(GOTHIC, { antiquity: 19, menace: 1 }, w)),
+  [[205, 19, 0], [205, 28, 0], [205, 19, 0], [205, 19, 0]]);
+check('the product adds Exhaustion per 20', sale(GOTHIC, { antiquity: 11, menace: 9 }), [205, 99, 4]);
+check('a square buyer: 0.8 × Antiquity², the power 2.1 in fashion, Exhaustion per 25 untouched, primary rounded up',
+  [sale(AMBASSADOR, { antiquity: 5, value: 10001 }), sale(AMBASSADOR, { antiquity: 5 }, { fluctuation: 'Antiquity' })],
+  [[206, 20, 1], [205, 23, 1]]);
+check('a linear buyer gets one more in fashion',
+  [sale('Sell to the Tentacled Servant', { amalgamy: 3 }), sale('Sell to the Tentacled Servant', { amalgamy: 3 }, { fluctuation: 'Amalgamy' })],
+  [[205, 15, 0], [205, 20, 0]]);
+check('Zoological Mania raises the value only for the declared type',
+  [sale('Sell to a Constable', { progress: 110 }), sale('Sell to a Constable', { progress: 110 }, { mania: 'Primates' }),
+    sale('Sell to a Constable', { progress: 110 }, { mania: 'Birds' }),
+    sale('Sell to a Naive Collector', { progress: 190 }, { mania: 'Fish' }),
+    sale('Sell to a Naive Collector', { progress: 10 }, { mania: 'Fish' })],
+  [[220, 0], [240, 0], [220, 0], [46, 0], [40, 0]]);
+check('occasional buyers need their week',
+  [sale('Sell to an Enterprising Boot Salesman', { legs: 4 }), sale('Sell to an Enterprising Boot Salesman', { legs: 4 }, { buyer: 'A Dreary Midnighter' }),
+    sale('Sell to an Enterprising Boot Salesman', { legs: 4 }, { buyer: 'An Enterprising Boot Salesman' })],
+  [['only in some weeks: set Occasional Buyer'], ['not in town this week'], [200, 21, 0]]);
+check('the Phantasist', sale('Sell an antique skeleton as a work of Celestial art', { antiquity: 5, implausibility: 4 },
+  { buyer: 'A Colourful Phantasist' }), [202, 21, 1]);
+check('what rules a sale out', [sale(GOTHIC, { antiquity: 3, menace: 3, exhaustion: 4 }), sale(GOTHIC, { antiquity: 3 }),
+  sale('Sell to a Theologian of the Old School', { amalgamy: 1 }), sale('Sell to a Constable', { progress: 10 }),
+  sale('Sell to a Constable', { progress: 180 })],
+[['shut at Exhaustion 4'], ['needs Menace 1'], ['needs no Amalgamy'], ['needs a declared type'], ['does not buy a Bird']]);
+check('a figure nobody read is named, never taken for 0',
+  [sale('Sell to a Theologian of the Old School', { amalgamy: undefined }), sale('Sell to a Bohemian Sculptress', { theology: undefined })],
+  [['not read: Amalgamy'], ['not read: Theology']]);
+check('your own Respectable marks the buyer and leaves the price',
+  (() => { const s = api.skelSale(row(AMBASSADOR), skeleton({ antiquity: 5, respectable: 8 })); return [s.blocked, s.you, s.echoes]; })(),
+  [[], ['Respectable 15 or more (yours is 8)'], 152.5]);
+check('the buyers are ranked by Echoes, none is lost',
+  (() => {
+    const s = api.skelSales(skeleton({ antiquity: 5, menace: 5 }), {});
+    const e = s.open.map((x) => x.echoes);
+    return [e.every((v, i) => !i || v <= e[i - 1]), s.open.length + s.shut.length];
+  })(), [true, allBuyers.length]);
+
+check('the week lapses on Tuesday at 11:00 UTC',
+  ['2026-12-20T09:00Z', '2026-12-22T10:59Z', '2026-12-22T11:00Z', '2026-12-30T00:00Z']
+    .map((d) => new Date(api.skelWeekEnd(Date.parse(d))).toISOString().slice(0, 16)),
+  ['2026-12-22T11:00', '2026-12-22T11:00', '2026-12-29T11:00', '2027-01-05T11:00']);
+
+check('what a bone spends', ['Affix a Skull in Coral to your (skeleton type)', 'Duplicate the skull of John the Baptist, if you can call that a skull',
+  'Affix a Bright Brass Skull to your (skeleton type)', 'Add four more joints to your skeleton', 'Put Fins on your (skeleton type)']
+  .map((n) => api.skelItems(row(n))),
+[[['Skull in Coral', 1], ['Knob of Scintillack', 1]], [['Bone Fragments', 500], ['Hand-picked Peppercaps', 10]],
+  [['Bright Brass Skull', 1], ['Nevercold Brass Sliver', 200]], [['Nodule of Trembling Amber', 1], ['Nodule of Warm Amber', 25]],
+  [['Fin Bones, Collected', 1]]]);
+
+check('a part goes by its own name, and links its page', ['Affix a Horned Skull to your (skeleton type)', 'Build on the Human Ribcage',
+  'Duplicate the Vake’s skull and use it to decorate your (skeleton type)'].map((n) => Object.values(api.skelPart(row(n)))),
+[['Horned Skull', 'Horned Skull'], ['Human Ribcage', 'Human Ribcage'],
+  ['The Vake’s skull', "Duplicate the Vake's skull and use it to decorate your (Skeleton Type)"]]);
+check('no part name is twice in one slot', bones.filter((e, i) => bones.findIndex((b) => b.slot === e.slot
+  && api.skelPart(b).name === api.skelPart(e).name) !== i).map((e) => e.name), []);
+
+{
+  const store = new Map();
+  globalThis.localStorage = { getItem: (n) => (store.has(n) ? store.get(n) : null), setItem: (n, v) => store.set(n, v),
+    removeItem: (n) => store.delete(n) };
+  const all = (n) => (n.text || '') + (n.childNodes || []).map(all).join('|');
+  const walk = (n, f) => [...(f(n) ? [n] : []), ...(n.childNodes || []).flatMap((c) => walk(c, f))];
+  const scan = (values, filtered) => ({ filtered: !!filtered, values: new Map(Object.entries(values).map(([q, level]) => [q, { quality: q, level }])) });
+  check('the panel builds with nothing read', all(api.renderSkelPanel(null)).includes('Nothing has been read yet'), true);
+  api.bankSkelQualities(scan({ Respectable: 3 }));
+  const planning = (n) => [...buyers, ...api.SKEL_OCCASIONAL].length === walk(n, (x) => x.tagName === 'TBODY')[0].childNodes.length;
+  check('every buyer is listed with nothing read', planning(api.renderSkelPanel(null)) || 'missing', true);
+  api.bankSkelQualities(scan({ Respectable: 3, 'Bone Market Exhaustion': 4 }));
+  api.skelSetWeek('fluctuation', 'Menace');
+  const plan = api.renderSkelPanel(null);
+  check('with no skeleton in progress every buyer is listed by its terms', [planning(plan), ['Scrip: p ÷ 50 + 5',
+    'Stygian Ivory: Antiquity × Menace', '★ pays more this week', '✗ shut at Exhaustion 4', '▲ You need Respectable 15 or more (yours is 3)',
+    'only in some weeks'].filter((t) => !all(plan).includes(t))], [true, []]);
+  api.skelSetWeek('fluctuation', '');
+  api.bankSkelQualities(scan({ 'Skeleton in Progress': 110, 'Approximate Value of Your Skeleton in Pennies': 12750,
+    'Skeleton: Antiquity': 3, 'Skeleton: Menace': 5, 'Skeleton: Arms': 2 }));
+  check('a filtered Myself tab does not overwrite the reading', api.bankSkelQualities(scan({ Respectable: 3 }, true)), false);
+  api.skelSetWeek('mania', 'Primates');
+  api.bankItemCounts(new Map([['horned skull', { name: 'Horned Skull', count: 3 }]]));
+  const panel = api.renderSkelPanel(null);
+  const text1 = all(panel);
+  check('the panel with a skeleton', ['12,750p +1,275', 'Humanoid', 'Has: Arms 2', 'Author of Gothic Tales', '285 × Scrip',
+    'Not set, so not counted: Bone Market Fluctuations, Occasional Buyer.', '✗ Will not buy it'].filter((t) => !text1.includes(t)), []);
+  const selects = walk(panel, (n) => n.tagName === 'SELECT');
+  check('three dropdowns, the mania one on Primates',
+    [selects.length, selects[1].childNodes.filter((o) => o.selected).map((o) => o.value)], [3, ['Primates']]);
+  const rows = walk(panel, (n) => n.tagName === 'TR');
+  const horned = rows.find((r) => r.childNodes[0].childNodes[0]?.textContent === 'Horned Skull' || all(r).startsWith('Horned Skull'));
+  const plated = rows.find((r) => r.childNodes[0].childNodes[0]?.textContent === 'Plated Skull' || all(r).startsWith('Plated Skull'));
+  check('a held part shows its count', all(horned).split('|').includes('3'), true);
+  check('every part has a row', api.SKEL_BONES.length, rows.filter((r) => r.childNodes.length === 3
+    && r.childNodes[0].tagName === 'TD').length - walk(panel, (n) => n.tagName === 'TBODY')[0].childNodes.length);
+  check('both parts show before any filter', [horned.style.display, plated.style.display], ['', '']);
+  check('the panel is registered', api.PANELS.some((p) => p.id === 'bone-market' && p.group === 'Activities'), true);
+  delete globalThis.localStorage;
+}
 
 console.log(failures ? '\n' + failures + ' FAILED' : '\nall good');
 process.exit(failures ? 1 : 0);

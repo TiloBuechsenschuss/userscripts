@@ -703,10 +703,12 @@ check('the card is light, and every colour written on it is readable against it'
 
   check('Choice Helper registered its panels on the page, in order',
     (win.__flUxPanels || []).map((p) => p.id),
-    ['zailing', 'port-carnelian', 'scientific-voyages', 'fruits-of-the-zee', 'university-laboratory', 'economy', 'spending-secrets', 'philosofruits', 'whisker-ways', 'hallowmas', 'christmas', 'airs-of-london']);
+    ['zailing', 'port-carnelian', 'scientific-voyages', 'fruits-of-the-zee', 'university-laboratory', 'bone-market', 'economy', 'spending-secrets', 'philosofruits', 'whisker-ways', 'hallowmas', 'christmas', 'airs-of-london']);
 
   // No festival marked running, so none floats to the top and the order is the groups'.
   open();
+  check('the open menu is capped to the room beside the button, and scrolls',
+    [/^\d+px$/.test(menu().style.maxHeight), parseInt(menu().style.maxHeight, 10) < win.innerHeight], [true, true]);
   check('the menu lists them in their groups, the launcher\'s own Factions first under General',
     labels().slice(0, 5),
     ['⚔  Factions', '⚓  Zailing', '💰  Economy', '☁  Airs of London', '🐅  Port Carnelian']);

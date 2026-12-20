@@ -201,9 +201,10 @@ navigation. Two consequences:
   never has to invalidate a cache). A menu entry needs an `id` and a `render`; a registry entry
   whose `id` the menu already holds is not listed twice. **The menu is grouped** (added 2026-10-14,
   `MENU_GROUPS`, `menuGroups`): a heading each for General (Factions, Zailing, Economy), Activities
-  (Port Carnelian, Scientific Voyages, University Laboratory, Spending Secrets, Philosofruits) and
+  (Port Carnelian, Scientific Voyages, University Laboratory, Bone Market, Spending Secrets, Philosofruits) and
   Seasonal (Fruits of the Zee, Hallowmas); a panel with no or an unknown `group` goes under Other,
-  and Settings stays last on its own. A Seasonal panel the player has **marked running** lifts out
+  and Settings stays last on its own. Entries stand two to a row and the menu scrolls inside the room
+  beside the button (2026-12-20, UX Enhancers 3.15), since one to a row had outgrown the window. A Seasonal panel the player has **marked running** lifts out
   of its group to the top, under "In season". The mark is manual (changed 2026-10-17, UX Enhancers
   3.8): Settings opens with a "Festivals running" box, one "<label> is running" checkbox per
   Seasonal panel, all off by default, stored as an id list in `localStorage`

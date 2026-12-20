@@ -358,6 +358,12 @@ Confirmed live by the author:
   **(2) Wilmot's End.** Whether the storylets at 3 read *Who is she?* (the wiki's *Who is she? 2*), and
   whether both *Millicent Clathermont* options badge inside their own storylet.
 
+- The **Bone Market panel** (added 2026-12-20). Nothing seen in the game. Report first, in order:
+  **(1) The skeleton.** Whether its value, attributes and open slots match the Myself tab; all zeros with a
+  skeleton in progress means the qualities go by other names there. **(2) A sale.** Whether the items a buyer
+  pays are the ones predicted, above all in a week whose Fluctuations or Zoological Mania apply, where rounding
+  is not on the wiki. **(3)** Whether Respectable, Dreaded and Bizarre are read with your outfit counted.
+
 - The **Brawling with Dockers, Assembling a Skeleton, Professional Activities and Hearts' Game badges**
   (added 2026-09-17). Nothing seen in the game. Report first, in order:
   **(1) The skeleton's storylet title.** Whether the bones are offered on a storylet headed *Assemble a

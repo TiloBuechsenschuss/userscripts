@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/ux-enhancers.js
-// @version      3.14
+// @version      3.15
 // @description  Small quality-of-life tweaks for Fallen London, behind a docked "UX" button.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -1302,7 +1302,12 @@
   // scrolling inside itself.
   function applyLauncherStack(down, maxWidth, maxHeight) {
     const stackGap = down ? LAUNCHER_GAP + 'px 0 0 0' : '0 0 ' + LAUNCHER_GAP + 'px 0';
-    if (launcherMenu) launcherMenu.style.margin = stackGap;
+    if (launcherMenu) {
+      launcherMenu.style.margin = stackGap;
+      // The menu scrolls inside the room on its side of the button, or its
+      // first entries end up above the top of the window (reported 2026-12-20).
+      launcherMenu.style.maxHeight = Math.max(160, maxHeight) + 'px';
+    }
     // A fullscreen panel is not in the stack any more -- it is a fixed box on
     // the viewport -- so sizing it to the room beside the button would put the
     // 660px cap straight back on.
@@ -1495,15 +1500,18 @@
             + ';letter-spacing:.08em;text-transform:uppercase;'
             + (i ? 'border-top:1px solid ' + UI.line + ';' : ''),
         }, [g.label]));
-        g.panels.forEach(function (p) { menuItems.appendChild(item(p)); });
+        // Two to a row: one to a row outgrew the window at thirteen panels.
+        menuItems.appendChild(h('div', { css: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));' },
+          g.panels.map(item)));
       });
       menuItems.appendChild(h('div', { css: 'border-top:1px solid ' + UI.line + ';' }, [item(SETTINGS_PANEL)]));
     }
     syncMenu();
 
     const menu = h('div', {
-      css: 'display:none;margin-bottom:8px;min-width:230px;background:' + UI.bg
-        + ';border:1px solid ' + UI.line + ';border-radius:4px;overflow:hidden;'
+      css: 'display:none;margin-bottom:8px;width:min(430px,calc(100vw - 32px));box-sizing:border-box;'
+        + 'max-height:70vh;overflow-x:hidden;overflow-y:auto;background:' + UI.bg
+        + ';border:1px solid ' + UI.line + ';border-radius:4px;'
         + 'box-shadow:0 6px 24px rgba(0,0,0,.55);',
     }, [
       menuItems,
