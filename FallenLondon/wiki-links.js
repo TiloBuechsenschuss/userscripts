@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/wiki-links.js
-// @version      0.10
+// @version      0.11
 // @description  Adds a small "W" badge linking storylets and cards to the Fallen London wiki.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -373,21 +373,35 @@
     return a;
   }
 
-  // Badge `el`, once, deriving the wiki title from `name` (defaults to the
-  // element's own text). `place` is 'after' (badge becomes the next sibling --
-  // good for inline names) or 'append' (badge becomes the last child -- good
-  // for headings, so the W sits on the heading line). The data-fl-wiki flag
-  // makes this idempotent: the observer re-runs this on every DOM change, and
-  // the name is read before the badge is added either way.
-  function addBadge(el, place, name) {
-    if (!el || el.dataset.flWiki) return;
-    name = (name != null ? name : el.textContent).trim();
-    if (!name) return;
+  // A heading's own title: its text without badges. The "W" sits inside the
+  // heading, so textContent would read "A drunkW" on every pass after the first.
+  function headingName(el) {
+    let out = '';
+    el.childNodes.forEach(function (node) {
+      if (node.nodeType === 1 && /\bfl-(wiki-link|ux-badge)\b/.test(node.className)) return;
+      out += node.textContent;
+    });
+    return out.trim();
+  }
+
+  // Make `host` carry exactly one badge, for `name`, as its last child. The
+  // observer re-runs this on every DOM change, so it does nothing when that
+  // badge is already there. The data-fl-wiki flag stores the NAME, not a
+  // boolean, and the badge itself is looked for too, because React reuses these
+  // nodes: following an option from one opened storylet into the next rewrites
+  // the text of the same <h1>, which wipes the badge out of it but leaves the
+  // flag, and a reused card container keeps the previous card's badge.
+  function addBadge(host, name, style) {
+    name = (name || '').trim();
+    const old = host.querySelector('.fl-wiki-link');
+    if (name && old && host.dataset.flWiki === name) return;
+    if (old) old.remove();
+    delete host.dataset.flWiki;
     const badge = makeBadge(name);
     if (!badge) return;
-    el.dataset.flWiki = '1';
-    if (place === 'append') el.appendChild(badge);
-    else el.after(badge);
+    if (style) badge.style.cssText += style;
+    host.dataset.flWiki = name;
+    host.appendChild(badge);
   }
 
   // --- Storylet titles -------------------------------------------------
@@ -433,7 +447,7 @@
 
   function linkStorylets() {
     document.querySelectorAll(TITLE_SELECTORS.join(',')).forEach(function (el) {
-      addBadge(el, 'append');
+      addBadge(el, headingName(el));
     });
   }
 
@@ -451,31 +465,21 @@
   // convention, so repeated observer passes stay idempotent.
   function linkHandCards() {
     document.querySelectorAll('.hand__card-container').forEach(function (card) {
-      if (card.dataset.flWiki) return;
       const img = card.querySelector('.hand__image');
       const name = img && (img.getAttribute('alt') || img.getAttribute('aria-label'));
-      if (!name || !name.trim()) return;
-      const badge = makeBadge(name);
-      if (!badge) return;
-      card.dataset.flWiki = '1';
       // Overlay top-right of the card. Small and out of the way of the card's
       // own play (click) / Discard controls; opens the wiki in a new tab.
-      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
-      badge.style.position = 'absolute';
-      badge.style.top = '2px';
-      badge.style.right = '2px';
-      badge.style.marginLeft = '0';
-      badge.style.zIndex = '5';
-      card.appendChild(badge);
+      if (name && getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      addBadge(card, name, 'position:absolute;top:2px;right:2px;margin-left:0;z-index:5;');
     });
   }
 
   // --- Dispatch ---------------------------------------------------------
   // SPA: run once now, then re-run (debounced) on every DOM mutation so newly
   // drawn storylets get badged too (e.g. opening a storylet swaps the list out
-  // for the root view). addBadge's per-element flag keeps
-  // repeated passes idempotent. Observe document.body since the React root is
-  // replaced wholesale during navigation.
+  // for the root view) or rewritten in place (opening the next one from there).
+  // addBadge's per-element flag keeps repeated passes idempotent. Observe
+  // document.body since the React root is replaced wholesale during navigation.
   // Switchable from the shared UI settings (see tm-fl-ui-settings). Switching off removes every
   // "W" this script drew and its flags, so switching on draws them again on the next scan.
   const WIKI_UI_ID = 'wiki';

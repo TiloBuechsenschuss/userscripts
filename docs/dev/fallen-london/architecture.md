@@ -13,7 +13,9 @@ navigation. Two consequences:
 - A one-shot `document-idle` pass (the KoL/TH model) misses anything drawn after load.
   Scripts must re-scan on DOM changes — see `wiki-links.js`, which runs once and then on a
   debounced `MutationObserver(document.body, {childList, subtree})`, relying on a per-element
-  `data-*` flag to stay idempotent across the repeated passes.
+  `data-*` flag to stay idempotent across the repeated passes. The flag holds the name the "W" was
+  drawn for (since 0.11): React rewrites the same `<h1>` when an option leads from one opened storylet
+  into the next, which wipes the badge but not the flag.
 - `wiki-links.js`'s selectors are verified against real HTML. The wiki-link helper is confirmed
   (the wiki is MediaWiki behind Anubis, which challenges `Special:Search` at difficulty 6 -- a
   wait of many seconds -- but lets `/wiki/Title` and `api.php` through). So links go straight to
