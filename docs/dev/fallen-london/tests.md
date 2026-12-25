@@ -712,3 +712,6 @@ What each suite pins, and when to extend it.
   and not by the script that sent it, a Possessions page likewise (owned items one way, counts
   the other), and a Myself page without a faction quality or a Possessions page of 20 items or
   fewer does not count as loaded. Update it when you add a helper to both files.
+- `tests/fl-wiki-links.test.mjs` — `wiki-links.js` on nodes React reuses: an opened storylet's heading
+  rewritten in place gets its "W" back with the new title, a heading or card container that kept an old
+  "W" has it replaced, one that lost its name loses the "W", and a repeated pass changes nothing.
