@@ -74,10 +74,10 @@
  *   outfit the game shows locking the action. With unsaved changes on the worn outfit
  *   the button asks for a second tap before it switches anything.
  * The button sits left of the game's own button with the same shape; the result panel is under the row.
- * The Possessions tab gets an "Empty outfit" button (a round trash-can icon beside the game's own
- *   star / edit / save buttons) that takes everything off the worn outfit and
+ * The Possessions tab gets an "Empty outfit" button (a round trash-can icon under the
+ *   outfit box) that takes everything off the worn outfit and
  *   saves it, for temp outfits only; the result stays shown across the reload.
- * Under the outfit box, a red round warning-sign icon does that for every temp outfit in one go:
+ * Beside it, a red round warning-sign icon does that for every temp outfit in one go:
  *   it lists them and asks first, then goes back to the outfit you were wearing.
  * Built as a feature registry so further tweaks can be added as entries.
  */
@@ -5583,30 +5583,18 @@
   }
 
   // A round icon like the trash can, but red and with a warning sign (asked
-  // 2026-12-26; a labelled bar was too unlike it). It sits at the right end of
-  // a line of its own under the outfit box: a fifth icon in the game's row
-  // would leave the outfit dropdown no room for a name on a phone. The colour
-  // and the button reset are inline, so they hold outside the game's box.
+  // 2026-12-26; a labelled bar was too unlike it).
   const EMPTY_ALL_CLASS = 'fl-ux-empty-all';
   const EMPTY_ALL_RED = '#b3261e';
   const EMPTY_ALL_YES_CSS = 'min-height:44px;padding:6px 16px;cursor:pointer;background:#7a1f1f;color:#ffffff;'
     + 'border:2px solid #d9534f;border-radius:3px;font:700 14px ' + UI.font + ';touch-action:manipulation;';
 
   function emptyAllButton() {
-    const button = h('button', {
-      type: 'button', className: 'buttonlet-container ' + EMPTY_ALL_CLASS,
-      css: 'background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;',
+    return emptyIcon({
+      className: EMPTY_ALL_CLASS, icon: 'fa-exclamation-triangle', label: 'Empty all temp outfits', colour: EMPTY_ALL_RED,
       title: 'Empty all temp outfits: empties and saves EVERY outfit named temp… Asks before it starts. Other outfits are not changed.',
-      on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyAllAsk(); } },
-    }, [
-      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled buttonlet-empty-all' }, [
-        h('span', { className: 'fa fa-circle fa-stack-2x', css: 'color:' + EMPTY_ALL_RED + ' !important;' }),
-        h('span', { className: 'fa fa-inverse fa-stack-1x fa-exclamation-triangle' }),
-        h('span', { className: 'u-visually-hidden', textContent: 'Empty all temp outfits' }),
-      ]),
-    ]);
-    button.setAttribute('aria-label', 'Empty all temp outfits');
-    return h('div', { css: 'text-align:right;padding-right:10px;' }, [button]);
+      run: emptyAllAsk,
+    });
   }
 
   // Lines go under the box shown now; the game may have redrawn it.
@@ -5687,8 +5675,11 @@
   // built from the captured markup of the star / edit / save buttons beside the
   // outfit dropdown, with a trash can: `button.buttonlet-container` >
   // `span.buttonlet.fa-stack.fa-lg.buttonlet-enabled` > a `fa-circle` and the
-  // icon, plus a visually hidden label. It sits right after the game's last
-  // button. The result line goes under the whole outfit box, outside its grid.
+  // icon, plus a visually hidden label. Both our icons sit at the
+  // right end of a line of their own under the whole outfit box, outside its
+  // grid, so the outfit dropdown keeps its width on a phone (asked 2026-12-26);
+  // the result line goes under them. The button reset and the red are inline,
+  // so they hold outside the game's box.
   function emptySetBusy(button, busy) {
     const face = button.querySelector('.buttonlet');
     button.disabled = !!busy;
@@ -5730,52 +5721,42 @@
     return false;
   }
 
-  // The game's last round button beside the outfit dropdown, or null (rename
-  // mode replaces them with a form). They sit INSIDE the dropdown's own flex
-  // div, after the "Outfit" label, not directly in the row (seen in-game
-  // 2026-11-24: the row's only child is that div).
-  function emptyAnchor(controls) {
-    const row = controls.querySelector('.outfit-controls__dropdown-and-buttons');
-    if (!row) return null;
-    const own = Array.from(row.querySelectorAll('button.buttonlet-container')).filter(function (c) {
-      return !/\bfl-ux-empty\b/.test(String(c.className || ''));
-    });
-    return own.length ? own[own.length - 1] : null;
+  // One of the game's round icon buttons (the captured markup, see above).
+  // `o`: { className, icon, label, title, run(button), colour? }.
+  function emptyIcon(o) {
+    const button = h('button', {
+      type: 'button', className: 'buttonlet-container ' + o.className, title: o.title,
+      css: 'background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;',
+      on: { click: function (e) { e.preventDefault(); e.stopPropagation(); o.run(button); } },
+    }, [
+      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled' }, [
+        h('span', { className: 'fa fa-circle fa-stack-2x', css: o.colour ? 'color:' + o.colour + ' !important;' : null }),
+        h('span', { className: 'fa fa-inverse fa-stack-1x ' + o.icon }),
+        h('span', { className: 'u-visually-hidden', textContent: o.label }),
+      ]),
+    ]);
+    button.setAttribute('aria-label', o.label);
+    return button;
   }
 
   function emptyButton() {
-    const button = h('button', {
-      type: 'button', className: 'buttonlet-container fl-ux-empty',
+    return emptyIcon({
+      className: 'fl-ux-empty', icon: 'fa-trash', label: 'Empty outfit', run: emptyRun,
       title: 'Empty outfit: takes off everything that can come off. A temp outfit is then saved empty.',
-      on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyRun(button); } },
-    }, [
-      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled buttonlet-empty-outfit' }, [
-        h('span', { className: 'fa fa-circle fa-stack-2x' }),
-        h('span', { className: 'fa fa-inverse fa-stack-1x fa-trash' }),
-        h('span', { className: 'u-visually-hidden', textContent: 'Empty outfit' }),
-      ]),
-    ]);
-    button.setAttribute('aria-label', 'Empty outfit');
-    return button;
+    });
   }
 
   function outfitEmptier() {
     const controls = document.querySelector('.outfit-controls');
     if (!controls) return;
-    const anchor = emptyAnchor(controls);
-    const mine = controls.querySelector('.fl-ux-empty');
-    if (!anchor) {
-      if (mine) mine.remove();
-    } else if (!mine) {
-      anchor.parentNode.insertBefore(emptyButton(), anchor.nextSibling);
-    } else if (anchor.nextSibling !== mine) {
-      anchor.parentNode.insertBefore(mine, anchor.nextSibling);
-    }
     let wrap = document.querySelector('.' + EMPTY_CLASS);
     if (!wrap && controls.parentNode) {
       const line = h('div', { className: EMPTY_LINE, css: EO_PANEL_CSS });
       line.style.display = 'none';
-      wrap = h('div', { className: EMPTY_CLASS, css: 'margin:8px 0;' }, [emptyAllButton(), line]);
+      wrap = h('div', { className: EMPTY_CLASS, css: 'margin:8px 0;' }, [
+        h('div', { css: 'display:flex;justify-content:flex-end;gap:16px;padding-right:10px;' }, [emptyButton(), emptyAllButton()]),
+        line,
+      ]);
       controls.parentNode.insertBefore(wrap, controls.nextSibling);
     }
     // The line of a run that ended in a reload (or lost its box): shown once.

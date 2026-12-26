@@ -2279,7 +2279,7 @@ checkAsync('empty: outfit changes forbidden: says so, touches nothing', async ()
   const r = await runEmptyNow();
   return [r.lines, w.spa.unequips.length, w.server.calls('/api/outfit/save').length];
 }, [['The game does not let you change your outfit here.'], 0, 0]);
-checkAsync('empty: a round icon button like the game buttons, right after its save button; a tap runs it', async () => {
+checkAsync('empty: a round icon button like the game buttons, before the red one on a line under the outfit box; a tap runs it', async () => {
   const w = emptyWorld({ outfits: [{ id: 5, name: 'temp1', selected: true }] });
   api.outfitEmptier(); api.outfitEmptier();
   const btns = doc.body.querySelectorAll('.fl-ux-empty');
@@ -2287,13 +2287,14 @@ checkAsync('empty: a round icon button like the game buttons, right after its sa
   const kids = b.parentNode.children.filter((c) => c.tagName === 'BUTTON');
   const icon = b.querySelector('.fa-trash');
   const shape = [b.className, !!b.querySelector('.buttonlet.fa-stack.fa-lg.buttonlet-enabled'), !!b.querySelector('.fa.fa-circle.fa-stack-2x'),
-    icon && icon.className, b.querySelector('.u-visually-hidden').textContent, b.title.length > 0, b.style.cssText];
+    icon && icon.className, b.querySelector('.u-visually-hidden').textContent, b.title.length > 0,
+    !!doc.body.querySelector('.outfit-controls').querySelector('.fl-ux-empty')];
   b.click();
   await waitFor(() => w.server.calls('/api/outfit/save').length > 0, 3000);
   await waitFor(() => { api.outfitEmptier(); return /Saved/.test((doc.body.querySelector('.fl-ux-empty-line') || { textContent: '' }).textContent); }, 3000);
   return [btns.length, b.tagName, kids.indexOf(b), kids.length, shape, w.server.calls('/api/outfit/unequip').length,
     doc.body.querySelector('.fl-ux-empty-line').textContent.includes('Saved.')];
-}, [1, 'BUTTON', 3, 4, ['buttonlet-container fl-ux-empty', true, true, 'fa fa-inverse fa-stack-1x fa-trash', 'Empty outfit', true, ''], 3, true]);
+}, [1, 'BUTTON', 0, 2, ['buttonlet-container fl-ux-empty', true, true, 'fa fa-inverse fa-stack-1x fa-trash', 'Empty outfit', true, false], 3, true]);
 checkAsync('empty: the result line goes under the whole outfit box, not into its grid', async () => {
   emptyWorld({ outfits: [{ id: 5, name: 'temp1', selected: true }] });
   api.outfitEmptier();
@@ -2301,12 +2302,12 @@ checkAsync('empty: the result line goes under the whole outfit box, not into its
   const wrap = doc.body.querySelector('.fl-ux-empty-wrap');
   return [box.querySelector('.fl-ux-empty-wrap') === null, box.nextSibling === wrap];
 }, [true, true]);
-checkAsync('empty: in rename mode (no game buttons) no button is drawn', async () => {
+checkAsync('empty: in rename mode (no game buttons) our line stays, once', async () => {
   const w = emptyWorld({ renameMode: true, outfits: [{ id: 5, name: 'temp1', selected: true }] });
   api.outfitEmptier();
-  const during = doc.body.querySelectorAll('.fl-ux-empty').length;
-  return [during];
-}, [0]);
+  api.outfitEmptier();
+  return [doc.body.querySelectorAll('.fl-ux-empty').length, doc.body.querySelectorAll('.fl-ux-empty-all').length];
+}, [1, 1]);
 checkAsync('empty: switched off, the button and the line go', async () => {
   emptyWorld({ outfits: [{ id: 5, name: 'temp1', selected: true }] });
   api.outfitEmptier();
