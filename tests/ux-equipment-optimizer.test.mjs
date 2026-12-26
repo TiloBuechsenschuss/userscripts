@@ -277,7 +277,7 @@ const NAMES = [
   'STAT_CODES', 'statCode', 'keyFor', 'tempName', 'parseTemp', 'sameKey', 'freeTempName', 'chooseOutfit',
   'runOptimize', 'runUndo',
   'eoSoftIo', 'changeOutfitApi', 'renameOutfit', 'saveOutfit', 'storeInTemp', 'markTempUsed', 'readTempUsed',
-  'emptySwaps', 'runEmpty', 'outfitEmptier', 'outfitEmptierOff',
+  'emptySwaps', 'runEmpty', 'outfitEmptier', 'outfitEmptierOff', 'planEmptyAll', 'runEmptyAll',
 ];
 const exposed = NAMES.map((n) => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(', ');
 const wrapped = src
@@ -2344,6 +2344,92 @@ checkAsync('empty: a kept result line is drawn once into the button already ther
   api.outfitEmptier();
   return [drawn, line.children.filter((c) => c.tagName === 'DIV').length, storage.getItem('fl-ux-empty-result')];
 }, [['Emptied 3 slots.', 'Saved.'], 2, null]);
+
+// --- the "Empty all temp outfits" bar -----------------------------------------
+
+const ALL_OUTFITS = () => [{ id: 1, name: 'Dangerous', selected: true }, { id: 5, name: 'tempGlaWat' },
+  { id: 6, name: 'temp2' }, { id: 7, name: 'tempDan' }, { id: 8, name: 'Tempest' }];
+const names = (w) => w.server.outfits().map((o) => o.name);
+const filled = (w) => Object.keys(w.server.saved).filter((id) => Object.keys(w.server.saved[id]).length).map(Number);
+const lineText = () => (doc.body.querySelector('.fl-ux-empty-line') || { textContent: '' }).textContent;
+checkAsync('empty all: every temp saved empty, keyed ones renamed to different free names, the rest untouched, back in the first outfit', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS() });
+  const r = await api.runEmptyAll([5, 6, 7], api.flApi);
+  return [r.lines, r.reload, names(w), filled(w), selectedName(w.server), w.server.calls('/api/outfit/change').map((c) => c[2].outfitId)];
+}, [['Emptied and saved: tempGlaWat (now temp1), temp2, tempDan (now temp3).', '2 slots cannot be changed.'], true,
+  ['Dangerous', 'temp1', 'temp2', 'temp3', 'Tempest'], [1, 8], 'Dangerous', [5, 6, 7, 1]]);
+checkAsync('empty all: started from a temp, that one is emptied too and selected again at the end', async () => {
+  const w = emptyWorld({ outfits: [{ id: 5, name: 'temp1', selected: true }, { id: 6, name: 'temp2' }] });
+  const r = await api.runEmptyAll([5, 6], api.flApi);
+  return [r.lines[0], filled(w), selectedName(w.server)];
+}, ['Emptied and saved: temp1, temp2.', [], 'temp1']);
+checkAsync('empty all: an outfit already empty is not saved again', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS(), saved: { 6: {} } });
+  const r = await api.runEmptyAll([6], api.flApi);
+  return [r.lines[0], w.server.calls('/api/outfit/save').length];
+}, ['1 temp outfit was already empty.', 0]);
+checkAsync('empty all: an id that is no longer a temp is left alone', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS() });
+  const r = await api.runEmptyAll([8, 1], api.flApi);
+  return [r, outfitCalls(w.server)];
+}, [{ lines: ['No temp outfits found.'], reload: false }, []]);
+checkAsync('empty all: a switch that fails: nothing is taken off or saved in the outfit still worn', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS(), failChange: true });
+  const r = await api.runEmptyAll([5, 6, 7], api.flApi);
+  return [r.lines[0], w.server.calls('/api/outfit/unequip').length, w.server.calls('/api/outfit/save').length, filled(w)];
+}, ['Could not switch to tempGlaWat. Stopped there.', 0, 0, [1, 5, 6, 7, 8]]);
+checkAsync('empty all: a switch the game says worked but did not: nothing is saved', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS() });
+  const real = fetchImpl;
+  fetchImpl = async (url, init) => (/outfit\/change$/.test(url)
+    ? { ok: true, status: 200, json: async () => ({ isSuccess: true }) } : real(url, init));
+  const r = await api.runEmptyAll([5], api.flApi);
+  return [r.lines[0], w.server.calls('/api/outfit/unequip').length, w.server.calls('/api/outfit/save').length];
+}, ['Could not switch to tempGlaWat. Stopped there.', 0, 0]);
+checkAsync('empty all: an unequip that fails stops the run, saves nothing and goes back', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS(), failUnequip: true });
+  const r = await api.runEmptyAll([5, 6, 7], api.flApi);
+  return [r.lines, w.server.calls('/api/outfit/save').length, selectedName(w.server), filled(w)];
+}, [['Could not take off Hat in tempGlaWat; it was not saved. Stopped there.'], 0, 'Dangerous', [1, 5, 6, 7, 8]]);
+checkAsync('empty all: a failed switch back is reported', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS(), failChangeFrom: 2 });
+  const r = await api.runEmptyAll([6], api.flApi);
+  return [r.lines[r.lines.length - 1], selectedName(w.server)];
+}, ['Could not switch back to Dangerous: check which outfit you are wearing.', 'temp2']);
+checkAsync('empty all: the plan names the temps, and the outfit whose unsaved changes would go', async () => {
+  emptyWorld({ outfits: ALL_OUTFITS(), dirty: true });
+  const a = await api.planEmptyAll(api.flApi);
+  emptyWorld({ outfits: ALL_OUTFITS() });
+  const b = await api.planEmptyAll(api.flApi);
+  emptyWorld({ outfits: [{ id: 1, name: 'Dangerous', selected: true }] });
+  const c = await api.planEmptyAll(api.flApi);
+  emptyWorld({ outfits: ALL_OUTFITS(), cannotChange: true });
+  const d = await api.planEmptyAll(api.flApi);
+  return [a.temps.map((o) => o.name), a.lost, b.lost, c, d];
+}, [['tempGlaWat', 'temp2', 'tempDan'], 'Dangerous', null, { lines: ['No temp outfits found.'] },
+  { lines: ['The game does not let you change your outfit here.'] }]);
+checkAsync('empty all: the first tap only asks; Cancel changes nothing', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS() });
+  api.outfitEmptier(); api.outfitEmptier();
+  const bars = doc.body.querySelectorAll('.fl-ux-empty-all');
+  const inBox = !!doc.body.querySelector('.outfit-controls').querySelector('.fl-ux-empty-all');
+  bars[0].click();
+  await waitFor(() => !!doc.body.querySelector('.fl-ux-empty-all-yes'), 3000);
+  const asked = lineText().includes('tempGlaWat, temp2, tempDan');
+  doc.body.querySelector('.fl-ux-empty-all-no').click();
+  return [bars.length, inBox, asked, !!doc.body.querySelector('.fl-ux-empty-all-yes'),
+    outfitCalls(w.server).length, reloads.length];
+}, [1, false, true, false, 0, 0]);
+checkAsync('empty all: Yes runs it, reloads once, and the result is shown after it', async () => {
+  const w = emptyWorld({ outfits: ALL_OUTFITS() });
+  api.outfitEmptier();
+  doc.body.querySelector('.fl-ux-empty-all').click();
+  await waitFor(() => !!doc.body.querySelector('.fl-ux-empty-all-yes'), 3000);
+  doc.body.querySelector('.fl-ux-empty-all-yes').click();
+  await waitFor(() => reloads.length > 0, 3000);
+  api.outfitEmptier();
+  return [filled(w), reloads.length, lineText().includes('Emptied and saved: tempGlaWat (now temp1)')];
+}, [[1, 8], 1, true]);
 
 (async () => {
   for (const fn of pending) await fn();

@@ -388,3 +388,11 @@ The launcher and its docking, the Factions panel, the equipment helper and optim
       API unequip takes about 0.2 s. Temps only are saved (a keyed one is renamed to a free
       name first). The result is kept in sessionStorage `fl-ux-empty-result` across the reload. R3.5
       deviation: the reason shows on tap; the button is never disabled in advance. No Undo for it.
+    - **"Empty all temp outfits"** (3.16, same `outfit-emptier` switch): a red, labelled bar on its own line
+      under the outfit box, first in `EMPTY_CLASS`, so it cannot be taken for the round trash can (asked
+      2026-12-26). The first tap only reads (`planEmptyAll`), lists the temps and asks; it warns when the
+      worn non-temp outfit has unsaved changes, which the first switch drops. "Yes" runs `runEmptyAll`: per
+      temp `POST /outfit/change`, a fresh `/myself` that must show it selected (`/outfit/save` names no
+      outfit, so a missed switch would save over another one), unequip, rename if keyed, save; then the
+      first outfit is selected again and the page reloads once. The first failure stops the run. No Undo.
+      **Not verified in-game.**
