@@ -14,7 +14,7 @@
 //    unpriced item is a claim somebody looked up, never a gap.
 //  - **The cross-check.** The guide's Repeatable Research table (LAB_PROJECTS,
 //    in the lab panel) states research, Parabolan research, Value and a focus
-//    for 27 of these projects. They must agree with the option pages.
+//    for 29 of these projects. They must agree with the option pages.
 //  - **The arithmetic** on worked examples: a bone figure marked ☠, a chance
 //    shown as a range with ?, an extension marked », costs marked ▼, the
 //    Expected Lab Reward Value kept off the badge.
@@ -127,7 +127,7 @@ const fakeStorage = {
 const wrapped = src
   .replace('(function () {', 'globalThis.__flux = (function () {')
   .replace(/\}\)\(\);\s*$/,
-    'return { LAB_INV, LAB_INV_PRICES, LAB_INV_FOCUS, LAB_INV_STORYLET, LAB_INV_CLASS, LAB_INV_FLAG,'
+    'return { LAB_INV, LAB_INV_PRICES, LAB_INV_FOCUS, LAB_INV_STORYLET, LAB_INV_DREAM, LAB_INV_CLASS, LAB_INV_FLAG,'
     + ' LAB_INV_RAMP, LAB_INV_COLOR_NONE, LAB_INV_LEGEND,'
     + ' labInvWorth, labInvEndWorth, labInvEchoes, labInvSpec, labInvSpecFor, labInvRows, labInvRatings,'
     + ' LAB_PROJECTS, LAB_CLASS, LAB_BRANCH_CLASS, BADGE_CLASS, normalizeName, FEATURES }; })();');
@@ -204,14 +204,15 @@ check('counts are positive whole numbers',
     ...(end.outcomes || []).flatMap((o) => o.gives)])])
     .filter((p) => !(Number.isInteger(p[1]) && p[1] > 0)).map((p) => p[0]), []);
 
-check('70 options, filed under the thirteen subpages of the storylet',
-  [T.length, [...new Set(T.map((e) => e.section))].length], [70, 13]);
+check('77 options: 70 under the thirteen subpages of the storylet, and the seven of Dream Up A New Experiment',
+  [T.length, [...new Set(T.map((e) => e.section))].length, T.filter((e) => e.section === api.LAB_INV_DREAM).length],
+  [77, 14, 7]);
 
 // --- the cross-check against the guide's Repeatable Research table ----------
 
 const guide = new Map(api.LAB_PROJECTS.map((p) => [api.normalizeName(p.name), p]));
 const shared = T.filter((e) => guide.has(api.normalizeName(e.branch)));
-check('27 of these projects are also in the guide\'s table', shared.length, 27);
+check('29 of these projects are also in the guide\'s table', shared.length, 29);
 
 check('the guide and the option pages agree on research and Parabolan research',
   shared.filter((e) => {
@@ -416,6 +417,55 @@ check('re-running is idempotent, and a recycled heading gets the new option\'s b
     return [once, after];
   })(),
   [['450 LR +15 PR · 62.50 E · Toxicological'], ['2,700 LR · 312.50 E · Nautical']]);
+
+// The Reflection of your Laboratory. The greeting is as captured, line breaks
+// included.
+const DREAM_AREA = '\n\nReflection of your Laboratory';
+const DREAM_BADGES = {
+  'Transpose the concepts of In and Out': '2,500 LR +200 PR · Artisan of the Red Science cap 6 · Red Science',
+  'Inquiry into the Filtration of Light':
+    '2,700 LR +300 PR · Artisan of the Red Science cap 7 · Red Science + Correspondence',
+  'Imagine a Device for Duplicating Bones':
+    '500 LR · 2.50 E ☠ + Device for the Duplication of Bones · Red Science',
+  'Imagine the Betrayal of Measurement': '300 LR +300 PR · Betrayer of Measures · Red Science',
+  'Remember an image that has been nagging at you':
+    '450 LR +15 PR · Artisan of the Red Science +2 CP, or 62.50 E at base 7 · Red Science + Correspondence',
+  'Fantasize about an atlas of the Is-Not': '2,500 LR +65 PR · 125 Glass Gazettes · no focus',
+  'Investigate the properties of the Xanthous Bulb': '450 LR +15 PR · 62.50 E · Red Science',
+};
+
+check('in the Reflection of your Laboratory, all seven experiments are badged, and by no other feature',
+  (() => {
+    area = DREAM_AREA;
+    const branches = openStorylet(api.LAB_INV_DREAM, Object.keys(DREAM_BADGES));
+    for (const f of api.FEATURES) {
+      try { f.run(); } catch (e) { /* a feature whose markup this stub lacks */ }
+    }
+    const out = branches.map((b) => badgesAfter(b).map((n) => n.textContent));
+    area = null;
+    lists = {};
+    return out;
+  })(),
+  Object.values(DREAM_BADGES).map((t) => [t]));
+
+check('the figure worded into the brickwork badge is the Searing Enigma\'s price',
+  api.labInvEchoes(api.LAB_INV_PRICES['Searing Enigma'].e), '62.50');
+
+check('each storylet is gated on its own area: Dream Up is cleared elsewhere, kept with no greeting',
+  (() => {
+    const count = (storylet, where) => {
+      const [a] = openStorylet(storylet, ['Imagine the Betrayal of Measurement']);
+      area = where;
+      api.labInvRatings();
+      const n = ours(a).length;
+      area = null;
+      lists = {};
+      return n;
+    };
+    return [count(api.LAB_INV_DREAM, DREAM_AREA), count(api.LAB_INV_DREAM, null),
+      count(api.LAB_INV_DREAM, 'Wolfstack Docks'), count(api.LAB_INV_STORYLET, DREAM_AREA)];
+  })(),
+  [1, 1, 0, 0]);
 
 check('with every option open at once, no other feature badges any of them',
   (() => {
