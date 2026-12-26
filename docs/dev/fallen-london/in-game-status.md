@@ -851,8 +851,8 @@ Confirmed live by the author:
   shows. **(4) The bands** -- that each option appears at the CtD the page says, in particular the six the page locks at 6. **(5)
   Whether a locked option is drawn greyed or not at all**, which decides whether a badge can sit on an option you cannot take.
 
-- **UX Enhancers' "Empty all temp outfits" bar** (3.16, added 2026-12-26). Tested against a stub of the API only. To
-  report: **(1)** that the bar sits under the outfit box without breaking its layout, wide and narrow. **(2)** That after "Yes"
+- **UX Enhancers' "Empty all temp outfits" icon** (3.16, added 2026-12-26). Tested against a stub of the API only. To
+  report: **(1)** that the icon is a red circle with a white warning sign, the size of the trash can, under the outfit box, wide and narrow. **(2)** That after "Yes"
   every temp outfit is empty, keyed ones are called `tempN`, other outfits are unchanged and the outfit worn before is
   selected again. **(3)** How long it takes with many temp outfits.
 

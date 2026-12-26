@@ -2345,7 +2345,7 @@ checkAsync('empty: a kept result line is drawn once into the button already ther
   return [drawn, line.children.filter((c) => c.tagName === 'DIV').length, storage.getItem('fl-ux-empty-result')];
 }, [['Emptied 3 slots.', 'Saved.'], 2, null]);
 
-// --- the "Empty all temp outfits" bar -----------------------------------------
+// --- the "Empty all temp outfits" icon -----------------------------------------
 
 const ALL_OUTFITS = () => [{ id: 1, name: 'Dangerous', selected: true }, { id: 5, name: 'tempGlaWat' },
   { id: 6, name: 'temp2' }, { id: 7, name: 'tempDan' }, { id: 8, name: 'Tempest' }];
@@ -2413,13 +2413,15 @@ checkAsync('empty all: the first tap only asks; Cancel changes nothing', async (
   api.outfitEmptier(); api.outfitEmptier();
   const bars = doc.body.querySelectorAll('.fl-ux-empty-all');
   const inBox = !!doc.body.querySelector('.outfit-controls').querySelector('.fl-ux-empty-all');
+  const icon = [!!bars[0].querySelector('.fa-exclamation-triangle'), !!bars[0].querySelector('.fa-trash'),
+    /color:#b3261e/.test(bars[0].querySelector('.fa-circle').style.cssText)];
   bars[0].click();
   await waitFor(() => !!doc.body.querySelector('.fl-ux-empty-all-yes'), 3000);
   const asked = lineText().includes('tempGlaWat, temp2, tempDan');
   doc.body.querySelector('.fl-ux-empty-all-no').click();
-  return [bars.length, inBox, asked, !!doc.body.querySelector('.fl-ux-empty-all-yes'),
+  return [bars.length, icon, inBox, asked, !!doc.body.querySelector('.fl-ux-empty-all-yes'),
     outfitCalls(w.server).length, reloads.length];
-}, [1, false, true, false, 0, 0]);
+}, [1, [true, false, true], false, true, false, 0, 0]);
 checkAsync('empty all: Yes runs it, reloads once, and the result is shown after it', async () => {
   const w = emptyWorld({ outfits: ALL_OUTFITS() });
   api.outfitEmptier();

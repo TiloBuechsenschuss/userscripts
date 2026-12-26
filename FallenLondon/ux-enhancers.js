@@ -77,7 +77,7 @@
  * The Possessions tab gets an "Empty outfit" button (a round trash-can icon beside the game's own
  *   star / edit / save buttons) that takes everything off the worn outfit and
  *   saves it, for temp outfits only; the result stays shown across the reload.
- * Under the outfit box, a red "Empty all temp outfits" bar does that for every temp outfit in one go:
+ * Under the outfit box, a red round warning-sign icon does that for every temp outfit in one go:
  *   it lists them and asks first, then goes back to the outfit you were wearing.
  * Built as a feature registry so further tweaks can be added as entries.
  */
@@ -5582,18 +5582,31 @@
     return { lines: lines, reload: touched };
   }
 
-  // Red, square and labelled, on a line of its own: nothing like the game's
-  // round icons, one of which is the single "Empty outfit" (asked 2026-12-26).
+  // A round icon like the trash can, but red and with a warning sign (asked
+  // 2026-12-26; a labelled bar was too unlike it). It sits at the right end of
+  // a line of its own under the outfit box: a fifth icon in the game's row
+  // would leave the outfit dropdown no room for a name on a phone. The colour
+  // and the button reset are inline, so they hold outside the game's box.
   const EMPTY_ALL_CLASS = 'fl-ux-empty-all';
-  const EMPTY_ALL_CSS = 'min-height:44px;padding:6px 16px;cursor:pointer;background:#7a1f1f;color:#ffffff;'
+  const EMPTY_ALL_RED = '#b3261e';
+  const EMPTY_ALL_YES_CSS = 'min-height:44px;padding:6px 16px;cursor:pointer;background:#7a1f1f;color:#ffffff;'
     + 'border:2px solid #d9534f;border-radius:3px;font:700 14px ' + UI.font + ';touch-action:manipulation;';
 
   function emptyAllButton() {
-    return h('button', {
-      type: 'button', className: EMPTY_ALL_CLASS, textContent: '⚠ Empty all temp outfits', css: EMPTY_ALL_CSS,
-      title: 'Empties and saves EVERY outfit named temp… Asks before it starts. Other outfits are not changed.',
+    const button = h('button', {
+      type: 'button', className: 'buttonlet-container ' + EMPTY_ALL_CLASS,
+      css: 'background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;',
+      title: 'Empty all temp outfits: empties and saves EVERY outfit named temp… Asks before it starts. Other outfits are not changed.',
       on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyAllAsk(); } },
-    });
+    }, [
+      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled buttonlet-empty-all' }, [
+        h('span', { className: 'fa fa-circle fa-stack-2x', css: 'color:' + EMPTY_ALL_RED + ' !important;' }),
+        h('span', { className: 'fa fa-inverse fa-stack-1x fa-exclamation-triangle' }),
+        h('span', { className: 'u-visually-hidden', textContent: 'Empty all temp outfits' }),
+      ]),
+    ]);
+    button.setAttribute('aria-label', 'Empty all temp outfits');
+    return h('div', { css: 'text-align:right;padding-right:10px;' }, [button]);
   }
 
   // Lines go under the box shown now; the game may have redrawn it.
@@ -5635,7 +5648,7 @@
         on: { click: function (e) { e.preventDefault(); e.stopPropagation(); if (!eoBusy) emptyShow([]); } },
       }),
       h('button', {
-        type: 'button', className: 'fl-ux-empty-all-yes', css: EMPTY_ALL_CSS,
+        type: 'button', className: 'fl-ux-empty-all-yes', css: EMPTY_ALL_YES_CSS,
         textContent: n === 1 ? 'Yes, empty it' : 'Yes, empty all ' + n,
         on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyAllRun(ids); } },
       }),
@@ -5797,7 +5810,7 @@
     { name: 'equipment-optimizer', run: equipmentOptimizer, off: equipmentOptimizerOff,
       group: 'UX tweaks', label: 'the Optimize equipment button' },
     // Possessions: an "Empty outfit" button that takes everything off and saves a temp outfit empty,
-    // and a red bar that does so for every temp outfit.
+    // and a red warning-sign icon that does so for every temp outfit.
     { name: 'outfit-emptier', run: outfitEmptier, off: outfitEmptierOff,
       group: 'UX tweaks', label: 'the Empty outfit and Empty all temp outfits buttons (Possessions)' },
   ];
