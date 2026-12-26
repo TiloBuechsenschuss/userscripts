@@ -380,11 +380,19 @@ The launcher and its docking, the Factions panel, the equipment helper and optim
     - **`outfit-emptier`** (`outfitEmptier`): an "Empty outfit" button on Possessions. It is one of the
       game's own round icon buttons, built from the captured star/edit/save markup
       (`button.buttonlet-container` > `span.buttonlet.fa-stack.fa-lg.buttonlet-enabled` > `fa-circle` +
-      `fa-trash` + a visually hidden "Empty outfit"), placed right after the game's last button beside the
-      dropdown; rename mode (no game buttons) removes it. The result line sits under the whole
+      `fa-trash` + a visually hidden "Empty outfit"), on a line of its own under the outfit box since 3.16
+      (it was in the game's row before, which cost the dropdown its width on a phone). The result line sits under it, outside the
       `.outfit-controls` box, outside its grid (a full-size text button there broke the layout, reported
       2026-11-24). It unequips through the API, one call at a time, then reloads the page once: a click
       makes the game refetch `/plan` and the 350 KB `/myself` after every item (about 1.2 s each), an
       API unequip takes about 0.2 s. Temps only are saved (a keyed one is renamed to a free
       name first). The result is kept in sessionStorage `fl-ux-empty-result` across the reload. R3.5
       deviation: the reason shows on tap; the button is never disabled in advance. No Undo for it.
+    - **"Empty all temp outfits"** (3.16, same `outfit-emptier` switch): a round icon built like the trash can, but
+      red with a warning sign (asked 2026-12-26), right of the trash can on the same line,
+      both built by `emptyIcon`. The first tap only reads (`planEmptyAll`), lists the temps and asks; it warns when the
+      worn non-temp outfit has unsaved changes, which the first switch drops. "Yes" runs `runEmptyAll`: per
+      temp `POST /outfit/change`, a fresh `/myself` that must show it selected (`/outfit/save` names no
+      outfit, so a missed switch would save over another one), unequip, rename if keyed, save; then the
+      first outfit is selected again and the page reloads once. The first failure stops the run. No Undo.
+      **Not verified in-game.**

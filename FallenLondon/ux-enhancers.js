@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/ux-enhancers.js
-// @version      3.15
+// @version      3.16
 // @description  Small quality-of-life tweaks for Fallen London, behind a docked "UX" button.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -74,9 +74,11 @@
  *   outfit the game shows locking the action. With unsaved changes on the worn outfit
  *   the button asks for a second tap before it switches anything.
  * The button sits left of the game's own button with the same shape; the result panel is under the row.
- * The Possessions tab gets an "Empty outfit" button (a round trash-can icon beside the game's own
- *   star / edit / save buttons) that takes everything off the worn outfit and
+ * The Possessions tab gets an "Empty outfit" button (a round trash-can icon under the
+ *   outfit box) that takes everything off the worn outfit and
  *   saves it, for temp outfits only; the result stays shown across the reload.
+ * Beside it, a red round warning-sign icon does that for every temp outfit in one go:
+ *   it lists them and asks first, then goes back to the outfit you were wearing.
  * Built as a feature registry so further tweaks can be added as entries.
  */
 
@@ -5464,6 +5466,201 @@
     return { lines: result, reload: reload };
   }
 
+  // --- every temp outfit at once ---------------------------------------------
+  //
+  // The game can only save into the SELECTED outfit, so each temp is switched
+  // to, taken off, renamed if it carries a key, and saved, one after the other,
+  // and at the end the outfit worn before is selected again. `save` names no
+  // outfit, so every switch is confirmed by the selected id in a fresh read
+  // before anything is touched. The first failure stops the run: the outfit it
+  // happened in was not saved, and switching away brings its items back.
+
+  // What a run would do, for the question asked first. Returns { lines } when
+  // there is nothing to ask, else { temps, lost }; `lost`: the name of the
+  // non-temp outfit whose unsaved changes the first switch would drop.
+  async function planEmptyAll(call) {
+    const myself = await call('GET', '/api/character/myself');
+    const ch = (myself && myself.character) || {};
+    if (ch.canChangeOutfit === false || (ch.setting && ch.setting.canChangeOutfit === false)) {
+      return { lines: ['The game does not let you change your outfit here.'] };
+    }
+    const temps = outfitsOf(myself).filter(function (o) { return parseTemp(o.name); });
+    if (!temps.length) return { lines: ['No temp outfits found.'] };
+    const cur = outfitsOf(myself).filter(function (o) { return o.selected; })[0] || null;
+    // Without a known outfit to come back to, nothing is started.
+    if (!cur) return { lines: ['Could not tell which outfit you are wearing; nothing was changed.'] };
+    const outfit = await call('GET', '/api/outfit');
+    const lost = !parseTemp(cur.name) && outfit && outfit.dirty ? cur.name : null;
+    return { temps: temps.map(function (o) { return { id: o.id, name: o.name }; }), lost: lost };
+  }
+
+  // Empties the temp selected now. Returns { name, changed, locked, error? }.
+  async function emptySelectedTemp(cur, outfits, call) {
+    const outfit = await call('GET', '/api/outfit');
+    if (!outfit || !Array.isArray(outfit.slots)) return { error: 'Could not read ' + cur.name + '.' };
+    const plan = emptySwaps(outfit);
+    const via = await applySwaps(plan.swaps, call);
+    if (via.failed) {
+      return { error: 'Could not take off ' + via.failed.slot + ' in ' + cur.name + '; it was not saved.'
+        + (via.error ? ' ' + eoFailText(via.error) : '') };
+    }
+    let name = cur.name;
+    if (!parseTemp(name).free) {
+      const free = freeTempName(outfits, cur.id);
+      if (!(await renameOutfit(cur.id, free, call))) {
+        return { error: 'Could not rename ' + name + '; it was not saved.' };
+      }
+      name = free;
+    }
+    const unsaved = plan.swaps.length > 0 || !!outfit.dirty;
+    if (unsaved && !(await saveOutfit(call))) {
+      return { error: 'Could not save ' + cur.name + (name === cur.name ? '' : ' (now called ' + name + ')') + '.' };
+    }
+    return { name: name, changed: unsaved || name !== cur.name, locked: plan.locked };
+  }
+
+  // `ids`: the outfits the player said yes to; one that is no longer a temp by
+  // the time its turn comes is left alone. Returns { lines, reload }.
+  async function runEmptyAll(ids, call, progress) {
+    const emptied = [];
+    let already = 0;
+    let locked = 0;
+    let error = null;
+    let touched = false;
+    let origin = null;
+    try {
+      let myself = await call('GET', '/api/character/myself');
+      origin = outfitsOf(myself).filter(function (o) { return o.selected; })[0] || null;
+      if (!origin) return { lines: ['Could not tell which outfit you are wearing; nothing was changed.'], reload: false };
+      for (let i = 0; i < ids.length; i++) {
+        const target = outfitsOf(myself).filter(function (o) { return o.id === ids[i]; })[0];
+        if (!target || !parseTemp(target.name)) continue;
+        if (progress) progress('Emptying ' + (i + 1) + ' of ' + ids.length + ': ' + target.name + '… Please stay on this page.');
+        touched = true;
+        if (selectedIdOf(myself) !== target.id) {
+          const switched = await changeOutfitApi(target.id, call);
+          myself = await call('GET', '/api/character/myself');
+          if (!switched || selectedIdOf(myself) !== target.id) {
+            error = 'Could not switch to ' + target.name + '.';
+            break;
+          }
+        }
+        const out = await emptySelectedTemp(target, outfitsOf(myself), call);
+        if (out.error) {
+          error = out.error;
+          break;
+        }
+        locked = Math.max(locked, out.locked);
+        if (out.changed) emptied.push(target.name + (out.name === target.name ? '' : ' (now ' + out.name + ')'));
+        else already++;
+        // The next free name must not be the one just given out.
+        target.name = out.name;
+      }
+    } catch (e) {
+      error = eoFailText(e);
+    }
+    const lines = [];
+    if (emptied.length) lines.push('Emptied and saved: ' + emptied.join(', ') + '.');
+    if (already) lines.push(already + (already === 1 ? ' temp outfit was' : ' temp outfits were') + ' already empty.');
+    if (error) lines.push(error + ' Stopped there.');
+    if (!lines.length) lines.push('No temp outfits found.');
+    if (locked) lines.push(slotsText(locked) + ' cannot be changed.');
+    if (touched) {
+      // After a failure the switch is sent even if that outfit is selected
+      // already, to put the saved items back on (whether the game does so for
+      // the outfit already selected is not known; it is harmless if not).
+      let back = false;
+      try {
+        const now = await readMyself(call);
+        back = !error && selectedIdOf(now.myself) === origin.id;
+        if (!back && await changeOutfitApi(origin.id, call)) {
+          back = selectedIdOf((await readMyself(call)).myself) === origin.id;
+        }
+      } catch (e) { back = false; }
+      if (!back) lines.push('Could not switch back to ' + origin.name + ': check which outfit you are wearing.');
+    }
+    return { lines: lines, reload: touched };
+  }
+
+  // A round icon like the trash can, but red and with a warning sign (asked
+  // 2026-12-26; a labelled bar was too unlike it).
+  const EMPTY_ALL_CLASS = 'fl-ux-empty-all';
+  const EMPTY_ALL_RED = '#b3261e';
+  const EMPTY_ALL_YES_CSS = 'min-height:44px;padding:6px 16px;cursor:pointer;background:#7a1f1f;color:#ffffff;'
+    + 'border:2px solid #d9534f;border-radius:3px;font:700 14px ' + UI.font + ';touch-action:manipulation;';
+
+  function emptyAllButton() {
+    return emptyIcon({
+      className: EMPTY_ALL_CLASS, icon: 'fa-exclamation-triangle', label: 'Empty all temp outfits', colour: EMPTY_ALL_RED,
+      title: 'Empty all temp outfits: empties and saves EVERY outfit named temp… Asks before it starts. Other outfits are not changed.',
+      run: emptyAllAsk,
+    });
+  }
+
+  // Lines go under the box shown now; the game may have redrawn it.
+  function emptyShow(lines) {
+    const wrap = document.querySelector('.' + EMPTY_CLASS);
+    if (wrap) emptyDraw(wrap, lines);
+    return wrap;
+  }
+
+  // First tap: names what would be emptied and asks. Changes nothing.
+  async function emptyAllAsk() {
+    if (eoBusy) return;
+    eoBusy = true;
+    dropRecord(EMPTY_RESULT_KEY);
+    emptyShow(['Looking for temp outfits…']);
+    let plan;
+    try {
+      plan = await planEmptyAll(flApi);
+    } catch (e) {
+      plan = { lines: [eoFailText(e)] };
+    }
+    eoBusy = false;
+    if (plan.lines) {
+      emptyShow(plan.lines);
+      return;
+    }
+    const n = plan.temps.length;
+    const wrap = emptyShow([
+      'Empty ' + (n === 1 ? 'this temp outfit' : 'these ' + n + ' temp outfits') + ' for good? There is no undo.',
+      plan.temps.map(function (o) { return o.name; }).join(', '),
+    ].concat(plan.lost ? ['Unsaved changes to ' + plan.lost + ' will be lost.'] : []));
+    if (!wrap) return;
+    const ids = plan.temps.map(function (o) { return o.id; });
+    wrap.querySelector('.' + EMPTY_LINE).appendChild(h('div', {
+      css: 'display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:8px;',
+    }, [
+      h('button', {
+        type: 'button', className: 'fl-ux-empty-all-no', textContent: 'Cancel', css: eoButtonCss(null),
+        on: { click: function (e) { e.preventDefault(); e.stopPropagation(); if (!eoBusy) emptyShow([]); } },
+      }),
+      h('button', {
+        type: 'button', className: 'fl-ux-empty-all-yes', css: EMPTY_ALL_YES_CSS,
+        textContent: n === 1 ? 'Yes, empty it' : 'Yes, empty all ' + n,
+        on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyAllRun(ids); } },
+      }),
+    ]));
+  }
+
+  async function emptyAllRun(ids) {
+    if (eoBusy) return;
+    eoBusy = true;
+    let out;
+    try {
+      out = await runEmptyAll(ids, flApi, function (text) { emptyShow([text]); });
+    } catch (e) {
+      out = { lines: [eoFailText(e)], reload: true };
+    }
+    eoBusy = false;
+    if (out.reload) {
+      keepRecord(EMPTY_RESULT_KEY, { lines: out.lines });
+      location.reload();
+      return;
+    }
+    emptyShow(out.lines);
+  }
+
   function emptyDraw(wrap, lines) {
     const line = wrap.querySelector('.' + EMPTY_LINE);
     for (const child of Array.from(line.children)) child.remove();
@@ -5478,8 +5675,11 @@
   // built from the captured markup of the star / edit / save buttons beside the
   // outfit dropdown, with a trash can: `button.buttonlet-container` >
   // `span.buttonlet.fa-stack.fa-lg.buttonlet-enabled` > a `fa-circle` and the
-  // icon, plus a visually hidden label. It sits right after the game's last
-  // button. The result line goes under the whole outfit box, outside its grid.
+  // icon, plus a visually hidden label. Both our icons sit at the
+  // right end of a line of their own under the whole outfit box, outside its
+  // grid, so the outfit dropdown keeps its width on a phone (asked 2026-12-26);
+  // the result line goes under them. The button reset and the red are inline,
+  // so they hold outside the game's box.
   function emptySetBusy(button, busy) {
     const face = button.querySelector('.buttonlet');
     button.disabled = !!busy;
@@ -5521,52 +5721,42 @@
     return false;
   }
 
-  // The game's last round button beside the outfit dropdown, or null (rename
-  // mode replaces them with a form). They sit INSIDE the dropdown's own flex
-  // div, after the "Outfit" label, not directly in the row (seen in-game
-  // 2026-11-24: the row's only child is that div).
-  function emptyAnchor(controls) {
-    const row = controls.querySelector('.outfit-controls__dropdown-and-buttons');
-    if (!row) return null;
-    const own = Array.from(row.querySelectorAll('button.buttonlet-container')).filter(function (c) {
-      return !/\bfl-ux-empty\b/.test(String(c.className || ''));
-    });
-    return own.length ? own[own.length - 1] : null;
+  // One of the game's round icon buttons (the captured markup, see above).
+  // `o`: { className, icon, label, title, run(button), colour? }.
+  function emptyIcon(o) {
+    const button = h('button', {
+      type: 'button', className: 'buttonlet-container ' + o.className, title: o.title,
+      css: 'background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;',
+      on: { click: function (e) { e.preventDefault(); e.stopPropagation(); o.run(button); } },
+    }, [
+      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled' }, [
+        h('span', { className: 'fa fa-circle fa-stack-2x', css: o.colour ? 'color:' + o.colour + ' !important;' : null }),
+        h('span', { className: 'fa fa-inverse fa-stack-1x ' + o.icon }),
+        h('span', { className: 'u-visually-hidden', textContent: o.label }),
+      ]),
+    ]);
+    button.setAttribute('aria-label', o.label);
+    return button;
   }
 
   function emptyButton() {
-    const button = h('button', {
-      type: 'button', className: 'buttonlet-container fl-ux-empty',
+    return emptyIcon({
+      className: 'fl-ux-empty', icon: 'fa-trash', label: 'Empty outfit', run: emptyRun,
       title: 'Empty outfit: takes off everything that can come off. A temp outfit is then saved empty.',
-      on: { click: function (e) { e.preventDefault(); e.stopPropagation(); emptyRun(button); } },
-    }, [
-      h('span', { className: 'buttonlet fa-stack fa-lg buttonlet-enabled buttonlet-empty-outfit' }, [
-        h('span', { className: 'fa fa-circle fa-stack-2x' }),
-        h('span', { className: 'fa fa-inverse fa-stack-1x fa-trash' }),
-        h('span', { className: 'u-visually-hidden', textContent: 'Empty outfit' }),
-      ]),
-    ]);
-    button.setAttribute('aria-label', 'Empty outfit');
-    return button;
+    });
   }
 
   function outfitEmptier() {
     const controls = document.querySelector('.outfit-controls');
     if (!controls) return;
-    const anchor = emptyAnchor(controls);
-    const mine = controls.querySelector('.fl-ux-empty');
-    if (!anchor) {
-      if (mine) mine.remove();
-    } else if (!mine) {
-      anchor.parentNode.insertBefore(emptyButton(), anchor.nextSibling);
-    } else if (anchor.nextSibling !== mine) {
-      anchor.parentNode.insertBefore(mine, anchor.nextSibling);
-    }
     let wrap = document.querySelector('.' + EMPTY_CLASS);
     if (!wrap && controls.parentNode) {
       const line = h('div', { className: EMPTY_LINE, css: EO_PANEL_CSS });
       line.style.display = 'none';
-      wrap = h('div', { className: EMPTY_CLASS, css: 'margin:8px 0;' }, [line]);
+      wrap = h('div', { className: EMPTY_CLASS, css: 'margin:8px 0;' }, [
+        h('div', { css: 'display:flex;justify-content:flex-end;gap:16px;padding-right:10px;' }, [emptyButton(), emptyAllButton()]),
+        line,
+      ]);
       controls.parentNode.insertBefore(wrap, controls.nextSibling);
     }
     // The line of a run that ended in a reload (or lost its box): shown once.
@@ -5600,9 +5790,10 @@
     // the outfit giving the best chance, through the game's own API.
     { name: 'equipment-optimizer', run: equipmentOptimizer, off: equipmentOptimizerOff,
       group: 'UX tweaks', label: 'the Optimize equipment button' },
-    // Possessions: an "Empty outfit" button that takes everything off and saves a temp outfit empty.
+    // Possessions: an "Empty outfit" button that takes everything off and saves a temp outfit empty,
+    // and a red warning-sign icon that does so for every temp outfit.
     { name: 'outfit-emptier', run: outfitEmptier, off: outfitEmptierOff,
-      group: 'UX tweaks', label: 'the Empty outfit button (Possessions)' },
+      group: 'UX tweaks', label: 'the Empty outfit and Empty all temp outfits buttons (Possessions)' },
   ];
 
   // === switches (tm-fl-ui-settings) ======================================
