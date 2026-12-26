@@ -232,6 +232,10 @@ Confirmed live by the author:
   page sets 450; the truthful conclusion asks 550). **(4) The three research figures taken from a
   conclusion** because the start page sets none: *Experiment on an Aged Egg* / *Percipient Egg*
   (100) and the plain and "greatest price" *Prepare a weapon of vengeance* (50 + 25 PR).
+  Added 2026-12-26, **Dream Up A New Experiment**: its name and the greeting (*"Welcome to Reflection
+  of your Laboratory, delicious friend!"*) are from the game, the seven badges are not seen yet.
+  Report an option there without a badge, and how much Nightmares *Transpose the concepts of In and
+  Out* gives.
 
 - The **Arbor badges** (added 2026-09-14). Nothing about them has been seen in the game. Worth
   reporting, in order: whether a stay really shows **Near Arbor** / **Far Arbor** as an opened

@@ -152,7 +152,14 @@ Feature notes for the London group, plus the Economy panel.
   (`no focus / Red Science`) and the tooltip carries both. **The gate** is the opened storylet's own
   heading, which is distinctive; a greeting read verbatim as somewhere other than the University
   (`labWhere`) still clears. Its own class/flag pair on `.branch__title`; the test runs every feature
-  with all 70 titles open and asserts none but this one badges them.
+  with all the titles open and asserts none but this one badges them.
+  **Extended 2026-12-26** with the seven experiments of **Dream Up A New Experiment**, the storylet in
+  the **Reflection of your Laboratory**: same table (section `LAB_INV_DREAM`), same badge, so
+  `LAB_INV` is 77 options and the guide cross-check covers 29. That storylet has its own area
+  (`LAB_INV_DREAM_AREA`, from the greeting the user captured), checked in `labInvOpen`; it is
+  deliberately not in `LAB_AREAS`, because the laboratory deck is not dealt there. *Remember an image
+  that has been nagging at you* pays Artisan CP or, at base 7, a Searing Enigma: the badge words both
+  rather than show a `?` range, because it is not a chance.
 
   `arbor` is the seventh, for **Arbor, of the Roses**, and has **no panel** (the user asked for
   badges only, 2026-09-14). Arbor deals no opportunity cards, so it badges three things: the

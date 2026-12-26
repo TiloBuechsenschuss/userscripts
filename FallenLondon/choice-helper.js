@@ -3,7 +3,7 @@
 // @author       Tilo
 // @namespace    https://github.com/TiloBuechsenschuss
 // @downloadURL  https://raw.githubusercontent.com/TiloBuechsenschuss/userscripts/refs/heads/main/FallenLondon/choice-helper.js
-// @version      1.110
+// @version      1.111
 // @description  Rating badges and advice on Fallen London storylets and opportunity cards.
 // @match        https://www.fallenlondon.com/*
 // @match        https://fallenlondon.com/*
@@ -214,6 +214,8 @@
  *     marked with a skull; a product with no Echo price says what it is instead ("Watchful Gains
  *     21"); a down triangle means starting it uses something up, a question mark a range across
  *     a challenge's outcomes, and a double chevron a project that can be extended for more.
+ *     The experiments of Dream Up A New Experiment, in the Reflection of your Laboratory, get the
+ *     same badge.
  *
  * (7) Arbor, of the Roses deals no opportunity cards, so the badges go on the London card that
  *     takes you there, A Dream of Roses -- how many actions a trip costs, with your last
@@ -9922,12 +9924,17 @@
   // research, Parabolan research, Value and focus are checked against this in
   // the test. Corrections go in LAB_INV and LAB_INV_PRICES and nowhere else.
   //
+  // The last section is a second storylet, Dream Up A New Experiment, in the
+  // Reflection of your Laboratory: seven more projects, begun there and finished
+  // in the ordinary lab, so they are the same kind of entry and get the same
+  // badge. Transcribed 2026-12-26 from its option and conclusion pages.
+  //
   // One option per entry:
   //
   //   branch    the option, as the game titles it. page: the wiki page, where
   //             it differs (the wiki numbers same-titled options "… 2").
   //             aliases: other titles it is listed under.
-  //   section   the wiki subpage it is filed on.
+  //   section   the wiki subpage it is filed on, or LAB_INV_DREAM.
   //   research  Total Lab Research Required, from the start page. `more`: the
   //             research a second, compulsory stage adds. `null`: no page
   //             records it. researchFrom: where a figure came from other than
@@ -9953,6 +9960,7 @@
   //   note      anything else.
 
   const LAB_INV_STORYLET = 'Begin a Scientific Investigation';
+  const LAB_INV_DREAM = 'Dream Up A New Experiment';
 
   const LAB_INV_FOCUS = {
     monstrous: 'Monstrous',
@@ -10072,6 +10080,7 @@
     'Warbler Skeleton': { none: 'no sale price listed' },
     'Whirring Contraption': { e: 6 },
     'Withered Tentacle': { bone: [0.5, 2.5] },
+    'Xanthous Bulb': { none: 'no sale price listed' },
   };
 
   const LAB_INV_BONE_FALSE = {
@@ -10638,6 +10647,65 @@
       ends: [{ via: 'Conclude your investigation into perfumed affection', gives: [['Captivating Ballad', 1]],
         also: 'Burgeoning Romance +2500, for Mr Spices during the Feast' }],
     },
+
+    // === Dream Up A New Experiment (the Reflection of your Laboratory) ======
+    //
+    // All but the bulb wait for the Railway to have begun (Discovered: a
+    // Non-Existent Block). None takes anything to start; two spend something at
+    // the conclusion, which is in `ends`, so no badge here carries `▼`.
+    {
+      branch: 'Transpose the concepts of In and Out', section: LAB_INV_DREAM, research: 2500, pr: 200,
+      focus: ['red'], needs: 'base Artisan of the Red Science 5, and its cap not yet raised',
+      ends: [{ via: 'Finish your Paradoxical Inversion of Inside and Out',
+        product: 'Artisan of the Red Science cap 6', also: 'raises your Artisan of the Red Science cap to 6' }],
+      note: 'The game warns that this project causes Nightmares; the wiki records no amount.',
+    },
+    {
+      branch: 'Inquiry into the Filtration of Light', section: LAB_INV_DREAM, research: 2700, pr: 300,
+      focus: ['red', 'corr'], needs: 'base Artisan of the Red Science 6, and its cap raised to exactly 6',
+      ends: [{ via: 'Finish your Inquiry into the Filtration of Light',
+        product: 'Artisan of the Red Science cap 7', also: 'raises your Artisan of the Red Science cap to 7' }],
+      note: 'Starting it gives Nightmares +2 CP.',
+    },
+    {
+      branch: 'Imagine a Device for Duplicating Bones', section: LAB_INV_DREAM, research: 500, focus: ['red'],
+      needs: 'Palaeontologist 5, Artisan of the Red Science 1 and its cap raised to 6',
+      ends: [{ via: 'Complete and test the Device for the Duplication of Bones', costs: [['Bone Fragments', 100]],
+        gives: [['Human Arm', 1]], product: 'Device for the Duplication of Bones',
+        also: 'Artisan of the Red Science +1 CP' }],
+      note: 'Starting it is a narrow Artisan of the Red Science 3 challenge; failing gives Nightmares +1 CP and no '
+        + 'project. The game\'s text mentions Parabolan Research, but the project needs none.',
+    },
+    {
+      branch: 'Imagine the Betrayal of Measurement', section: LAB_INV_DREAM, research: 300, pr: 300, focus: ['red'],
+      needs: 'the Artisan of the Red Science cap raised to 7',
+      ends: [{ via: 'Complete and test the Betrayer of Measures', product: 'Betrayer of Measures',
+        also: 'Artisan of the Red Science +1 CP' }],
+      note: 'Starting it is a narrow Artisan of the Red Science 5 challenge; failing gives Nightmares +2 CP and no '
+        + 'project.',
+    },
+    {
+      // Which of the two it pays is your base level's doing, not a chance, so it
+      // is worded rather than shown as a range with `?`.
+      branch: 'Remember an image that has been nagging at you', section: LAB_INV_DREAM, research: 450, pr: 15,
+      focus: ['red', 'corr'], needs: 'nothing beyond the storylet itself',
+      ends: [{ via: 'Conclude your study of the mysterious brickwork',
+        product: 'Artisan of the Red Science +2 CP, or 62.50 E at base 7',
+        also: 'at base Artisan of the Red Science 7, a Searing Enigma (62.50 E)' }],
+    },
+    {
+      branch: 'Fantasize about an atlas of the Is-Not', section: LAB_INV_DREAM, research: 2500, pr: 65, focus: [],
+      needs: 'The Prestige of your Laboratory 20 and Glasswork 7', elrv: 31250,
+      ends: [{ via: 'How much research and how much dream?', gives: [['Glass Gazette', 125]],
+        product: '125 Glass Gazettes', also: 'the more Parabolan Research you hold, the less Laboratory Research it asks' }],
+    },
+    {
+      branch: 'Investigate the properties of the Xanthous Bulb', section: LAB_INV_DREAM, research: 450, pr: 15,
+      focus: ['red'], needs: 'the Coilheart Games, a Xanthous Bulb, Coilheart Eagles 10 and Of Stripes, and Coils '
+        + '100–299; not once you have the Lead: Xanthous Law', elrv: 6250,
+      ends: [{ via: 'Conclude your investigations in the Xanthous Bulb', costs: [['Xanthous Bulb', 1]],
+        gives: [['Searing Enigma', 1]], also: 'Lead: Xanthous Law, and Bearing Valuable Leads +1' }],
+    },
   ];
 
   const LAB_INV_CLASS = 'fl-ux-lab-inv';
@@ -10895,19 +10963,32 @@
 
   // --- wiring --------------------------------------------------------------
   //
-  // Options are badged only while Begin a Scientific Investigation is the
-  // opened storylet: its option titles ("Create an Infernal Machine", "Study
+  // Options are badged only while Begin a Scientific Investigation or Dream Up
+  // A New Experiment is the opened storylet: the first one's option titles ("Create an Infernal Machine", "Study
   // the Augmentation Device") are what the storylet is for, but several are
-  // ordinary enough that their name alone is no evidence. The storylet's own
-  // name is distinctive, so it is the gate; a greeting read verbatim as
-  // somewhere other than the University (`labWhere`) still clears everything.
+  // ordinary enough that their name alone is no evidence. The storylets' own
+  // names are distinctive, so they are the gate; a greeting read verbatim as
+  // somewhere other than that storylet's own area still clears everything: the
+  // University (`labWhere`) for the first, and for the second the Reflection,
+  // captured in-game 2026-12-26 as "Welcome to Reflection of your Laboratory,
+  // delicious friend!". The Reflection is not in LAB_AREAS: the laboratory deck
+  // is not dealt there.
+  const LAB_INV_DREAM_AREA = 'Reflection of your Laboratory';
+
+  function labInvOpen(storylet) {
+    if (sameName(storylet, LAB_INV_STORYLET)) return labWhere() !== 'no';
+    if (sameName(storylet, LAB_INV_DREAM)) {
+      const area = currentArea();
+      return !area || sameName(area, LAB_INV_DREAM_AREA);
+    }
+    return false;
+  }
+
   function labInvRatings() {
-    const where = labWhere();
-    let open = false;
+    let usable = false;
     document.querySelectorAll('.storylet-root__heading').forEach(function (head) {
-      if (normalizeName(headingName(head)) === normalizeName(LAB_INV_STORYLET)) open = true;
+      if (labInvOpen(headingName(head))) usable = true;
     });
-    const usable = open && where !== 'no';
     document.querySelectorAll('.branch__title').forEach(function (head) {
       const name = headingName(head);
       const spec = usable && name ? labInvSpecFor(labInvRows(name)) : null;
@@ -51766,7 +51847,7 @@
     'wilmots-business': 'Wilmot’s End business',
     'hearts-game': 'Hearts’ Game',
     'law-furnace': 'Law-Furnace',
-    'lab-investigations': 'Begin a Scientific Investigation options',
+    'lab-investigations': 'Laboratory project options (Begin a Scientific Investigation, Dream Up A New Experiment)',
     'christmas': 'Christmas: pails, snowdrifts, the Wicket and the Sundered Sea',
     'mr-sacks': 'The Twelve Days of Mr Sacks',
     'silas-sack': 'Silas the Showman’s sack: gifts from Mr Sacks',

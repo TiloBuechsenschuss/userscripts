@@ -114,13 +114,14 @@ What each suite pins, and when to extend it.
 - `tests/choice-lab-investigations.test.mjs` — asserts `choice-helper.js`'s Begin a Scientific
   Investigation badges. The table's shape (every option has research or an explicit null, a focus
   list and a conclusion that pays an Echo figure or names its product; every item named has a price
-  entry and no price is left over); the **cross-check** of the 27 projects shared with
+  entry and no price is left over); the **cross-check** of the 29 projects shared with
   `LAB_PROJECTS` (research, PR, Value against `elrv`, focus against the Type column); the arithmetic
   on worked examples (the Albatross's 26 against its 12.50 valuation, the Shark's `☠`, the elastic
   limits' two-way bones as 60.10–67, challenges as ranges with `?`, the Route's `50+75`, Emetic
   Revelations as Cryptic Clues); colour bands and ink; the three same-titled pairs merged; and the
   gate end to end — only inside the storylet, cleared by another greeting, idempotent on a recycled
-  heading, and no other feature badging any of the 70 titles. `--dump` prints every badge.
+  heading, and no other feature badging any of the 77 titles. The seven Dream Up A New Experiment
+  badges are pinned whole, with their gate at the Reflection of your Laboratory. `--dump` prints every badge.
 - `tests/choice-arbor.test.mjs` — asserts `choice-helper.js`'s Arbor feature. The
   transcription row by row (challenges, flat outcomes, the six scaling rows, the options costing no
   Permission to Linger, the guide's option count per district) and the four guide disagreements
